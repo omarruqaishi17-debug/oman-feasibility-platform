@@ -1,0 +1,74 @@
+# Oman Feasibility Platform
+
+AI-assisted techno-economic feasibility and preliminary plant design for manufacturing and commercial projects in Oman (Sohar, Duqm, Salalah, Muscat, free zones and industrial estates).
+
+SQU CHPE5412 Plant & Process Design – semester project, Fall 2026.
+
+> **Preliminary decision support only.** Results are screening-level estimates (AACE Class 4–5 accuracy, roughly −30 % / +50 %). They are not certified engineering designs, investment advice or tax opinions. Tariffs, incentives and tax rules must be confirmed with the relevant authority (OPAZ, SEZAD, APSR, Nama, Tax Authority) before any commitment.
+
+## What it does
+
+1. The customer types a one-line business idea. Capacity, location and budget are optional ("let AI recommend").
+2. The idea is classified into one of 13 engineered archetypes, or Claude builds a new category from the closest one (marked *AI-generated*).
+3. Every other input is filled from the **cited Omani database** (65 datapoints, 39 sources, 14 locations) and engineering references. Each value carries a provenance badge: *Official, Market, Reference, Estimate, AI, Customer*.
+4. A **deterministic engine** (pure TypeScript, no AI in the numbers) computes CAPEX, OPEX, revenue, Oman tax (CIT, VAT, customs, free-zone holidays, loss carry-forward), financing, 25-year cash flows and all KPIs: TCI, fixed/variable OPEX, net profit, unit cost, MSP, NPV, IRR, ROI, simple and discounted payback, break-even capacity, DSCR.
+5. Sensitivity (tornado, spider), scenarios (optimistic / realistic / pessimistic + custom + AI-suggested), Monte Carlo, a risk matrix and a 5-class feasibility verdict with the criteria shown.
+6. Engineering pages: mass/energy balance, editable process flow diagram (export SVG / PNG / PDF / draw.io), plant layout and land area, renewable-energy option, location comparison with a map.
+7. Reports: PDF, Word, and an Excel workbook with **live formulas** (independently recalculated, see `docs/VALIDATION.md`), plus JSON project files.
+
+20 pages · English and Arabic (RTL) · light and dark themes · works on a phone.
+
+## Run it
+
+Requires Node 22+.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173 – front end only, AI in offline mode
+npm test             # 35 tests: textbook finance benchmarks, Oman tax rules, 13 archetypes, 7 course cases, Excel export
+npm run build        # type-check + production build to dist/
+```
+
+### With AI (optional server)
+
+The browser never sees an API key. AI calls go through `server/index.mjs`, which also serves `dist/` and stores projects as JSON files.
+
+```bash
+ant auth login       # or: export ANTHROPIC_API_KEY=...
+npm run build && npm run server   # http://localhost:8787
+```
+
+`/api/health` reports whether AI and live research are available. The server checks credentials at start-up and falls back to offline mode if none are found. Environment variables: `PORT` (8787), `OFP_MODEL` (default `claude-opus-5-5`, with server-side model fallbacks enabled), `OFP_DATA_DIR`, `OFP_AI=off`.
+
+Without credentials every feature still works: classification uses a keyword classifier, narratives are generated deterministically from the results, and AI-only features (live web research, chat assistant) say they are unavailable.
+
+### As a single file / claude.ai Artifact
+
+```bash
+npm run build:single   # dist-single/index.html (~3.3 MB, everything inlined)
+```
+
+Opened in the claude.ai Artifact viewer, the page uses the viewer's built-in Claude access (`sample`) for AI, its database for saved projects and its download capability for reports. The viewer has no internet access, so live web research is only available through the server.
+
+## What needs credentials, subscriptions or professional verification
+
+| Item | Needs |
+|---|---|
+| AI classification, assumption review, scenarios, chat, narrative | Claude access: Artifact viewer, or server with `ant auth login` / API key (paid API usage) |
+| Live web research for new values | Server with credentials (uses the Claude web-search tool) |
+| Weekly source-link check | GitHub Actions on the repository (`.github/workflows/source-check.yml`) |
+| Hosting for other users | Deploying `server/` + `dist/` to any Node host |
+| Tariffs, incentives, tax treatment | Confirmation with OPAZ / SEZAD / APSR / Nama / Tax Authority |
+| CAPEX/OPEX beyond Class 4–5 | Vendor quotations and a licensed engineering contractor |
+
+## Updating the data
+
+Data lives in `src/data/*.json` (versioned; `dbVersion`). On the **Database** page a user can add a new version of any datapoint with its source; older versions are kept and projects record which DB version they used. `npm run data:check` probes every source URL and lists stale datapoints; it never changes a value automatically. A change in a tariff or tax rule must be reviewed by a person.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md` – structure, engine, AI safety design
+- `docs/VALIDATION.md` – benchmark tests, Excel verification, industry case-study comparison, the 7 course cases
+- `docs/DATA.md` – data classes, sources, known conflicts
+- `docs/TRACEABILITY.md` – course brief and master-prompt requirements → where they are implemented
+- `docs/DECISIONS.md` – design decisions and limitations

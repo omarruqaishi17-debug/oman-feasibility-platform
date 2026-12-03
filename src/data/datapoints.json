@@ -1,0 +1,940 @@
+{
+ "dbVersion": "2026.12.03",
+ "datapoints": [
+  {
+   "id": "tax.cit_standard",
+   "label": "Corporate income tax – standard rate",
+   "value": 0.15,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "pwc_cit",
+    "deloitte2026"
+   ],
+   "appliesTo": "All companies except qualifying SMEs and petroleum",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.cit_sme",
+   "label": "Corporate income tax – small company rate",
+   "value": 0.03,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "pwc_cit"
+   ],
+   "appliesTo": "Omani establishments/LLCs with registered capital ≤ OMR 60,000, gross income ≤ OMR 150,000, average employees ≤ 25, excluding air/sea transport, natural-resource extraction, banking/insurance/financial services, public-utility concessions",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.loss_cf",
+   "label": "Tax loss carry-forward period",
+   "value": 5,
+   "unit": "years",
+   "cls": "official",
+   "sources": [
+    "deloitte2026"
+   ],
+   "notes": "Losses in first 5 years of an exemption period (or from 2020) may be carried forward indefinitely; no carry-back.",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.vat",
+   "label": "VAT standard rate",
+   "value": 0.05,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "pwc_other",
+    "deloitte2026"
+   ],
+   "notes": "Zero-rated: exports, oil/gas & derivatives, supplies to/within free zones, basic foods, medicines. Exempt: financial services, healthcare, education, residential rent, undeveloped land, local passenger transport.",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.vat_threshold",
+   "label": "VAT mandatory registration threshold",
+   "value": 38500,
+   "unit": "OMR/yr",
+   "cls": "official",
+   "sources": [
+    "pwc_other",
+    "deloitte2026"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.customs",
+   "label": "Customs duty – GCC common external tariff (general)",
+   "value": 0.05,
+   "unit": "fraction of CIF",
+   "cls": "official",
+   "sources": [
+    "pwc_other",
+    "tradegov_tariffs"
+   ],
+   "notes": "trade.gov states 'generally not exceeding 10%'; 5% is the standard rate. Industrial-licence holders can obtain exemption on machinery, spare parts, raw materials and packaging (Oman Customs).",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.wht_services",
+   "label": "Withholding tax – royalties, technical services, management fees to non-residents",
+   "value": 0.1,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "deloitte2026"
+   ],
+   "notes": "Dividends and interest WHT suspended (royal directive 11 Jan 2023).",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.dep_building",
+   "label": "Tax depreciation – permanent buildings (straight-line)",
+   "value": 0.04,
+   "unit": "fraction/yr",
+   "cls": "official",
+   "sources": [
+    "pwc_ded"
+   ],
+   "notes": "Rate doubled for buildings used for industrial purposes (8%). Semi-permanent buildings 15%.",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.dep_machinery",
+   "label": "Tax depreciation – other machinery & equipment (pool, NBV)",
+   "value": 0.15,
+   "unit": "fraction/yr",
+   "cls": "official",
+   "sources": [
+    "pwc_ded"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.dep_heavy",
+   "label": "Tax depreciation – heavy equipment, vehicles, furniture, software (pool, NBV)",
+   "value": 0.3333,
+   "unit": "fraction/yr",
+   "cls": "official",
+   "sources": [
+    "pwc_ded"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.dep_infra",
+   "label": "Tax depreciation – pipelines, roads, jetties (straight-line)",
+   "value": 0.1,
+   "unit": "fraction/yr",
+   "cls": "official",
+   "sources": [
+    "pwc_ded"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.zone_holiday_new",
+   "label": "SEZ/FZ corporate tax exemption – new enterprises (RD 38/2025)",
+   "value": 10,
+   "unit": "years",
+   "cls": "official",
+   "sources": [
+    "ey_rd38_2025"
+   ],
+   "notes": "10 years from start of operations, extendable twice for activities of special nature; criteria in Executive Regulation. Excludes banks, insurers, telecoms, contractors, road & maritime transport. Existing zone enterprises keep legacy privileges (25–30 yrs).",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.madayn_holiday",
+   "label": "Industrial estates (Madayn) – profit tax exemption for industrial projects",
+   "value": 5,
+   "unit": "years",
+   "cls": "official",
+   "sources": [
+    "opaz_madayn",
+    "deloitte2026"
+   ],
+   "notes": "Listed by OPAZ and Deloitte (5-year non-renewable manufacturing exemption). Eligibility must be confirmed with the Tax Authority; not applied by default.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "tax.pillar2",
+   "label": "Top-up tax (IIR) for MNE groups ≥ EUR 750m revenue",
+   "value": 0.15,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "pwc_cit",
+    "deloitte2026"
+   ],
+   "notes": "RD 70/2024, effective 1 Jan 2025; executive regulations pending. Affects zone tax holidays for large MNE groups.",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "tax"
+  },
+  {
+   "id": "ss.employer_omani",
+   "label": "Social insurance – employer share for Omani employees",
+   "value": 0.155,
+   "unit": "fraction of salary",
+   "cls": "official",
+   "sources": [
+    "deloitte2026"
+   ],
+   "notes": "13.5% (old age, disability, death) + 1% occupational injury + 1% Job Security Fund. PwC lists 14.5% employer total; difference is the JSF.",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "labour"
+  },
+  {
+   "id": "ss.employer_expat",
+   "label": "Social insurance – employer share for non-Omani employees",
+   "value": 0.01,
+   "unit": "fraction of salary",
+   "cls": "official",
+   "sources": [
+    "deloitte2026"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "labour"
+  },
+  {
+   "id": "labour.minwage_omani",
+   "label": "Minimum wage – Omani nationals (private sector)",
+   "value": 325,
+   "unit": "OMR/month",
+   "cls": "official",
+   "sources": [
+    "gulfnews_minwage"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "labour"
+  },
+  {
+   "id": "labour.expat_overhead",
+   "label": "Expatriate employment overhead (housing, visa/permit, flights, end-of-service)",
+   "value": 0.3,
+   "unit": "fraction of base salary",
+   "low": 0.2,
+   "high": 0.45,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Typical GCC employer practice; verify with HR quotations.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "labour"
+  },
+  {
+   "id": "elec.nonres",
+   "label": "Electricity tariff – non-residential (government, commercial, industrial, tourism)",
+   "value": 0.025,
+   "unit": "OMR/kWh",
+   "cls": "official",
+   "sources": [
+    "observer_elec_2025",
+    "tot_elec_2025",
+    "apsr_tariffs"
+   ],
+   "effective": "2025-01-01",
+   "appliesTo": "Non-residential accounts ≤ 100 MWh/yr (flat 25 baisa/kWh)",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "elec.crt",
+   "label": "Electricity – Cost Reflective Tariff (CRT) for non-residential > 100 MWh/yr",
+   "value": 0.025,
+   "unit": "OMR/kWh",
+   "low": 0.018,
+   "high": 0.035,
+   "cls": "estimate",
+   "sources": [
+    "observer_elec_2025",
+    "apsr_tariffs"
+   ],
+   "method": "CRT = wholesale + transmission + distribution + supply cost, set annually by APSR (variable, fixed seasonal, or fixed non-seasonal options). Rates for 2026/2027 were not obtainable; the flat non-residential rate is used as the central value with a ±30% band. Large industrial users may negotiate.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "elec.agri",
+   "label": "Electricity tariff – agriculture & fisheries (tiered)",
+   "value": 0.012,
+   "unit": "OMR/kWh",
+   "cls": "official",
+   "sources": [
+    "observer_elec_2025"
+   ],
+   "notes": "12 bz ≤3,000 kWh; 16 bz 3,001–6,000; 24 bz >6,000 kWh.",
+   "effective": "2025-01-01",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "water.nonres",
+   "label": "Potable water tariff – commercial / government (Nama Water Services)",
+   "value": 1.32,
+   "unit": "OMR/m³",
+   "cls": "official",
+   "sources": [
+    "nws_tariffs",
+    "tot_water_2020",
+    "sfz_utilities"
+   ],
+   "notes": "Industrial not listed separately; commercial row applied. Wastewater tariff 0.231 OMR (commercial). Excl. VAT.",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "water.bulk_fixed",
+   "label": "Bulk desalinated water – fixed charge (OPWP BST 2025)",
+   "value": 0.124,
+   "unit": "OMR/(m³/day)/day",
+   "cls": "official",
+   "sources": [
+    "opwp_bst_water_2025"
+   ],
+   "effective": "2025-01-01",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "water.bulk_variable",
+   "label": "Bulk desalinated water – variable charge, annual average (OPWP BST 2025)",
+   "value": 0.093,
+   "unit": "OMR/m³",
+   "low": 0.08,
+   "high": 0.21,
+   "cls": "official",
+   "sources": [
+    "opwp_bst_water_2025"
+   ],
+   "method": "Simple average of monthly off-peak values (0.080 Jan–Mar & Nov–Dec, 0.095 Apr & Oct, 0.108 May–Jul, 0.098 Aug–Sep).",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "gas.industrial",
+   "label": "Natural gas price – industrial users",
+   "value": 3.5,
+   "unit": "USD/MMBtu",
+   "low": 3.0,
+   "high": 5.0,
+   "cls": "estimate",
+   "sources": [
+    "reuters_gas_2013"
+   ],
+   "method": "Last public schedule reached USD 3/MMBtu in 2015 with further rises expected. No current public tariff; allocations are negotiated with MEM/IGC. Central value 3.5 with 3–5 range.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "fuel.diesel_nonsub",
+   "label": "Diesel – price without National Subsidy Card (Dec 2026)",
+   "value": 0.444,
+   "unit": "OMR/L",
+   "cls": "official",
+   "sources": [
+    "observer_diesel_2026"
+   ],
+   "effective": "2026-12-01",
+   "notes": "Card price 0.258 OMR/L for eligible registered vehicles. Industrial/commercial users without a card pay the non-subsidised price (monthly).",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "fuel"
+  },
+  {
+   "id": "fuel.m91",
+   "label": "Petrol M91 (Nov 2026)",
+   "value": 0.229,
+   "unit": "OMR/L",
+   "cls": "market",
+   "sources": [
+    "yalla_fuel_nov2026"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "fuel"
+  },
+  {
+   "id": "fuel.m95",
+   "label": "Petrol M95 (Nov 2026)",
+   "value": 0.239,
+   "unit": "OMR/L",
+   "cls": "market",
+   "sources": [
+    "yalla_fuel_nov2026"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "fuel"
+  },
+  {
+   "id": "macro.inflation_2025",
+   "label": "Average CPI inflation 2025",
+   "value": 0.01,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_cbo_2025"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "macro.inflation_2026p",
+   "label": "Projected average inflation 2026 (CBO)",
+   "value": 0.026,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_cbo_2025"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "macro.gdp_2025",
+   "label": "Real GDP growth 2025",
+   "value": 0.024,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_cbo_2025"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "macro.policy_rate",
+   "label": "CBO policy rate (end-December 2025)",
+   "value": 0.0425,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_cbo_2025"
+   ],
+   "notes": "Search results indicate a later 2026 hike to 4.5%; not verified (source blocked).",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "macro.loan_rate",
+   "label": "Average interest rate on total bank loans (Sep 2026, NCSI)",
+   "value": 0.05474,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_lending_2026"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "macro.project_loan_spread",
+   "label": "Project-finance spread over average loan rate",
+   "value": 0.01,
+   "unit": "fraction",
+   "low": 0.0,
+   "high": 0.025,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Greenfield project debt typically priced above the system average; verify with bank term sheet.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "macro.cost_of_equity",
+   "label": "Cost of equity (nominal, OMR) for industrial greenfield projects",
+   "value": 0.13,
+   "unit": "fraction",
+   "low": 0.1,
+   "high": 0.16,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Loan rate + equity risk premium of ~6–8% for a greenfield industrial project; investor-specific.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "fx.usd_omr",
+   "label": "Exchange rate (fixed peg)",
+   "value": 0.3845,
+   "unit": "OMR/USD",
+   "cls": "official",
+   "sources": [
+    "cbo_peg"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "land.madayn",
+   "label": "Madayn industrial land rent (first 5 years)",
+   "value": 1.0,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "opaz_madayn"
+   ],
+   "notes": "Lease up to 30 years, renewable.",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "land.duqm_heavy",
+   "label": "Duqm SEZ land lease – heavy industry",
+   "value": 0.5,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "sezad_costs"
+   ],
+   "notes": "SEZAD page last updated Nov 2019; medium industry 0.85, light industry/warehouse/commercial 1.0, clean energy 0.1. Usufruct up to 50 years.",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "land.duqm_medium",
+   "label": "Duqm SEZ land lease – medium industry",
+   "value": 0.85,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "sezad_costs"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "land.duqm_light",
+   "label": "Duqm SEZ land lease – light industry / warehouse",
+   "value": 1.0,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "sezad_costs"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "land.duqm_clean",
+   "label": "Duqm SEZ land lease – clean energy",
+   "value": 0.1,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "sezad_costs"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "land.freezone_est",
+   "label": "Free-zone industrial land rent (Sohar / Salalah / Al Mazunah / Khazaen) – estimate",
+   "value": 1.5,
+   "unit": "OMR/m²/yr",
+   "low": 1.0,
+   "high": 3.0,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "No published rate found on operator sites; bracketed by Madayn (1.0) and typical serviced-plot premiums. Request a quotation from the zone operator.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "land.commercial_muscat",
+   "label": "Commercial premises rent, Muscat (retail/office) – estimate",
+   "value": 60,
+   "unit": "OMR/m²/yr",
+   "low": 36,
+   "high": 120,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Approx. OMR 3–10 per m² per month depending on district; verify with brokers.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "freight.road",
+   "label": "Road freight cost (full truckload)",
+   "value": 0.025,
+   "unit": "OMR/t·km",
+   "low": 0.018,
+   "high": 0.04,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Typical GCC FTL rates of ~USD 0.05–0.10 per t·km; verify with logistics quotations.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "logistics"
+  },
+  {
+   "id": "build.industrial_cost",
+   "label": "Industrial building construction cost (steel portal frame, fit-out excluded)",
+   "value": 180,
+   "unit": "OMR/m²",
+   "low": 140,
+   "high": 260,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "construction"
+  },
+  {
+   "id": "solar.ghi_manah",
+   "label": "GHI site rating – Manah (near Nizwa)",
+   "value": 6.66,
+   "unit": "kWh/m²/day",
+   "low": 6.47,
+   "high": 6.85,
+   "cls": "official",
+   "sources": [
+    "opwp_solar2012"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.ghi_adam",
+   "label": "GHI site rating – Adam",
+   "value": 6.61,
+   "unit": "kWh/m²/day",
+   "cls": "official",
+   "sources": [
+    "opwp_solar2012"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.ghi_ibri",
+   "label": "GHI site rating – Ibri",
+   "value": 6.26,
+   "unit": "kWh/m²/day",
+   "cls": "official",
+   "sources": [
+    "opwp_solar2012"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.ghi_khaburah",
+   "label": "GHI site rating – Al Khaburah (Batinah)",
+   "value": 6.18,
+   "unit": "kWh/m²/day",
+   "cls": "official",
+   "sources": [
+    "opwp_solar2012"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.pv_salalah",
+   "label": "PV specific yield – Salalah (fixed optimal tilt, PVGIS)",
+   "value": 1814,
+   "unit": "kWh/kWp/yr",
+   "cls": "reference",
+   "sources": [
+    "marzouk2021"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.pv_muscat",
+   "label": "PV specific yield – Muscat (fixed optimal tilt, PVGIS)",
+   "value": 1809,
+   "unit": "kWh/kWp/yr",
+   "cls": "reference",
+   "sources": [
+    "marzouk2021"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.pv_thumrait",
+   "label": "PV specific yield – Thumrait (highest of 40 wilayats, PVGIS)",
+   "value": 1959,
+   "unit": "kWh/kWp/yr",
+   "cls": "reference",
+   "sources": [
+    "marzouk2021"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "solar.pv_madha",
+   "label": "PV specific yield – Madha (lowest of 40 wilayats, PVGIS)",
+   "value": 1754,
+   "unit": "kWh/kWp/yr",
+   "cls": "reference",
+   "sources": [
+    "marzouk2021"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "wind.dhofar",
+   "label": "Typical average wind speed – southern/coastal Dhofar",
+   "value": 5.0,
+   "unit": "m/s",
+   "cls": "reference",
+   "sources": [
+    "coyle2017"
+   ],
+   "notes": "Height not stated in source; Harweel 50 MW wind farm (3–3.2 MW turbines, 120 m).",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "pv.capex",
+   "label": "Utility-scale PV installed cost (global weighted average 2023)",
+   "value": 758,
+   "unit": "USD/kW",
+   "low": 600,
+   "high": 950,
+   "cls": "reference",
+   "sources": [
+    "irena_rpgc2023"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "pv.om",
+   "label": "PV O&M cost",
+   "value": 12,
+   "unit": "USD/kW/yr",
+   "low": 8,
+   "high": 18,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "wind.capex",
+   "label": "Onshore wind installed cost",
+   "value": 1300,
+   "unit": "USD/kW",
+   "low": 1000,
+   "high": 1700,
+   "cls": "estimate",
+   "sources": [
+    "irena_rpgc2023",
+    "eng_estimate"
+   ],
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "bess.capex",
+   "label": "Battery storage installed cost (4-h utility)",
+   "value": 300,
+   "unit": "USD/kWh",
+   "low": 200,
+   "high": 450,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "grid.emission_factor",
+   "label": "Oman grid CO₂ emission factor (gas-fired system)",
+   "value": 0.45,
+   "unit": "tCO₂/MWh",
+   "low": 0.4,
+   "high": 0.6,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Combined-cycle/open-cycle gas mix typical range; verify with APSR/OPWP statistics.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "renewable"
+  },
+  {
+   "id": "land.agri_est",
+   "label": "Agricultural land lease (MAFWR / private farm) – estimate",
+   "value": 0.2,
+   "unit": "OMR/m²/yr",
+   "low": 0.05,
+   "high": 0.5,
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Agricultural plots are leased far below industrial rates; verify with MAFWR or landowner.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "land"
+  },
+  {
+   "id": "elec.agri_top",
+   "label": "Electricity – agriculture & fisheries, top tier (>6,000 kWh)",
+   "value": 0.024,
+   "unit": "OMR/kWh",
+   "cls": "official",
+   "sources": [
+    "observer_elec_2025"
+   ],
+   "effective": "2025-01-01",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "utility"
+  },
+  {
+   "id": "macro.escalation",
+   "label": "Price and cost escalation assumption",
+   "value": 0.02,
+   "unit": "fraction/yr",
+   "low": 0.01,
+   "high": 0.026,
+   "cls": "estimate",
+   "sources": [
+    "observer_cbo_2025"
+   ],
+   "method": "Between 2025 actual CPI (1.0%) and CBO 2026 projection (2.6%).",
+   "confidence": "medium",
+   "verified": "2026-12-03",
+   "category": "macro"
+  },
+  {
+   "id": "emis.gas",
+   "label": "CO₂ emission factor – natural gas combustion",
+   "value": 0.0531,
+   "unit": "tCO₂/MMBtu",
+   "cls": "reference",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "Standard combustion factor ≈ 53.1 kg CO₂/MMBtu (US EPA GHG emission factors hub).",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "environment"
+  },
+  {
+   "id": "emis.diesel",
+   "label": "CO₂ emission factor – diesel",
+   "value": 0.00268,
+   "unit": "tCO₂/L",
+   "cls": "reference",
+   "sources": [
+    "eng_estimate"
+   ],
+   "method": "≈ 2.68 kg CO₂ per litre (IPCC default, 74.1 t/TJ).",
+   "confidence": "high",
+   "verified": "2026-12-03",
+   "category": "environment"
+  },
+  {
+   "id": "land.renewable_est",
+   "label": "Land lease for utility-scale renewables outside Duqm – estimate",
+   "value": 0.1,
+   "unit": "OMR/m²/yr",
+   "low": 0.03,
+   "high": 0.3,
+   "cls": "estimate",
+   "sources": [
+    "sezad_costs",
+    "eng_estimate"
+   ],
+   "method": "By analogy with SEZAD's official clean-energy rate (OMR 0.1/m²/yr); renewable plants elsewhere are typically on government land under usufruct. Confirm with MoHUP / Hydrom.",
+   "confidence": "low",
+   "verified": "2026-12-03",
+   "category": "land"
+  }
+ ]
+}

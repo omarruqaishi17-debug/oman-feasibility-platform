@@ -1,0 +1,90 @@
+# Validation
+
+Four independent layers. All are reproducible from the repository.
+
+## 1. Textbook benchmarks (`tests/finance.test.ts`)
+
+Closed-form results the engine must reproduce exactly (tolerance ≤ 1e-6 unless stated):
+
+| Check | Expected |
+|---|---|
+| NPV of −1000 then 5 × 300 at 10 % | 137.236 |
+| IRR of −1000, 5 × 300 | 15.238 % |
+| IRR of −100, 110 | 10 % |
+| Payback with interpolation, −1000 then 4 × 300 | 3.333 y |
+| Capital recovery factor, 8 %, 25 y | 0.093679 |
+| Annuity loan | fully repaid; payment = P × CRF |
+| Integrated model with no tax | reproduces the textbook NPV and IRR |
+| MSP | gives NPV = 0 (price = 1000 / 3.790787 / 1000 = 0.263797) |
+| Break-even utilisation | fixed cost / unit contribution |
+
+**Oman tax rules.** Each rule has its own test:
+- 15 % CIT.
+- Losses carried forward for 5 years, then expiring.
+- Tax-holiday profits exempt, with holiday-period losses carried indefinitely.
+- Customs duty capitalised once, and removed by a zone exemption.
+- Non-recoverable VAT capitalised; recoverable VAT treated as a timing item that nets to zero.
+- Machinery depreciated on a declining balance, with a balancing allowance in the final year.
+- Working capital invested and fully recovered.
+
+## 2. Excel export cross-check (`scripts/verify-excel.py`)
+
+The Excel workbook rebuilds the whole cash flow with native formulas: tax, loss expiry, depreciation, debt, NPV and IRR. A matching NPV therefore checks two separate implementations against each other.
+
+**Procedure:**
+1. `XLSX_OUT=out npx vitest run tests/xlsx-export.test.ts` writes one workbook per archetype.
+2. The script removes every cached value with openpyxl, so nothing pre-computed survives.
+3. LibreOffice (headless) recalculates the workbook.
+4. The script compares the spreadsheet NPV with the engine NPV.
+
+**Result:** all 13 archetypes match. The largest relative difference is 1.37 × 10⁻¹¹.
+
+**Bugs found:** the first run looked perfect only because LibreOffice reused cached values. Once the cache was removed, two real differences appeared. A 6 % gap came from loss expiry. IRR returned #N/A whenever the IRR was negative. Both were fixed.
+
+## 3. Industry case-study comparison
+
+Each figure below is the platform's default result for that archetype, with no tuning towards the benchmark. 1 OMR = 2.6008 USD (pegged).
+
+| Case | Platform result | Published benchmark | Assessment |
+|---|---|---|---|
+| **Green ammonia**, 100 kt/y, Duqm | MSP 465 OMR/t ≈ **USD 1,210/t**; FCI 188 M OMR ≈ USD 489 M | Levelised cost of renewable ammonia across 63 countries is USD 550–2,660/t. The Middle East average is about USD 790/t (2022 USD) [1]. India's SECI auction reached USD 641/t [2]. | Within the published range and about 50 % above the Middle East average. Two reasons are plausible: the plant is mid-sized (100 kt/y; studies often assume ≥ 1 Mt/y), and the electrolyser and storage CAPEX is conservative. The verdict (not feasible at today's ammonia price) is consistent with the IEA's finding that electrolytic ammonia costs about 3× the conventional route [2]. |
+| **Solar PV**, about 20 MWp, Sohar | MSP 22.6 OMR/MWh ≈ **USD 0.059/kWh**; FCI ≈ USD 830/kW | The 2024 global weighted-average LCOE for solar PV is USD 0.043/kWh, with an installed cost of USD 691/kW [3]. | About 35 % above the global average. That is expected: the plant is smaller than utility-scale averages, it pays 15 % CIT, and it uses a commercial WACC (8.5 %) rather than the concessional finance behind record tariffs. The installed cost is within 20 % of IRENA's. |
+| **SWRO desalination**, 20,000 m³/d, Duqm | MSP 0.345 OMR/m³ ≈ **USD 0.90/m³** | Hassyan SWRO (Dubai, 120 MIGD ≈ 545,000 m³/d) set a record levelised tariff of USD 0.277/m³ in 2021 [4]. | About 3.2× the record tariff, at 1/27 of its scale. With the usual 0.6–0.7 capacity exponent, unit CAPEX alone should be roughly 3–4× higher, so the result is consistent. The platform concludes that a small merchant SWRO cannot compete with the OPWP bulk tariff. That matches the market: the IWPs Oman has awarded are large (200,000–280,000 m³/d) [5]. |
+
+**Sources** (retrieved 3 Dec 2026):
+1. Shin, Lai, Ibrahim and Zang (2025), *Toward a sustainable energy future using ammonia as an energy carrier: global supply chain cost and greenhouse gas emissions*, Energy & Environmental Science. https://pubs.rsc.org/en/content/articlehtml/2026/ee/d5ee05571g
+2. IEA, *Breakthrough Agenda Report 2025: Fertilisers*. https://www.iea.org/reports/breakthrough-agenda-report-2025/fertilisers
+3. IRENA (2025), *Renewable Power Generation Costs in 2024: Summary*. https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2025/Jul/IRENA_TEC_RPGC_in_2024_Summary_2025.pdf
+4. The National (31 Mar 2021), *Dewa signs $408m water purchase agreement for Hassyan desalination plant*. https://www.thenationalnews.com/business/energy/dewa-signs-408m-water-purchase-agreement-for-hassyan-desalination-plant-1.1194774
+5. MEED (10 Dec 2015), *Oman awards IWP contracts*. https://www.meed.com/oman-awards-iwp-contracts
+
+**Limitations.** These are order-of-magnitude checks against public benchmarks with different scales, years and financing, not like-for-like audits. A Class 3 estimate needs vendor quotes.
+
+## 4. The 7 course test cases (`tests/cases.test.ts`)
+
+Each case runs exactly as the app does in offline mode:
+1. The keyword classifier picks the archetype.
+2. The project is built from database defaults.
+3. If no location is given, the location matrix chooses one.
+4. The full analysis runs.
+
+The test locks in each verdict, so a data or engine change that flips one is caught. MSP is in OMR per product unit (t, MWh, m³, cup).
+
+| Case | Archetype | Location | Verdict | TCI (OMR) | NPV (OMR) | IRR | Payback (y) | MSP | P(NPV>0) |
+|---|---|---|---|---|---|---|---|---|---|
+| Green ammonia (Duqm) | green_ammonia | duqm | Currently not feasible | 202,910,400 | −155,128,928 | −2.9 % | n/a | 465.4 /t | 0 % |
+| HDPE pipes | hdpe_pipe | sohar_fz | Conditionally feasible | 7,864,620 | 229,453 | 8.9 % | 9.0 | 598.1 /t | 37 % |
+| Solar PV plant | solar_pv | sohar_fz* | Conditionally feasible | 6,541,260 | 986,555 | 10.2 % | 9.2 | 22.62 /MWh | 41 % |
+| Water treatment (SWRO) | swro | duqm* | Currently not feasible | 9,850,890 | −9,429,039 | −9.8 % | n/a | 0.3453 /m³ | 0 % |
+| Greenhouse farming | greenhouse | sohar_fz* | Currently not feasible | 1,571,360 | −1,970,830 | −25.9 % | n/a | 691.5 /t | 0 % |
+| Date processing | date_processing | nizwa | Conditionally feasible | 4,154,720 | 2,989 | 9.3 % | 9.0 | 549.9 /t | 23 % |
+| Small café | cafe | muscat | Conditionally feasible | 60,000 | 30,851 | 20.5 % | 4.3 | 1.508 /cup | 45 % |
+
+\* Location chosen by the platform.
+
+**Reading the results.** The "not feasible" verdicts are honest outcomes, not errors. The model reports them along with what would have to change:
+- Green ammonia needs about USD 1,210/t, against the model's offtake assumption of about USD 750/t (OMR 288/t, an estimate flagged for verification with offtake term sheets).
+- A small SWRO plant cannot beat the bulk water tariff of 0.217 OMR/m³.
+- Greenhouse production costs exceed the farm-gate price.
+
+Each project's *Executive dashboard* lists the changes needed to become feasible.

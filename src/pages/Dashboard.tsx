@@ -1,0 +1,184 @@
+import { useRef, useState } from 'react';
+import { deterministicNarrative, interpretResults } from '../ai/agents';
+import { CLASS_LABEL } from '../data/db';
+import { omr, pct, price, yrs } from '../lib/format';
+import { t } from '../lib/i18n';
+import { useProject } from '../state';
+import { CashFlowChart, GroupBarChart } from '../ui/charts';
+import { ClassBadge, Kpi, Note, PageHead, Panel, Spinner } from '../ui/components';
+
+export function decisionTone(cls: string): 'good' | 'warn' | 'bad' | 'info' {
+  return cls.startsWith('Highly') || cls === 'Feasible' ? 'good' : cls.startsWith('Conditionally') ? 'warn' : cls.startsWith('Currently') ? 'bad' : 'info';
+}
+
+export function DecisionCard() {
+  const { analysis } = useProject();
+  const d = analysis.decision;
+  return (
+    <div className={`decision ${decisionTone(d.cls)}`}>
+      <div style={{ minWidth: 220 }}>
+        <div className="small muted">{t('Feasibility decision')}</div>
+        <div className="cls">{d.cls}</div>
+        <div className="small muted">Data quality {(d.dataQuality.score * 100).toFixed(0)}/100</div>
+      </div>
+      <div style={{ flex: 1, minWidth: 260 }}>
+        <div className="small">{d.reasons.join(' ')}</div>
+        {d.toBecomeFeasible.length > 0 && (
+          <ul className="clean small" style={{ marginTop: 6 }}>
+            {d.toBecomeFeasible.map((x) => (
+              <li key={x}>→ {x}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const { analysis, lang, ai, update } = useProject();
+  const { result, built, scen, mc, decision } = analysis;
+  const k = result.kpis;
+  const i = result.inputs;
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const ctl = useRef<AbortController | null>(null);
+
+  const interpret = async () => {
+    ctl.current = new AbortController();
+    setBusy(true);
+    setErr('');
+    setText('');
+    try {
+      const out = await interpretResults(analysis, lang, setText, ctl.current.signal);
+      setText(out);
+      update((s) => ({ ...s, aiLog: [...s.aiLog, { at: new Date().toISOString(), task: 'interpretation', summary: out.slice(0, 4000) }] }));
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="page">
+      <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${omr(i.capacity)} ${i.unit}/yr · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
+      <DecisionCard />
+      <div className="kpis">
+        <Kpi label="Total capital investment" value={omr(k.tci)} sub={`FCI ${omr(k.fci)}`} prov={built.prov.equipmentCost} />
+        <Kpi label="Net present value" value={omr(k.npv)} tone={k.npv >= 0 ? 'good' : 'bad'} sub={`at ${pct(k.discountRate)} WACC`} />
+        <Kpi label="Internal rate of return" value={pct(k.irr)} tone={k.irr !== null && k.irr > k.discountRate ? 'good' : 'bad'} sub={`Equity IRR ${pct(k.equityIrr)}`} />
+        <Kpi label="Payback (simple)" value={yrs(k.paybackSimple)} sub="from start of operation" />
+        <Kpi label="Payback (discounted)" value={yrs(k.paybackDiscounted)} />
+        <Kpi label="Return on investment" value={pct(k.roi)} sub="avg net profit / TCI" />
+        <Kpi label="Annual revenue" value={omr(k.revenue)} sub="steady state" prov={built.prov.price} />
+        <Kpi label="Net profit" value={omr(k.netProfit)} tone={k.netProfit >= 0 ? 'good' : 'bad'} sub={`avg ${omr(k.avgNetProfit)}/yr`} />
+        <Kpi label="Fixed OPEX" value={omr(k.fixedOpex)} sub="per year" />
+        <Kpi label="Variable OPEX" value={omr(k.variableOpex)} sub="per year" />
+        <Kpi label="Unit production cost" value={price(k.unitCost)} sub={`OMR/${i.unit} (cash ${price(k.cashUnitCost)})`} />
+        <Kpi label="Minimum selling price" value={k.msp === null ? '—' : price(k.msp)} sub={`OMR/${i.unit} vs ${price(i.price)}`} />
+        <Kpi label="Break-even capacity" value={pct(k.breakEvenUtilisation, 0)} sub={k.breakEvenUnits === null ? '' : `${omr(k.breakEvenUnits)} ${i.unit}/yr`} />
+        <Kpi label="Min DSCR" value={k.minDscr === null ? 'no debt' : k.minDscr.toFixed(2)} sub={`${pct(i.debtFraction, 0)} debt`} />
+      </div>
+
+      <div className="grid g-21">
+        <Panel title={t('Cash flow')} sub="Annual project free cash flow (unlevered) and cumulative position">
+          <CashFlowChart rows={result.rows} />
+        </Panel>
+        <Panel title={t('Scenarios')} sub={`Monte Carlo: ${pct(mc.probPositive, 0)} probability of NPV > 0`}>
+          <GroupBarChart data={scen.map((s) => ({ name: s.def.label.replace(' (base)', ''), npv: s.result.kpis.npv }))} series={[{ key: 'npv', label: 'NPV' }]} height={200} />
+          <table className="t compact">
+            <thead>
+              <tr>
+                <th />
+                <th className="num">NPV</th>
+                <th className="num">IRR</th>
+                <th className="num">Payback</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scen.map((s) => (
+                <tr key={s.def.key}>
+                  <td>{t(s.def.label)}</td>
+                  <td className={`num ${s.result.kpis.npv < 0 ? 'neg' : ''}`}>{omr(s.result.kpis.npv)}</td>
+                  <td className="num">{pct(s.result.kpis.irr)}</td>
+                  <td className="num">{yrs(s.result.kpis.paybackSimple)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      </div>
+
+      <div className="grid g2">
+        <Panel
+          title="Interpretation"
+          actions={
+            <>
+              {busy && (
+                <button className="btn sm" onClick={() => ctl.current?.abort()}>
+                  Stop
+                </button>
+              )}
+              <button className="btn sm" disabled={busy || ai?.mode === 'offline'} onClick={interpret} title={ai?.detail}>
+                {busy ? <Spinner /> : null} AI interpretation
+              </button>
+            </>
+          }
+        >
+          {err && <Note tone="bad">{err}</Note>}
+          {text ? (
+            <div className="stack">
+              <span className="badge ai">AI-generated text – verify before use</span>
+              <div style={{ whiteSpace: 'pre-wrap' }} className="small">
+                {text}
+              </div>
+            </div>
+          ) : busy ? (
+            <div className="small muted">Thinking…</div>
+          ) : (
+            <div className="small">{deterministicNarrative(analysis)}</div>
+          )}
+        </Panel>
+        <Panel title="Feasibility criteria" sub="Classification methodology: rule-based, thresholds stated">
+          <table className="t compact">
+            <tbody>
+              {decision.criteria.map((c) => (
+                <tr key={c.label}>
+                  <td>
+                    {c.label}
+                    <div className="tiny muted">{c.rule}</div>
+                  </td>
+                  <td className="num">{c.value}</td>
+                  <td>{c.pass === null ? <span className="pill">n/a</span> : c.pass ? <span className="pill good">✓ pass</span> : <span className="pill bad">✗ fail</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="row small" style={{ marginTop: 8 }}>
+            Key-input data classes:
+            {Object.entries(decision.dataQuality.shares).map(([c, s]) => (
+              <span key={c} className="row" style={{ gap: 4 }} title={CLASS_LABEL[c]}>
+                <ClassBadge cls={c} /> {(s * 100).toFixed(0)}%
+              </span>
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <Panel title="Rules applied & warnings">
+        <ul className="clean small">
+          {built.notes.map((n) => (
+            <li key={n}>• {n}</li>
+          ))}
+          {result.warnings.map((w) => (
+            <li key={w} style={{ color: 'var(--warn)' }}>
+              ⚠ {w}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}

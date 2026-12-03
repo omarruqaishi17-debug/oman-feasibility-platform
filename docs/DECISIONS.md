@@ -1,0 +1,30 @@
+# Design decisions and limitations
+
+## Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | All numbers come from a deterministic TypeScript engine; AI only proposes inputs and explains results | Results are repeatable and auditable, and can be tested against textbook values. An LLM cannot be trusted to do the arithmetic. |
+| 2 | Every input carries provenance (class, source, date, confidence); AI and customer values are kept apart (`overrides[key].by`) | Required by the brief, and essential for responsible AI use. The examiner can see exactly what the AI changed. |
+| 3 | 13 engineered archetypes, plus AI-generated categories that inherit from the closest one | Gives credible mass balances and cost bases for common Omani sectors while still accepting any idea. AI categories are clearly labelled and score lower on data quality. |
+| 4 | Factorial CAPEX (Peters, Timmerhaus & West ratio factors) with capacity exponents; AACE Class 4–5 accuracy shown | The standard method for preliminary design in the course. Real accuracy is shown instead of false precision. |
+| 5 | Defaults are not frozen into a project; only customer and AI choices are stored | A database update flows into existing projects, and each project records the database version it used. |
+| 6 | Data updates are versioned and reviewed by a person; the automatic job only checks links and flags stale data | Tariffs and tax rules have legal effect. Changing them automatically from scraped pages would risk silent errors or injected values. |
+| 7 | Monte Carlo uses a fixed seed (20261208) | The same inputs always give the same P(NPV>0), which matters for grading and comparisons. |
+| 8 | Zone tax holiday defaults to 10 years (RD 38/2025), not the 25–30 years advertised for legacy regimes | It is the newest law. Legacy terms are noted as requiring confirmation. |
+| 9 | The Excel export rebuilds the model with native formulas | Users can audit and change it in Excel. It also gives a second, independent implementation to verify against. |
+| 10 | Three run modes (Artifact, Node server, offline) with deterministic fallbacks | The demo works with no network or key; AI adds value when it is available. |
+| 11 | Model `claude-opus-5-5` with server-side fallbacks, adaptive thinking, and the web-search tool for research | Best reasoning for classification and review; fallbacks keep the demo working if one model is unavailable. |
+| 12 | Honest negative verdicts (ammonia, SWRO, greenhouse) are kept and explained, not tuned away | A feasibility tool that always says "feasible" is useless. Each verdict comes with what would have to change. |
+
+## Limitations
+
+- **Accuracy.** Estimates are screening-level (AACE Class 4–5, about −30 % / +50 %). Equipment costs come from scaled references, not quotations.
+- **Prices.** Prices for many products are estimates. Examples: green ammonia offtake, and greenhouse farm-gate prices. There is no current public industrial gas price in Oman.
+- **Tax.** The tax engine models CIT, the 3 % small-company rate, 5-year loss carry-forward, zone holidays, VAT (recoverable and non-recoverable) and customs. It flags but does not model withholding tax on payments abroad, the 30 % interest-deductibility limit, the Pillar Two domestic minimum tax and Omanisation obligations.
+- **Engineering.** The engineering pages are preliminary. Mass and energy balances are per-unit factors, not a process simulation (no Aspen or HYSYS). The PFD and layout are indicative.
+- **Locations.** Location scores for labour, infrastructure and similar factors are expert judgements with stated reasons, not survey data.
+- **Arabic.** The Arabic translation covers navigation and the main labels. Long explanations and reports are in English.
+- **Live research.** It needs the server and Anthropic credentials (paid API usage). The Artifact viewer has no internet access.
+- **Source monitoring.** The weekly check has not been run end to end, because the build sandbox blocks outbound requests to these sites. Run it once on GitHub Actions.
+- **Verdicts.** The feasibility classification is decision support. It is not investment advice, a bankable feasibility study or a tax opinion.

@@ -1,0 +1,588 @@
+// Industry archetype library. Each archetype is an *engineering starting point*, not data about a real plant.
+// Every number below is classed as an engineering estimate ('estimate') or reference value ('reference'),
+// shown with its basis in the app, and can be overridden by the user or replaced by AI research.
+import type { CapexFactors, LabourLine } from '../engine/types';
+
+export type Symbol =
+  | 'feed' | 'tank' | 'silo' | 'pump' | 'compressor' | 'reactor' | 'column' | 'hx' | 'furnace' | 'separator'
+  | 'filter' | 'dryer' | 'mixer' | 'extruder' | 'conveyor' | 'electrolyser' | 'membrane' | 'pv' | 'inverter'
+  | 'grid' | 'cooler' | 'package' | 'product' | 'utility' | 'waste' | 'greenhouse' | 'process' | 'customer' | 'storage' | 'press' | 'crusher' | 'truck';
+
+export interface PfdNode { id: string; label: string; symbol: Symbol; col: number; row: number; equipment?: string }
+export interface PfdEdge { from: string; to: string; label?: string; kind?: 'material' | 'utility' | 'waste' | 'energy' | 'info' }
+
+export interface Technology { name: string; trl: number; selected?: boolean; pros: string; cons: string }
+
+export interface Template {
+  id: string;
+  name: string;
+  nameAr: string;
+  sector: string;
+  kind: 'process' | 'energy' | 'water' | 'agri' | 'food' | 'commercial' | 'service' | 'logistics';
+  keywords: string[];
+  unit: string;
+  unitLong: string;
+  capacityRef: number;
+  capacityRange: [number, number];
+  pvMWpRef?: number; // energy projects: capacity derived from location PV yield
+  operatingHours: number;
+  utilisation: number;
+  rampUp: number[];
+  constructionYears: number;
+  capexPhasing: number[];
+  lifetime: number;
+  capexBasis: 'factorial' | 'installed';
+  factorPreset: keyof typeof FACTOR_PRESETS;
+  equipmentCostRef: number; // OMR at capacityRef
+  scaleExponent: number;
+  importedEquipmentShare: number;
+  equipmentList: string[];
+  costBasisNote: string;
+  landAreaRef: number; // m2 at capacityRef
+  landScaleExponent: number;
+  landClass: 'heavy' | 'medium' | 'light' | 'clean' | 'commercial' | 'agri';
+  rawMaterials: { name: string; qtyPerUnit: number; unit: string; price: number; importedShare: number; basis: string }[];
+  electricityKwhPerUnit: number;
+  electricityTariff: 'nonres' | 'crt' | 'agri' | 'ppa';
+  waterM3PerUnit: number;
+  waterPriceOverride?: { value: number; basis: string };
+  gasMMBtuPerUnit: number;
+  fuelLPerUnit: number;
+  consumablesPerUnit: number;
+  packagingPerUnit: number;
+  transportTonnesPerUnit: number;
+  market: 'export' | 'domestic' | 'local';
+  byProducts: { name: string; qtyPerUnit: number; unit: string; price: number; basis: string }[];
+  price: number;
+  priceRange: [number, number];
+  priceBasis: string;
+  priceKind: 'commodity benchmark' | 'wholesale' | 'producer (ex-works)' | 'retail' | 'regulated tariff' | 'contract (PPA/WPA)';
+  salesFraction: number;
+  labourRef: LabourLine[];
+  labourScaleExponent: number;
+  maintenancePct: number;
+  insurancePct: number;
+  adminPctOfLabour: number;
+  licencesAnnual: number;
+  marketingPctRevenue: number;
+  workingCapitalPct: number;
+  startupPct: number;
+  salvagePct: number;
+  vatMode: 'recoverable' | 'nonRecoverable';
+  hazardous: boolean;
+  technologies: Technology[];
+  pfd: { nodes: PfdNode[]; edges: PfdEdge[]; diagramType: 'PFD' | 'Operational workflow' };
+  materialBalanceNote: string;
+  energyNote: string;
+  wastes: string[];
+  environment: string[];
+  safety: string[];
+  integration: string[];
+  marketNotes: { demand: string; competitors: string; customers: string; channels: string; importExport: string; seasonality: string; risks: string };
+  preferredLocations: string[];
+  enabledPages: { pfd: boolean; layout: boolean; renewable: boolean; engineering: boolean };
+  aiGenerated?: { at: string; baseTemplateId: string; rationale: string };
+}
+
+// Peters, Timmerhaus & West (2003), Table 6-9 ratio factors as fractions of delivered equipment cost E.
+export const FACTOR_PRESETS: Record<string, CapexFactors & { label: string }> = {
+  fluid: { label: 'Fluid processing plant (Peters et al. 2003)', installation: 0.47, instrumentation: 0.36, piping: 0.68, electrical: 0.11, buildings: 0.18, yard: 0.1, serviceFacilities: 0.7, engineering: 0.33, construction: 0.41, legal: 0.04, contractorFee: 0.22, contingency: 0.44 },
+  solidFluid: { label: 'Solid–fluid processing plant (Peters et al. 2003)', installation: 0.39, instrumentation: 0.26, piping: 0.31, electrical: 0.1, buildings: 0.29, yard: 0.12, serviceFacilities: 0.55, engineering: 0.32, construction: 0.34, legal: 0.04, contractorFee: 0.19, contingency: 0.37 },
+  solid: { label: 'Solid processing plant (Peters et al. 2003)', installation: 0.45, instrumentation: 0.18, piping: 0.16, electrical: 0.1, buildings: 0.25, yard: 0.15, serviceFacilities: 0.4, engineering: 0.33, construction: 0.39, legal: 0.04, contractorFee: 0.17, contingency: 0.35 },
+  installedProcess: { label: 'Installed-cost (EPC) basis: owner’s costs, site works and contingency only', installation: 0, instrumentation: 0, piping: 0, electrical: 0, buildings: 0.02, yard: 0.02, serviceFacilities: 0.03, engineering: 0.04, construction: 0, legal: 0.01, contractorFee: 0, contingency: 0.1 },
+  installedEnergy: { label: 'Installed-cost basis, EPC renewable plant', installation: 0, instrumentation: 0, piping: 0, electrical: 0, buildings: 0.005, yard: 0.01, serviceFacilities: 0, engineering: 0.02, construction: 0, legal: 0.015, contractorFee: 0, contingency: 0.05 },
+  light: { label: 'Light manufacturing / food (reduced Peters solid factors)', installation: 0.3, instrumentation: 0.1, piping: 0.1, electrical: 0.12, buildings: 0.35, yard: 0.08, serviceFacilities: 0.2, engineering: 0.12, construction: 0.15, legal: 0.03, contractorFee: 0.08, contingency: 0.15 },
+  commercial: { label: 'Commercial fit-out (design, permits, contingency)', installation: 0.05, instrumentation: 0, piping: 0, electrical: 0.05, buildings: 0, yard: 0, serviceFacilities: 0, engineering: 0.06, construction: 0, legal: 0.03, contractorFee: 0, contingency: 0.1 },
+};
+
+const L = (role: string, count: number, monthlySalary: number, omani: boolean): LabourLine => ({ role, count, monthlySalary, omani });
+
+const SAL_NOTE = 'Salaries are engineering estimates for Oman (Omani minimum wage OMR 325/month applies); verify with NCSI wage statistics and recruiter quotes.';
+export const SALARY_NOTE = SAL_NOTE;
+
+export const TEMPLATES: Template[] = [
+  {
+    id: 'green_ammonia', name: 'Green ammonia plant (electrolysis + Haber–Bosch)', nameAr: 'مصنع الأمونيا الخضراء', sector: 'Chemicals – green hydrogen derivatives', kind: 'process',
+    keywords: ['ammonia', 'green ammonia', 'hydrogen', 'green hydrogen', 'electrolysis', 'haber', 'nh3', 'e-fuel', 'أمونيا', 'هيدروجين'],
+    unit: 't', unitLong: 'tonnes NH₃', capacityRef: 100000, capacityRange: [10000, 1200000], operatingHours: 8000, utilisation: 0.9, rampUp: [0.6, 0.85], constructionYears: 3, capexPhasing: [0.25, 0.45, 0.3], lifetime: 25,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 154_000_000, scaleExponent: 0.85, importedEquipmentShare: 0.9,
+    equipmentList: ['PEM/alkaline electrolyser stacks & balance of plant (~115 MW at 100% load)', 'Air separation unit (N₂, ~230 t/d)', 'H₂ buffer storage', 'Syngas compressors', 'Haber–Bosch converter & loop', 'Refrigeration & NH₃ condensation', 'Refrigerated NH₃ storage tanks', 'Water demineralisation (RO + EDI)', 'Cooling system'],
+    costBasisNote: 'Installed cost ≈ USD 400 M for 100 kt/yr: electrolysis ~115 MW × ~USD 2,000/kW installed (IEA Global Hydrogen Review 2024 range) plus ~USD 150 M for ASU, synthesis loop, storage. Scaled with exponent 0.85 (modular electrolysers scale almost linearly). Engineering estimate – AACE Class 5.',
+    landAreaRef: 120000, landScaleExponent: 0.7, landClass: 'heavy',
+    rawMaterials: [],
+    electricityKwhPerUnit: 9835, electricityTariff: 'ppa',
+    waterM3PerUnit: 3.2, waterPriceOverride: { value: 0.217, basis: 'Bulk desalinated water: OPWP 2025 BST fixed 0.124 + average variable 0.093 OMR/m³ (official, derived).' },
+    gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 3, packagingPerUnit: 0, transportTonnesPerUnit: 1, market: 'export',
+    byProducts: [{ name: 'Oxygen (vented unless sold)', qtyPerUnit: 1.41, unit: 't', price: 0, basis: 'Stoichiometric O₂ from electrolysis (8 kg O₂/kg H₂); no market assumed.' }],
+    price: 288, priceRange: [150, 400], priceBasis: 'Green ammonia offtake estimate ≈ USD 750/t (OMR 288/t). Grey ammonia Middle East benchmark is lower (≈ USD 300–450/t); green premium depends on EU/Asian contracts. AI/engineering estimate – verify with offtake term sheets.', priceKind: 'contract (PPA/WPA)', salesFraction: 1,
+    labourRef: [L('Plant manager', 1, 4000, true), L('Process & electrical engineers', 10, 1600, true), L('Shift operators', 30, 650, true), L('Maintenance technicians', 14, 550, false), L('HSE & lab', 5, 900, true), L('Admin & commercial', 8, 800, true)], labourScaleExponent: 0.25,
+    maintenancePct: 0.025, insurancePct: 0.008, adminPctOfLabour: 0.25, licencesAnnual: 60000, marketingPctRevenue: 0.01,
+    workingCapitalPct: 0.05, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: true,
+    technologies: [
+      { name: 'Alkaline electrolysis + Haber–Bosch', trl: 9, selected: true, pros: 'Mature, lowest stack cost', cons: 'Limited load-following' },
+      { name: 'PEM electrolysis + Haber–Bosch', trl: 8, pros: 'Fast ramping for solar/wind', cons: 'Higher capex, iridium' },
+      { name: 'Solid-oxide electrolysis (SOEC)', trl: 6, pros: 'Lower kWh/kg with heat integration', cons: 'Durability, early stage' },
+      { name: 'Grey/blue ammonia (SMR + CCS)', trl: 9, pros: 'Low cost where gas is cheap', cons: 'Not green; gas allocation needed' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'pw', label: 'Renewable power (PPA)', symbol: 'pv', col: 0, row: 0 },
+      { id: 'sw', label: 'Desalinated water', symbol: 'feed', col: 0, row: 1 },
+      { id: 'air', label: 'Air intake', symbol: 'feed', col: 0, row: 2 },
+      { id: 'demin', label: 'Demineralisation (RO/EDI)', symbol: 'membrane', col: 1, row: 1, equipment: 'M-101' },
+      { id: 'el', label: 'Electrolyser', symbol: 'electrolyser', col: 2, row: 1, equipment: 'EL-101' },
+      { id: 'asu', label: 'Air separation unit', symbol: 'column', col: 2, row: 2, equipment: 'C-201' },
+      { id: 'h2s', label: 'H₂ buffer storage', symbol: 'tank', col: 3, row: 1, equipment: 'TK-102' },
+      { id: 'comp', label: 'Syngas compressor', symbol: 'compressor', col: 4, row: 1, equipment: 'K-301' },
+      { id: 'hb', label: 'Haber–Bosch converter', symbol: 'reactor', col: 5, row: 1, equipment: 'R-301' },
+      { id: 'cond', label: 'Refrigeration / condenser', symbol: 'hx', col: 6, row: 1, equipment: 'E-302' },
+      { id: 'sep', label: 'NH₃ separator', symbol: 'separator', col: 6, row: 2, equipment: 'V-303' },
+      { id: 'st', label: 'Refrigerated NH₃ storage', symbol: 'tank', col: 7, row: 1, equipment: 'TK-401' },
+      { id: 'exp', label: 'Export jetty / ship', symbol: 'product', col: 8, row: 1 },
+      { id: 'o2', label: 'O₂ vent / sale', symbol: 'waste', col: 3, row: 0 },
+      { id: 'brine', label: 'Reject brine', symbol: 'waste', col: 1, row: 2 },
+    ], edges: [
+      { from: 'sw', to: 'demin', kind: 'material' }, { from: 'demin', to: 'el', kind: 'material' }, { from: 'demin', to: 'brine', kind: 'waste' },
+      { from: 'pw', to: 'el', kind: 'energy' }, { from: 'el', to: 'h2s', kind: 'material' }, { from: 'el', to: 'o2', kind: 'waste' },
+      { from: 'air', to: 'asu', kind: 'material' }, { from: 'asu', to: 'comp', kind: 'material', label: 'N₂' }, { from: 'h2s', to: 'comp', kind: 'material', label: 'H₂' },
+      { from: 'comp', to: 'hb', kind: 'material' }, { from: 'hb', to: 'cond', kind: 'material' }, { from: 'cond', to: 'sep', kind: 'material' },
+      { from: 'sep', to: 'comp', kind: 'material', label: 'Recycle' }, { from: 'sep', to: 'st', kind: 'material', label: 'Liquid NH₃' }, { from: 'st', to: 'exp', kind: 'material' },
+    ] },
+    materialBalanceNote: 'N₂ + 3H₂ → 2NH₃. Per tonne NH₃: 0.1776 t H₂ and 0.8224 t N₂ (stoichiometric, exact). Electrolysis water 9 kg/kg H₂ ⇒ 1.6 m³/t; with demineralisation reject ≈ 3.2 m³/t feed.',
+    energyNote: 'Electrolysis ≈ 52 kWh/kg H₂ (system, IEA range 50–55) ⇒ 9,235 kWh/t NH₃; ASU + synthesis + refrigeration ≈ 600 kWh/t. Total ≈ 9,835 kWh/t. HB reaction is exothermic (ΔH ≈ −46 kJ/mol NH₃) – heat recoverable for steam/ASU.',
+    wastes: ['Reject brine from water treatment', 'Vented oxygen', 'Spent catalyst (iron-based, periodic)'],
+    environment: ['Near-zero CO₂ when supplied by renewables', 'Ammonia slip and leak monitoring', 'Brine discharge permit (Environment Authority)'],
+    safety: ['Ammonia toxicity – emergency response & buffer zones', 'Hydrogen flammability – ATEX zoning, detection', 'High-pressure synthesis loop (150–250 bar)', 'Requires HAZOP and qualified engineering review before detailed design'],
+    integration: ['Use HB reaction heat for ASU/steam', 'Sell oxygen to nearby industry or hospitals', 'Co-locate with Hydrom land blocks and solar/wind'],
+    marketNotes: { demand: 'Export-oriented: ammonia as hydrogen carrier and fertiliser feed; EU (H2Global, RFNBO) and East Asian co-firing demand.', competitors: 'GCC green ammonia projects (NEOM, Duqm/Hydrom awardees), Australia, Chile.', customers: 'Fertiliser producers, utilities (co-firing), shipping fuel.', channels: 'Long-term offtake contracts, export via Duqm/Sohar/Salalah ports.', importExport: 'Oman already exports grey ammonia/urea (Sur, Sohar).', seasonality: 'Solar/wind seasonality affects production unless firmed by storage/grid.', risks: 'Offtake price uncertainty, electrolyser capex and performance, certification of renewable origin.' },
+    preferredLocations: ['duqm', 'salalah_fz', 'sohar_fz', 'sur'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'pp_plant', name: 'Polypropylene polymerisation plant', nameAr: 'مصنع البولي بروبيلين', sector: 'Polymers – petrochemicals', kind: 'process',
+    keywords: ['polypropylene', 'pp', 'polymer', 'polymerisation', 'polymerization', 'propylene', 'resin', 'petrochemical', 'بولي بروبيلين', 'بوليمر'],
+    unit: 't', unitLong: 'tonnes PP', capacityRef: 300000, capacityRange: [50000, 600000], operatingHours: 8000, utilisation: 0.9, rampUp: [0.7, 0.9], constructionYears: 3, capexPhasing: [0.2, 0.45, 0.35], lifetime: 25,
+    capexBasis: 'factorial', factorPreset: 'fluid', equipmentCostRef: 28_800_000, scaleExponent: 0.6, importedEquipmentShare: 0.85,
+    equipmentList: ['Propylene purification beds', 'Loop / gas-phase reactors', 'Catalyst preparation', 'Flash & degassing vessels', 'Recycle compressors', 'Extruder/pelletiser', 'Blending & bagging silos', 'Cooling towers, N₂ system'],
+    costBasisNote: 'Delivered equipment ≈ USD 75 M for 300 kt/yr; with fluid-plant ratio factors (Peters et al.) FCI ≈ USD 375 M, within the range reported for world-scale PP lines. Six-tenths rule for scaling. Engineering estimate – AACE Class 5.',
+    landAreaRef: 150000, landScaleExponent: 0.6, landClass: 'heavy',
+    rawMaterials: [
+      { name: 'Propylene (polymer grade)', qtyPerUnit: 1.005, unit: 't', price: 327, importedShare: 0, basis: 'Middle East propylene ≈ USD 850/t (estimate; local supply from OQ Sohar). Verify with supplier.' },
+      { name: 'Catalyst, co-catalyst & additives', qtyPerUnit: 1, unit: 'per t', price: 6, importedShare: 1, basis: 'Ziegler–Natta catalyst + stabilisers ≈ USD 15/t PP (estimate).' },
+    ],
+    electricityKwhPerUnit: 350, electricityTariff: 'crt', waterM3PerUnit: 1.5, gasMMBtuPerUnit: 1.0, fuelLPerUnit: 0, consumablesPerUnit: 2, packagingPerUnit: 4, transportTonnesPerUnit: 1, market: 'export',
+    byProducts: [],
+    price: 404, priceRange: [340, 480], priceBasis: 'PP homopolymer Middle East export ≈ USD 1,050/t (OMR 404/t). Commodity benchmark; producer netback after freight is lower. Estimate – verify with ICIS/Platts subscription data.', priceKind: 'commodity benchmark', salesFraction: 0.97,
+    labourRef: [L('Plant manager', 1, 4500, true), L('Engineers', 18, 1600, true), L('Shift operators', 60, 650, true), L('Maintenance', 30, 550, false), L('Lab & QC', 10, 800, true), L('Admin, logistics & sales', 20, 800, true)], labourScaleExponent: 0.25,
+    maintenancePct: 0.02, insurancePct: 0.007, adminPctOfLabour: 0.3, licencesAnnual: 80000, marketingPctRevenue: 0.015,
+    workingCapitalPct: 0.15, startupPct: 0.04, salvagePct: 0.05, vatMode: 'recoverable', hazardous: true,
+    technologies: [
+      { name: 'Spheripol (loop + gas phase)', trl: 9, selected: true, pros: 'Broad grade slate', cons: 'Licence fee' },
+      { name: 'Gas-phase (Unipol/Novolen)', trl: 9, pros: 'Simpler, fewer vessels', cons: 'Fewer specialty grades' },
+      { name: 'Bulk loop only', trl: 9, pros: 'Lower capex', cons: 'Limited copolymers' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'c3', label: 'Propylene feed', symbol: 'feed', col: 0, row: 1 },
+      { id: 'pur', label: 'Feed purification', symbol: 'column', col: 1, row: 1, equipment: 'V-101' },
+      { id: 'cat', label: 'Catalyst preparation', symbol: 'mixer', col: 1, row: 0, equipment: 'M-102' },
+      { id: 'r1', label: 'Loop reactor', symbol: 'reactor', col: 2, row: 1, equipment: 'R-201' },
+      { id: 'r2', label: 'Gas-phase reactor', symbol: 'reactor', col: 3, row: 1, equipment: 'R-202' },
+      { id: 'fl', label: 'Flash / degassing', symbol: 'separator', col: 4, row: 1, equipment: 'V-301' },
+      { id: 'rc', label: 'Recycle compressor', symbol: 'compressor', col: 4, row: 2, equipment: 'K-301' },
+      { id: 'ex', label: 'Extruder / pelletiser', symbol: 'extruder', col: 5, row: 1, equipment: 'X-401' },
+      { id: 'silo', label: 'Blending silos', symbol: 'silo', col: 6, row: 1, equipment: 'S-501' },
+      { id: 'bag', label: 'Bagging & palletising', symbol: 'package', col: 7, row: 1 },
+      { id: 'prod', label: 'PP pellets to market', symbol: 'product', col: 8, row: 1 },
+      { id: 'add', label: 'Additives', symbol: 'feed', col: 5, row: 0 },
+      { id: 'cw', label: 'Cooling water / steam', symbol: 'utility', col: 2, row: 2 },
+      { id: 'vent', label: 'Flare / vent recovery', symbol: 'waste', col: 5, row: 2 },
+    ], edges: [
+      { from: 'c3', to: 'pur' }, { from: 'pur', to: 'r1' }, { from: 'cat', to: 'r1' }, { from: 'r1', to: 'r2' }, { from: 'r2', to: 'fl' },
+      { from: 'fl', to: 'rc', label: 'Unreacted C₃' }, { from: 'rc', to: 'r1', label: 'Recycle' }, { from: 'fl', to: 'ex', label: 'Powder' }, { from: 'add', to: 'ex' },
+      { from: 'ex', to: 'silo' }, { from: 'silo', to: 'bag' }, { from: 'bag', to: 'prod' }, { from: 'cw', to: 'r1', kind: 'utility' }, { from: 'fl', to: 'vent', kind: 'waste' },
+    ] },
+    materialBalanceNote: 'Propylene conversion per pass in loop ≈ 50–60%, overall ≥ 99.5% with recycle; 1.005 t propylene per t PP (losses to flare/purge).',
+    energyNote: 'Electricity ≈ 350 kWh/t (extrusion and compressors dominate); steam ≈ 1 MMBtu/t from gas; polymerisation is exothermic (≈ −2.0 MJ/kg) removed by cooling water.',
+    wastes: ['Purge/vent gas to flare', 'Off-spec polymer (recyclable)', 'Spent catalyst residues'],
+    environment: ['VOC emissions from degassing', 'Flaring', 'Cooling water blowdown'],
+    safety: ['Flammable hydrocarbons – area classification', 'Pyrophoric co-catalyst (TEAL) handling', 'Dust explosion risk in powder handling'],
+    integration: ['Co-locate with OQ propylene supply in Sohar', 'Heat recovery from reactor cooling'],
+    marketNotes: { demand: 'PP demand driven by packaging, automotive, construction in GCC, India, East Africa.', competitors: 'OQ (Liwa Plastics) in Sohar, SABIC, Borouge.', customers: 'Converters (film, injection moulding, fibres).', channels: 'Export via Sohar port; domestic converters.', importExport: 'Oman is a net exporter of polyolefins since Liwa Plastics start-up.', seasonality: 'Low', risks: 'Margin cycles (spread PP–propylene), feedstock security, oversupply from new Asian capacity.' },
+    preferredLocations: ['sohar_fz', 'duqm', 'sohar_ic'],
+    enabledPages: { pfd: true, layout: true, renewable: false, engineering: true },
+  },
+  {
+    id: 'hdpe_pipe', name: 'HDPE pipe & plastics conversion plant', nameAr: 'مصنع أنابيب البولي إيثيلين', sector: 'Polymers – plastics conversion', kind: 'process',
+    keywords: ['hdpe', 'pipe', 'pipes', 'plastic', 'plastics', 'extrusion', 'polyethylene', 'pvc', 'conversion', 'أنابيب', 'بلاستيك'],
+    unit: 't', unitLong: 'tonnes pipe', capacityRef: 20000, capacityRange: [2000, 60000], operatingHours: 7200, utilisation: 0.8, rampUp: [0.6, 0.85], constructionYears: 1, capexPhasing: [1], lifetime: 15,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 2_300_000, scaleExponent: 0.65, importedEquipmentShare: 0.95,
+    equipmentList: ['4 × single-screw extrusion lines (20–1,200 mm)', 'Gravimetric dosing & masterbatch feeders', 'Vacuum sizing & cooling tanks', 'Haul-off, cutters, coilers', 'Resin silos & conveying', 'QC lab (pressure test, MFI)', 'Chillers & cooling tower'],
+    costBasisNote: 'Delivered equipment ≈ USD 6 M for 20 kt/yr (4 lines + auxiliaries); light-manufacturing factors (reduced Peters solid-plant ratios, since extrusion lines arrive skid-mounted). Engineering estimate – verify with extrusion-line vendor quotations.',
+    landAreaRef: 15000, landScaleExponent: 0.6, landClass: 'medium',
+    rawMaterials: [
+      { name: 'HDPE PE100 resin', qtyPerUnit: 1.02, unit: 't', price: 404, importedShare: 0, basis: 'PE100 resin ≈ USD 1,050/t delivered (estimate; OQ Sohar is a local producer). 2% scrap/regrind loss.' },
+      { name: 'Black masterbatch', qtyPerUnit: 0.025, unit: 't', price: 900, importedShare: 0.5, basis: 'Carbon black masterbatch ≈ USD 2,300/t (estimate).' },
+    ],
+    electricityKwhPerUnit: 600, electricityTariff: 'crt', waterM3PerUnit: 1, gasMMBtuPerUnit: 0, fuelLPerUnit: 1, consumablesPerUnit: 3, packagingPerUnit: 5, transportTonnesPerUnit: 1, market: 'domestic',
+    byProducts: [],
+    price: 600, priceRange: [480, 720], priceBasis: 'HDPE pressure pipe ex-works ≈ OMR 600/t (≈ USD 1,560/t). Producer price estimate; project tender prices vary by diameter and SDR. Verify with distributor quotes.', priceKind: 'producer (ex-works)', salesFraction: 0.9,
+    labourRef: [L('General manager', 1, 2500, true), L('Production engineers', 3, 1300, true), L('Machine operators', 24, 450, false), L('Omani operators/QC', 10, 500, true), L('Maintenance', 4, 500, false), L('Sales & admin', 6, 800, true)], labourScaleExponent: 0.4,
+    maintenancePct: 0.03, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 8000, marketingPctRevenue: 0.03,
+    workingCapitalPct: 0.2, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'Single-screw HDPE extrusion', trl: 9, selected: true, pros: 'Standard for PE100 pipes', cons: '—' },
+      { name: 'Twin-screw PVC extrusion', trl: 9, pros: 'Adds PVC product line', cons: 'Different resin supply (imported)' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'resin', label: 'Resin bulk delivery', symbol: 'truck', col: 0, row: 1 }, { id: 'silo', label: 'Resin silos', symbol: 'silo', col: 1, row: 1, equipment: 'S-101' },
+      { id: 'mb', label: 'Masterbatch', symbol: 'feed', col: 1, row: 0 }, { id: 'dos', label: 'Gravimetric dosing', symbol: 'mixer', col: 2, row: 1, equipment: 'M-201' },
+      { id: 'ext', label: 'Extruder', symbol: 'extruder', col: 3, row: 1, equipment: 'X-301' }, { id: 'vac', label: 'Vacuum sizing tank', symbol: 'cooler', col: 4, row: 1, equipment: 'T-302' },
+      { id: 'cool', label: 'Spray cooling', symbol: 'cooler', col: 5, row: 1, equipment: 'T-303' }, { id: 'cut', label: 'Haul-off & cutter', symbol: 'press', col: 6, row: 1 },
+      { id: 'qc', label: 'QC testing', symbol: 'process', col: 6, row: 2 }, { id: 'yard', label: 'Pipe yard storage', symbol: 'storage', col: 7, row: 1 }, { id: 'cust', label: 'Customers', symbol: 'customer', col: 8, row: 1 },
+      { id: 'chill', label: 'Chiller / cooling tower', symbol: 'utility', col: 4, row: 2 }, { id: 'scrap', label: 'Scrap → granulator → regrind', symbol: 'crusher', col: 5, row: 0 },
+    ], edges: [
+      { from: 'resin', to: 'silo' }, { from: 'silo', to: 'dos' }, { from: 'mb', to: 'dos' }, { from: 'dos', to: 'ext' }, { from: 'ext', to: 'vac' }, { from: 'vac', to: 'cool' },
+      { from: 'cool', to: 'cut' }, { from: 'cut', to: 'qc' }, { from: 'cut', to: 'yard' }, { from: 'yard', to: 'cust' }, { from: 'chill', to: 'vac', kind: 'utility' }, { from: 'cut', to: 'scrap', kind: 'waste' }, { from: 'scrap', to: 'dos', label: 'Regrind' },
+    ] },
+    materialBalanceNote: '1.045 t inputs (resin + masterbatch) per t pipe; ~2% scrap recycled as regrind, ~0.5% unrecoverable.',
+    energyNote: 'Specific energy ≈ 0.45–0.6 kWh/kg for extrusion incl. chillers and auxiliaries.',
+    wastes: ['Start-up purge and scrap (regrind)', 'Cooling water blowdown'], environment: ['Low emissions; noise from granulators'], safety: ['Hot melt burns', 'Heavy pipe handling'],
+    integration: ['Solar rooftop for daytime load', 'Regrind recycling loop'],
+    marketNotes: { demand: 'Water networks (Nama), irrigation, oil & gas gathering lines, telecom ducts.', competitors: 'Existing Omani and GCC pipe makers; imports from UAE/Saudi.', customers: 'Contractors, Nama Water Services, farms.', channels: 'Tenders, distributors.', importExport: 'Import substitution plus GCC re-export.', seasonality: 'Project-driven', risks: 'Tender price competition, resin price pass-through lag.' },
+    preferredLocations: ['sohar_ic', 'rusayl', 'sohar_fz', 'khazaen'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'solar_pv', name: 'Solar PV plant supplying industrial/commercial offtakers', nameAr: 'محطة طاقة شمسية', sector: 'Renewable energy', kind: 'energy',
+    keywords: ['solar', 'pv', 'photovoltaic', 'solar farm', 'solar park', 'renewable', 'ipp', 'power plant', 'طاقة شمسية', 'شمسي'],
+    unit: 'MWh', unitLong: 'MWh/yr exported', capacityRef: 37000, capacityRange: [500, 2000000], pvMWpRef: 20, operatingHours: 8760, utilisation: 1, rampUp: [], constructionYears: 1, capexPhasing: [1], lifetime: 25,
+    capexBasis: 'installed', factorPreset: 'installedEnergy', equipmentCostRef: 5_830_000, scaleExponent: 0.95, importedEquipmentShare: 0.9,
+    equipmentList: ['Bifacial PV modules', 'Single-axis trackers (optional) / fixed racking', 'String/central inverters', 'MV transformers & 132 kV substation', 'SCADA', 'Module cleaning system'],
+    costBasisNote: 'Installed cost USD 758/kW (IRENA 2023 global weighted average for utility PV) × 20 MWp × 0.3845 OMR/USD. GCC mega-projects report lower costs; override when a quotation exists. Capacity (MWh) = MWp × location PV yield (PVGIS/OPWP data).',
+    landAreaRef: 340_000, landScaleExponent: 1, landClass: 'clean',
+    rawMaterials: [], electricityKwhPerUnit: 0, electricityTariff: 'nonres', waterM3PerUnit: 0.02, waterPriceOverride: { value: 1.32, basis: 'Module cleaning water (tankered or network).' }, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'local',
+    byProducts: [],
+    price: 25, priceRange: [10, 25], priceBasis: 'Private-wire / sleeved PPA priced at the avoided APSR non-residential tariff of 25 bz/kWh = OMR 25/MWh (official tariff, 2025 regulation). For a utility IPP selling to Nama PWP, override with the tender tariff (GCC awards ≈ USD 13–30/MWh, i.e. OMR 5–12/MWh – estimate).', priceKind: 'regulated tariff', salesFraction: 1,
+    labourRef: [L('Plant manager', 1, 2500, true), L('Electrical technicians', 3, 600, true), L('Cleaning & security crew', 4, 250, false)], labourScaleExponent: 0.3,
+    maintenancePct: 0.016, insurancePct: 0.003, adminPctOfLabour: 0.2, licencesAnnual: 20000, marketingPctRevenue: 0,
+    workingCapitalPct: 0.01, startupPct: 0.01, salvagePct: 0, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'Bifacial modules + single-axis trackers', trl: 9, selected: true, pros: '+15–25% yield vs fixed', cons: 'Higher O&M, sand ingress' },
+      { name: 'Fixed-tilt monofacial', trl: 9, pros: 'Lowest capex', cons: 'Lower yield' },
+      { name: 'PV + battery storage (4 h)', trl: 9, pros: 'Evening peak supply', cons: 'Higher capex' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'sun', label: 'Solar resource', symbol: 'feed', col: 0, row: 1 }, { id: 'pv', label: 'PV arrays (DC)', symbol: 'pv', col: 1, row: 1 },
+      { id: 'inv', label: 'Inverters (DC→AC)', symbol: 'inverter', col: 2, row: 1 }, { id: 'tx', label: 'MV/HV transformer', symbol: 'utility', col: 3, row: 1 },
+      { id: 'sub', label: '132 kV substation', symbol: 'grid', col: 4, row: 1 }, { id: 'grid', label: 'OETC grid / offtaker', symbol: 'customer', col: 5, row: 1 },
+      { id: 'bess', label: 'Battery storage (optional)', symbol: 'storage', col: 3, row: 2 }, { id: 'clean', label: 'Cleaning water', symbol: 'feed', col: 1, row: 0 },
+    ], edges: [
+      { from: 'sun', to: 'pv', kind: 'energy' }, { from: 'pv', to: 'inv', kind: 'energy' }, { from: 'inv', to: 'tx', kind: 'energy' }, { from: 'tx', to: 'sub', kind: 'energy' }, { from: 'sub', to: 'grid', kind: 'energy' },
+      { from: 'inv', to: 'bess', kind: 'energy' }, { from: 'bess', to: 'tx', kind: 'energy' }, { from: 'clean', to: 'pv', kind: 'utility' },
+    ] },
+    materialBalanceNote: 'Energy balance: E = MWp × specific yield (kWh/kWp/yr). Specific yield already includes temperature, soiling and inverter losses (PVGIS 14% system loss).',
+    energyNote: 'Capacity factor = yield / 8,760 h ≈ 20–22% for fixed-tilt in Oman.',
+    wastes: ['End-of-life modules (recycling)'], environment: ['Land use ≈ 1.5–2 ha/MWp', 'Avoided grid CO₂ emissions'], safety: ['HV electrical safety', 'Heat stress for O&M staff'],
+    integration: ['Hybrid with wind and storage', 'Supply green H₂ / desalination loads'],
+    marketNotes: { demand: 'Oman targets 30% renewables by 2030 (Vision 2040 energy strategy); OPWP procures via tenders.', competitors: 'International developers (ACWA, Masdar, EDF, etc.).', customers: 'Nama PWP (single buyer), large industrial self-generators.', channels: 'Competitive IPP tenders, direct PPAs.', importExport: 'Electricity is not traded; equipment imported.', seasonality: 'Summer higher irradiance but heat losses; Khareef in Dhofar.', risks: 'Tariff competition, curtailment, dust/soiling.' },
+    preferredLocations: ['ibri', 'mazunah', 'duqm', 'nizwa'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'swro', name: 'Seawater reverse-osmosis desalination plant (IWP)', nameAr: 'محطة تحلية مياه البحر', sector: 'Water treatment & desalination', kind: 'water',
+    keywords: ['desalination', 'water', 'reverse osmosis', 'ro', 'swro', 'water treatment', 'iwp', 'تحلية', 'مياه'],
+    unit: 'm³', unitLong: 'm³ potable water', capacityRef: 7_300_000, capacityRange: [100_000, 100_000_000], operatingHours: 8400, utilisation: 0.92, rampUp: [0.9], constructionYears: 2, capexPhasing: [0.5, 0.5], lifetime: 25,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 7_690_000, scaleExponent: 0.8, importedEquipmentShare: 0.85,
+    equipmentList: ['Seawater intake & screens', 'DAF / UF pre-treatment', 'High-pressure pumps + energy recovery devices', 'RO trains', 'Remineralisation (lime/CO₂)', 'Product storage & pumping', 'Brine outfall'],
+    costBasisNote: 'Installed (EPC) cost ≈ USD 1,000 per m³/day × 20,000 m³/day (published SWRO range USD 800–1,500 per m³/day). Engineering estimate.',
+    landAreaRef: 25000, landScaleExponent: 0.6, landClass: 'heavy',
+    rawMaterials: [], electricityKwhPerUnit: 3.8, electricityTariff: 'crt', waterM3PerUnit: 0, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0.02, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'local',
+    byProducts: [],
+    price: 0.217, priceRange: [0.18, 0.3], priceBasis: 'Derived from OPWP 2025 Bulk Supply Tariff (fixed 0.124 + average variable 0.093 OMR/m³). IWP contract tariffs are negotiated; use as order-of-magnitude.', priceKind: 'regulated tariff', salesFraction: 1,
+    labourRef: [L('Plant manager', 1, 2800, true), L('Process engineers', 3, 1400, true), L('Operators', 16, 550, true), L('Maintenance', 8, 500, false), L('Lab', 3, 700, true)], labourScaleExponent: 0.3,
+    maintenancePct: 0.025, insurancePct: 0.005, adminPctOfLabour: 0.2, licencesAnnual: 15000, marketingPctRevenue: 0,
+    workingCapitalPct: 0.03, startupPct: 0.02, salvagePct: 0.03, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'SWRO with isobaric energy recovery', trl: 9, selected: true, pros: '3–4 kWh/m³', cons: 'Membrane fouling (algal blooms)' },
+      { name: 'Multi-effect distillation (MED)', trl: 9, pros: 'Tolerates poor feed', cons: 'Needs low-grade heat' },
+      { name: 'Brackish-water RO (inland wells)', trl: 9, pros: '1–1.5 kWh/m³', cons: 'Aquifer depletion, brine disposal' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'sea', label: 'Seawater intake', symbol: 'feed', col: 0, row: 1 }, { id: 'scr', label: 'Screens', symbol: 'filter', col: 1, row: 1, equipment: 'F-101' },
+      { id: 'uf', label: 'UF pre-treatment', symbol: 'membrane', col: 2, row: 1, equipment: 'M-201' }, { id: 'hpp', label: 'HP pumps + ERD', symbol: 'pump', col: 3, row: 1, equipment: 'P-301' },
+      { id: 'ro', label: 'RO trains', symbol: 'membrane', col: 4, row: 1, equipment: 'M-302' }, { id: 'rem', label: 'Remineralisation', symbol: 'mixer', col: 5, row: 1, equipment: 'M-401' },
+      { id: 'tank', label: 'Product storage', symbol: 'tank', col: 6, row: 1, equipment: 'TK-501' }, { id: 'net', label: 'Water network', symbol: 'customer', col: 7, row: 1 },
+      { id: 'brine', label: 'Brine outfall', symbol: 'waste', col: 4, row: 2 }, { id: 'chem', label: 'Chemicals dosing', symbol: 'utility', col: 2, row: 0 }, { id: 'bw', label: 'Backwash waste', symbol: 'waste', col: 2, row: 2 },
+    ], edges: [
+      { from: 'sea', to: 'scr' }, { from: 'scr', to: 'uf' }, { from: 'uf', to: 'hpp' }, { from: 'hpp', to: 'ro' }, { from: 'ro', to: 'rem', label: 'Permeate' }, { from: 'rem', to: 'tank' }, { from: 'tank', to: 'net' },
+      { from: 'ro', to: 'brine', kind: 'waste', label: 'Brine (via ERD)' }, { from: 'chem', to: 'uf', kind: 'utility' }, { from: 'uf', to: 'bw', kind: 'waste' },
+    ] },
+    materialBalanceNote: 'Recovery ≈ 42%: 2.38 m³ seawater per m³ permeate; brine ≈ 1.38 m³ at ~65–70 g/L TDS.',
+    energyNote: 'Specific energy ≈ 3.8 kWh/m³ incl. intake, pre-treatment and pumping (RO ≈ 2.8–3.2).',
+    wastes: ['Hypersaline brine', 'Pre-treatment backwash sludge', 'Spent membranes'], environment: ['Brine dispersion study and outfall permit', 'Marine intake impingement'], safety: ['High-pressure (70 bar) piping', 'Chemical storage (acid, antiscalant, chlorine)'],
+    integration: ['Co-locate with solar PV to cut power cost', 'Supply industrial water to adjacent plants'],
+    marketNotes: { demand: 'Growing municipal and industrial water demand; OPWP 7-year statement forecasts new IWPs.', competitors: 'International IWP developers.', customers: 'Nama PWP (single buyer), industrial estates.', channels: 'Competitive tenders.', importExport: 'N/A', seasonality: 'Summer peak demand', risks: 'Red tide/algal blooms, tariff competition.' },
+    preferredLocations: ['sohar_fz', 'sur', 'duqm', 'salalah_fz'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'greenhouse', name: 'Hydroponic greenhouse (tomatoes/cucumbers)', nameAr: 'بيت محمي للزراعة المائية', sector: 'Agriculture & hydroponics', kind: 'agri',
+    keywords: ['greenhouse', 'hydroponic', 'hydroponics', 'vertical farm', 'agriculture', 'vegetables', 'tomato', 'cucumber', 'farm', 'بيت محمي', 'زراعة'],
+    unit: 't', unitLong: 'tonnes produce', capacityRef: 1000, capacityRange: [50, 20000], operatingHours: 8760, utilisation: 0.9, rampUp: [0.7], constructionYears: 1, capexPhasing: [1], lifetime: 15,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 1_150_000, scaleExponent: 0.9, importedEquipmentShare: 0.8,
+    equipmentList: ['Polycarbonate/film greenhouse structure (2.5 ha)', 'Fan-and-pad evaporative cooling', 'Hydroponic gutters & substrate', 'Fertigation & climate control', 'Brackish-water RO unit', 'Pack-house & cold room'],
+    costBasisNote: 'High-tech greenhouse ≈ USD 120/m² × 25,000 m² for 1,000 t/yr at ~40 kg/m²/yr yield. Engineering estimate – verify with greenhouse EPC quotes.',
+    landAreaRef: 35000, landScaleExponent: 1, landClass: 'agri',
+    rawMaterials: [
+      { name: 'Nutrients & fertilisers', qtyPerUnit: 1, unit: 'per t', price: 40, importedShare: 0.6, basis: 'Estimate OMR 40/t produce.' },
+      { name: 'Seeds, substrate & crop protection', qtyPerUnit: 1, unit: 'per t', price: 25, importedShare: 0.8, basis: 'Estimate OMR 25/t produce.' },
+    ],
+    electricityKwhPerUnit: 3750, electricityTariff: 'agri', waterM3PerUnit: 40, waterPriceOverride: { value: 0.5, basis: 'Own brackish-water RO ≈ OMR 0.5/m³ (estimate) – cheaper than network water at 1.32.' },
+    gasMMBtuPerUnit: 0, fuelLPerUnit: 2, consumablesPerUnit: 10, packagingPerUnit: 30, transportTonnesPerUnit: 1, market: 'domestic',
+    byProducts: [],
+    price: 400, priceRange: [250, 650], priceBasis: 'Wholesale tomatoes/cucumbers ≈ OMR 0.40/kg average (estimate; strong seasonality, summer prices higher). Verify with Central Market (Mawaleh) price data.', priceKind: 'wholesale', salesFraction: 0.92,
+    labourRef: [L('Farm manager (agronomist)', 1, 1500, true), L('Omani supervisors', 2, 600, true), L('Farm workers', 18, 180, false), L('Pack-house staff', 5, 200, false)], labourScaleExponent: 0.7,
+    maintenancePct: 0.03, insurancePct: 0.005, adminPctOfLabour: 0.15, licencesAnnual: 2000, marketingPctRevenue: 0.05,
+    workingCapitalPct: 0.1, startupPct: 0.02, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'Fan-and-pad greenhouse + hydroponics', trl: 9, selected: true, pros: 'Proven in GCC', cons: 'High water use for cooling' },
+      { name: 'Closed greenhouse with chillers', trl: 8, pros: 'Low water use, higher yield', cons: 'High capex & electricity' },
+      { name: 'Indoor vertical farm (LED)', trl: 8, pros: 'Leafy greens, no climate exposure', cons: 'Very high electricity' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'well', label: 'Brackish well', symbol: 'feed', col: 0, row: 1 }, { id: 'ro', label: 'RO unit', symbol: 'membrane', col: 1, row: 1 },
+      { id: 'fert', label: 'Fertigation tanks', symbol: 'mixer', col: 2, row: 1 }, { id: 'gh', label: 'Greenhouse (hydroponic)', symbol: 'greenhouse', col: 3, row: 1 },
+      { id: 'cool', label: 'Fan & pad cooling', symbol: 'cooler', col: 3, row: 0 }, { id: 'pack', label: 'Pack-house', symbol: 'package', col: 4, row: 1 },
+      { id: 'cold', label: 'Cold room', symbol: 'storage', col: 5, row: 1 }, { id: 'mkt', label: 'Wholesale market / retail', symbol: 'customer', col: 6, row: 1 },
+      { id: 'drain', label: 'Drain water recycling', symbol: 'waste', col: 3, row: 2 }, { id: 'brine', label: 'RO concentrate', symbol: 'waste', col: 1, row: 2 }, { id: 'nut', label: 'Nutrients', symbol: 'feed', col: 2, row: 0 },
+    ], edges: [
+      { from: 'well', to: 'ro' }, { from: 'ro', to: 'fert' }, { from: 'nut', to: 'fert' }, { from: 'fert', to: 'gh' }, { from: 'cool', to: 'gh', kind: 'utility' }, { from: 'gh', to: 'pack' }, { from: 'pack', to: 'cold' }, { from: 'cold', to: 'mkt' },
+      { from: 'gh', to: 'drain', kind: 'waste' }, { from: 'drain', to: 'fert', label: 'Recycle' }, { from: 'ro', to: 'brine', kind: 'waste' },
+    ] },
+    materialBalanceNote: 'Yield ≈ 40 kg/m²/yr; water ≈ 40 m³/t incl. evaporative cooling (irrigation alone ≈ 15–20 m³/t with drain recycling).',
+    energyNote: 'Cooling fans/pumps ≈ 150 kWh/m²/yr ⇒ 3,750 kWh/t at 40 kg/m².',
+    wastes: ['RO concentrate', 'Plant residues (compost)'], environment: ['Groundwater abstraction permit (MAFWR)', 'Brine disposal'], safety: ['Heat stress', 'Agrochemical handling'],
+    integration: ['Solar PV for daytime cooling load', 'Compost residues'],
+    marketNotes: { demand: 'Oman imports a large share of fresh vegetables, especially in summer; food-security policy supports local production.', competitors: 'Imports from UAE/Iran/India; local open-field farms (winter).', customers: 'Hypermarkets, hotels, wholesale market.', channels: 'Direct contracts with retailers, Mawaleh central market.', importExport: 'Import substitution opportunity.', seasonality: 'Strong: summer scarcity raises prices; winter local glut.', risks: 'Price volatility, pests, cooling failure in summer.' },
+    preferredLocations: ['nizwa', 'samail', 'khazaen', 'salalah_fz'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'date_processing', name: 'Date processing & date paste plant', nameAr: 'مصنع معالجة التمور', sector: 'Food manufacturing', kind: 'food',
+    keywords: ['date', 'dates', 'date paste', 'date syrup', 'food', 'food processing', 'food manufacturing', 'تمور', 'تمر', 'دبس', 'أغذية'],
+    unit: 't', unitLong: 'tonnes date paste', capacityRef: 5000, capacityRange: [500, 30000], operatingHours: 4800, utilisation: 0.75, rampUp: [0.6], constructionYears: 1, capexPhasing: [1], lifetime: 15,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 1_150_000, scaleExponent: 0.6, importedEquipmentShare: 0.85,
+    equipmentList: ['Receiving & fumigation', 'Washing & sorting line', 'Pitting machines', 'Steam blanching', 'Paste mill & homogeniser', 'Forming & packaging', 'Cold storage (0–5 °C)', 'Boiler'],
+    costBasisNote: 'Delivered equipment ≈ USD 3 M for 5,000 t/yr; reduced solid-processing factors appropriate to food plants. Engineering estimate.',
+    landAreaRef: 10000, landScaleExponent: 0.6, landClass: 'light',
+    rawMaterials: [{ name: 'Dates (processing grade)', qtyPerUnit: 1.3, unit: 't', price: 150, importedShare: 0, basis: 'Local processing-grade dates ≈ OMR 150/t (estimate; varies by variety/season). 1.3 t per t paste (pits ≈ 12%, sorting losses).' }],
+    electricityKwhPerUnit: 250, electricityTariff: 'nonres', waterM3PerUnit: 3, gasMMBtuPerUnit: 0, fuelLPerUnit: 15, consumablesPerUnit: 5, packagingPerUnit: 40, transportTonnesPerUnit: 1, market: 'domestic',
+    byProducts: [{ name: 'Date pits', qtyPerUnit: 0.15, unit: 't', price: 30, basis: 'Animal feed / pit coffee; estimate OMR 30/t.' }],
+    price: 550, priceRange: [400, 750], priceBasis: 'Bulk date paste ≈ OMR 550/t to bakeries/food manufacturers (estimate). Retail-packed products sell higher. Verify with buyer quotes.', priceKind: 'producer (ex-works)', salesFraction: 0.9,
+    labourRef: [L('Plant manager', 1, 1800, true), L('Food technologist / QA', 2, 900, true), L('Line operators', 20, 220, false), L('Omani operators', 8, 400, true), L('Maintenance', 3, 450, false), L('Sales & admin', 5, 700, true)], labourScaleExponent: 0.5,
+    maintenancePct: 0.03, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 5000, marketingPctRevenue: 0.04,
+    workingCapitalPct: 0.25, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'Mechanical pitting + paste milling', trl: 9, selected: true, pros: 'Simple, proven', cons: 'Labour for sorting' },
+      { name: 'Date syrup (dibs) extraction + evaporation', trl: 9, pros: 'Higher value product', cons: 'Higher energy' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'farm', label: 'Date farms', symbol: 'truck', col: 0, row: 1 }, { id: 'fum', label: 'Fumigation & receiving', symbol: 'process', col: 1, row: 1 },
+      { id: 'wash', label: 'Washing & sorting', symbol: 'filter', col: 2, row: 1 }, { id: 'pit', label: 'Pitting', symbol: 'press', col: 3, row: 1 },
+      { id: 'bl', label: 'Steam blanching', symbol: 'hx', col: 4, row: 1 }, { id: 'mill', label: 'Paste mill', symbol: 'crusher', col: 5, row: 1 },
+      { id: 'pack', label: 'Packaging', symbol: 'package', col: 6, row: 1 }, { id: 'cold', label: 'Cold store', symbol: 'storage', col: 7, row: 1 }, { id: 'cust', label: 'Food manufacturers / export', symbol: 'customer', col: 8, row: 1 },
+      { id: 'pits', label: 'Pits → feed', symbol: 'product', col: 3, row: 2 }, { id: 'rej', label: 'Rejects', symbol: 'waste', col: 2, row: 2 }, { id: 'blr', label: 'Boiler (steam)', symbol: 'furnace', col: 4, row: 0 },
+    ], edges: [
+      { from: 'farm', to: 'fum' }, { from: 'fum', to: 'wash' }, { from: 'wash', to: 'pit' }, { from: 'pit', to: 'bl' }, { from: 'bl', to: 'mill' }, { from: 'mill', to: 'pack' }, { from: 'pack', to: 'cold' }, { from: 'cold', to: 'cust' },
+      { from: 'pit', to: 'pits', label: 'By-product' }, { from: 'wash', to: 'rej', kind: 'waste' }, { from: 'blr', to: 'bl', kind: 'utility' },
+    ] },
+    materialBalanceNote: '1.30 t dates → 1.00 t paste + 0.15 t pits + 0.10 t rejects + 0.05 t moisture loss.',
+    energyNote: 'Electricity ≈ 250 kWh/t incl. cold storage; steam from diesel boiler ≈ 15 L/t.',
+    wastes: ['Sorting rejects (compost/feed)', 'Wash water'], environment: ['Wastewater with sugars (BOD) – pre-treatment'], safety: ['Food safety (HACCP, ISO 22000)', 'Fumigant handling (phosphine)'],
+    integration: ['Pits to animal feed / activated carbon', 'Solar thermal for blanching water'],
+    marketNotes: { demand: 'Oman is a major date producer; much of the harvest is low-value or wasted, creating supply for processing.', competitors: 'Omani and Saudi/UAE date processors.', customers: 'Bakeries, confectionery, food exporters.', channels: 'B2B contracts, export via Sohar/Salalah.', importExport: 'Export opportunity to South Asia and Europe.', seasonality: 'Harvest Jun–Oct; cold storage enables year-round processing.', risks: 'Raw date quality, food-safety certification.' },
+    preferredLocations: ['nizwa', 'samail', 'sohar_ic', 'rusayl'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'fish_processing', name: 'Fish processing & freezing plant', nameAr: 'مصنع تجهيز وتجميد الأسماك', sector: 'Fisheries & aquaculture', kind: 'food',
+    keywords: ['fish', 'fishery', 'fisheries', 'seafood', 'aquaculture', 'tuna', 'sardine', 'frozen fish', 'أسماك', 'سمك'],
+    unit: 't', unitLong: 'tonnes frozen product', capacityRef: 10000, capacityRange: [500, 50000], operatingHours: 5000, utilisation: 0.7, rampUp: [0.6], constructionYears: 1, capexPhasing: [1], lifetime: 15,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 2_000_000, scaleExponent: 0.6, importedEquipmentShare: 0.9,
+    equipmentList: ['Ice plant', 'Grading & filleting lines', 'Plate/blast freezers', 'Cold stores (−25 °C)', 'Ammonia refrigeration plant', 'Fishmeal unit (optional)'],
+    costBasisNote: 'Delivered equipment ≈ USD 5 M for 10,000 t/yr; light-industry factors. Engineering estimate.',
+    landAreaRef: 15000, landScaleExponent: 0.6, landClass: 'light',
+    rawMaterials: [{ name: 'Whole fish (landed)', qtyPerUnit: 1.4, unit: 't', price: 450, importedShare: 0, basis: 'Landed price ≈ OMR 450/t average (estimate; species-dependent). 1.4 t whole fish per t product.' }],
+    electricityKwhPerUnit: 600, electricityTariff: 'nonres', waterM3PerUnit: 8, gasMMBtuPerUnit: 0, fuelLPerUnit: 5, consumablesPerUnit: 8, packagingPerUnit: 35, transportTonnesPerUnit: 1, market: 'export',
+    byProducts: [{ name: 'Fish waste to fishmeal', qtyPerUnit: 0.35, unit: 't', price: 40, basis: 'Estimate OMR 40/t.' }],
+    price: 1000, priceRange: [750, 1400], priceBasis: 'Frozen fish export FOB ≈ OMR 1,000/t (estimate; species mix). Verify with exporter data (NCSI trade statistics).', priceKind: 'producer (ex-works)', salesFraction: 0.95,
+    labourRef: [L('Plant manager', 1, 2000, true), L('QA / veterinary', 3, 900, true), L('Processing workers', 40, 200, false), L('Omani staff', 12, 400, true), L('Refrigeration technicians', 4, 500, false)], labourScaleExponent: 0.5,
+    maintenancePct: 0.035, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 8000, marketingPctRevenue: 0.03,
+    workingCapitalPct: 0.2, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [{ name: 'Plate & blast freezing', trl: 9, selected: true, pros: 'Standard', cons: 'Energy intensive' }, { name: 'IQF tunnel freezing', trl: 9, pros: 'Premium products', cons: 'Higher capex' }],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'boat', label: 'Landing site', symbol: 'truck', col: 0, row: 1 }, { id: 'rec', label: 'Receiving & icing', symbol: 'process', col: 1, row: 1 }, { id: 'grade', label: 'Grading', symbol: 'filter', col: 2, row: 1 },
+      { id: 'fil', label: 'Filleting / cleaning', symbol: 'press', col: 3, row: 1 }, { id: 'frz', label: 'Blast freezer', symbol: 'cooler', col: 4, row: 1 }, { id: 'pack', label: 'Packing', symbol: 'package', col: 5, row: 1 },
+      { id: 'cs', label: 'Cold store −25 °C', symbol: 'storage', col: 6, row: 1 }, { id: 'exp', label: 'Reefer export', symbol: 'customer', col: 7, row: 1 }, { id: 'ref', label: 'NH₃ refrigeration', symbol: 'utility', col: 4, row: 0 },
+      { id: 'meal', label: 'Fishmeal plant', symbol: 'dryer', col: 3, row: 2 }, { id: 'ww', label: 'Wastewater treatment', symbol: 'waste', col: 2, row: 2 },
+    ], edges: [
+      { from: 'boat', to: 'rec' }, { from: 'rec', to: 'grade' }, { from: 'grade', to: 'fil' }, { from: 'fil', to: 'frz' }, { from: 'frz', to: 'pack' }, { from: 'pack', to: 'cs' }, { from: 'cs', to: 'exp' },
+      { from: 'ref', to: 'frz', kind: 'utility' }, { from: 'fil', to: 'meal', label: 'Offal' }, { from: 'grade', to: 'ww', kind: 'waste' },
+    ] },
+    materialBalanceNote: '1.4 t whole fish → 1.0 t product + 0.35 t offal (fishmeal feed) + 0.05 t losses.',
+    energyNote: 'Freezing and cold storage ≈ 600 kWh/t.', wastes: ['Offal', 'High-BOD wastewater'], environment: ['Wastewater discharge permit', 'Odour control'], safety: ['Ammonia refrigeration', 'Cold-room work'],
+    integration: ['Fishmeal from offal', 'Solar PV for refrigeration'],
+    marketNotes: { demand: 'Oman has a large artisanal and industrial fishery; government targets value-added processing (Duqm fishery port, Sur).', competitors: 'Existing processors in Duqm, Sur, Muscat.', customers: 'Exporters to GCC, Asia, EU (requires EU approval).', channels: 'Export contracts, domestic retail.', importExport: 'Net exporter of fish.', seasonality: 'Seasonal landings (sardine, tuna).', risks: 'Catch variability, export health certification.' },
+    preferredLocations: ['duqm', 'sur', 'salalah_fz', 'sohar_ic'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'concrete_blocks', name: 'Concrete block & precast factory', nameAr: 'مصنع الطابوق الإسمنتي', sector: 'Construction materials', kind: 'process',
+    keywords: ['concrete', 'block', 'blocks', 'brick', 'precast', 'cement', 'construction material', 'paver', 'طابوق', 'خرسانة', 'إسمنت'],
+    unit: 'block', unitLong: 'blocks (20 cm hollow)', capacityRef: 10_000_000, capacityRange: [1_000_000, 50_000_000], operatingHours: 4800, utilisation: 0.7, rampUp: [0.7], constructionYears: 1, capexPhasing: [1], lifetime: 15,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 600_000, scaleExponent: 0.6, importedEquipmentShare: 0.8,
+    equipmentList: ['Batching plant & mixer', 'Automatic block machine', 'Curing racks / chambers', 'Aggregate bins & conveyors', 'Forklifts', 'Cement silos'],
+    costBasisNote: 'Delivered equipment ≈ USD 1.5 M for 10 M blocks/yr; light-industry factors. Engineering estimate.',
+    landAreaRef: 20000, landScaleExponent: 0.6, landClass: 'medium',
+    rawMaterials: [
+      { name: 'Cement (OPC)', qtyPerUnit: 0.0022, unit: 't', price: 28, importedShare: 0, basis: 'Local cement ≈ OMR 28/t bulk (estimate).' },
+      { name: 'Aggregates & sand', qtyPerUnit: 0.015, unit: 't', price: 4, importedShare: 0, basis: 'Crushed aggregate ≈ OMR 4/t delivered (estimate).' },
+    ],
+    electricityKwhPerUnit: 0.05, electricityTariff: 'nonres', waterM3PerUnit: 0.003, gasMMBtuPerUnit: 0, fuelLPerUnit: 0.003, consumablesPerUnit: 0.004, packagingPerUnit: 0.002, transportTonnesPerUnit: 0.018, market: 'local',
+    byProducts: [], price: 0.22, priceRange: [0.17, 0.28], priceBasis: 'Ex-factory 20 cm hollow block ≈ OMR 0.22 (estimate). Verify with local supplier quotes.', priceKind: 'producer (ex-works)', salesFraction: 0.9,
+    labourRef: [L('Manager', 1, 1500, true), L('Machine operators', 6, 300, false), L('Labourers & drivers', 14, 200, false), L('Omani staff', 6, 400, true), L('Sales', 2, 600, true)], labourScaleExponent: 0.5,
+    maintenancePct: 0.04, insurancePct: 0.005, adminPctOfLabour: 0.15, licencesAnnual: 3000, marketingPctRevenue: 0.02,
+    workingCapitalPct: 0.2, startupPct: 0.02, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [{ name: 'Vibro-compaction block machine', trl: 9, selected: true, pros: 'Standard', cons: 'Dust/noise' }, { name: 'AAC (autoclaved aerated) blocks', trl: 9, pros: 'Insulation, premium', cons: 'Autoclave capex' }],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'agg', label: 'Aggregate stockpile', symbol: 'storage', col: 0, row: 1 }, { id: 'cem', label: 'Cement silo', symbol: 'silo', col: 0, row: 0 }, { id: 'bat', label: 'Batching', symbol: 'mixer', col: 1, row: 1 },
+      { id: 'mix', label: 'Pan mixer', symbol: 'mixer', col: 2, row: 1 }, { id: 'bm', label: 'Block machine', symbol: 'press', col: 3, row: 1 }, { id: 'cure', label: 'Curing', symbol: 'storage', col: 4, row: 1 },
+      { id: 'yard', label: 'Stacking yard', symbol: 'storage', col: 5, row: 1 }, { id: 'cust', label: 'Contractors', symbol: 'customer', col: 6, row: 1 }, { id: 'w', label: 'Water', symbol: 'utility', col: 1, row: 0 }, { id: 'rej', label: 'Rejects → crushed', symbol: 'waste', col: 4, row: 2 },
+    ], edges: [{ from: 'agg', to: 'bat' }, { from: 'cem', to: 'bat' }, { from: 'w', to: 'mix', kind: 'utility' }, { from: 'bat', to: 'mix' }, { from: 'mix', to: 'bm' }, { from: 'bm', to: 'cure' }, { from: 'cure', to: 'yard' }, { from: 'yard', to: 'cust' }, { from: 'cure', to: 'rej', kind: 'waste' }] },
+    materialBalanceNote: '≈ 17.2 kg dry mix per block (2.2 kg cement + 15 kg aggregate) + ~3 L water.', energyNote: '≈ 0.05 kWh/block.',
+    wastes: ['Broken blocks (recycled as aggregate)', 'Dust'], environment: ['Dust suppression', 'Noise'], safety: ['Heavy machinery', 'Silica dust'], integration: ['Use recycled aggregate'],
+    marketNotes: { demand: 'Tied to construction activity and housing programmes.', competitors: 'Many local block factories; market is local due to transport cost.', customers: 'Contractors, developers.', channels: 'Direct sales.', importExport: 'Not traded (heavy, low value).', seasonality: 'Slower in peak summer.', risks: 'Construction cycle, price competition.' },
+    preferredLocations: ['rusayl', 'samail', 'nizwa', 'sohar_ic'],
+    enabledPages: { pfd: true, layout: true, renewable: false, engineering: true },
+  },
+  {
+    id: 'pet_recycling', name: 'PET bottle recycling (flakes / rPET)', nameAr: 'مصنع إعادة تدوير البلاستيك', sector: 'Recycling & waste management', kind: 'process',
+    keywords: ['recycling', 'recycle', 'pet', 'bottle', 'waste', 'waste management', 'rpet', 'circular', 'تدوير', 'نفايات'],
+    unit: 't', unitLong: 'tonnes clean PET flakes', capacityRef: 10000, capacityRange: [1000, 40000], operatingHours: 7200, utilisation: 0.75, rampUp: [0.6], constructionYears: 1, capexPhasing: [1], lifetime: 12,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 1_500_000, scaleExponent: 0.6, importedEquipmentShare: 0.95,
+    equipmentList: ['Bale breaker & trommel', 'Label remover', 'NIR sorting', 'Wet granulator', 'Hot wash & friction washers', 'Float–sink separation', 'Dryer', 'Flake bagging'],
+    costBasisNote: 'Delivered equipment ≈ USD 4 M for 10 kt/yr wash line. Engineering estimate.',
+    landAreaRef: 12000, landScaleExponent: 0.6, landClass: 'medium',
+    rawMaterials: [{ name: 'Post-consumer PET bales', qtyPerUnit: 1.3, unit: 't', price: 120, importedShare: 0, basis: 'Collected bales ≈ OMR 120/t (estimate; depends on be’ah collection contracts). Yield 77%.' }],
+    electricityKwhPerUnit: 450, electricityTariff: 'nonres', waterM3PerUnit: 3, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 15, packagingPerUnit: 4, transportTonnesPerUnit: 1, market: 'export',
+    byProducts: [{ name: 'PP/PE caps & labels', qtyPerUnit: 0.12, unit: 't', price: 60, basis: 'Estimate OMR 60/t.' }],
+    price: 300, priceRange: [220, 420], priceBasis: 'Clear PET flakes ≈ OMR 300/t (≈ USD 780/t) export (estimate; tracks virgin PET). Verify with recyclate market reports.', priceKind: 'commodity benchmark', salesFraction: 0.95,
+    labourRef: [L('Manager', 1, 1800, true), L('Engineers', 2, 1100, true), L('Sorters & operators', 25, 220, false), L('Omani staff', 8, 400, true)], labourScaleExponent: 0.5,
+    maintenancePct: 0.04, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 5000, marketingPctRevenue: 0.02,
+    workingCapitalPct: 0.15, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [{ name: 'Hot-wash flake line', trl: 9, selected: true, pros: 'Proven', cons: 'Water use' }, { name: 'Bottle-to-bottle (SSP decontamination)', trl: 9, pros: 'Food-grade premium', cons: 'Higher capex' }],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'bale', label: 'PET bales', symbol: 'truck', col: 0, row: 1 }, { id: 'bb', label: 'Bale breaker / trommel', symbol: 'crusher', col: 1, row: 1 }, { id: 'nir', label: 'NIR sorting', symbol: 'filter', col: 2, row: 1 },
+      { id: 'gr', label: 'Wet granulator', symbol: 'crusher', col: 3, row: 1 }, { id: 'hw', label: 'Hot wash', symbol: 'mixer', col: 4, row: 1 }, { id: 'fs', label: 'Float–sink', symbol: 'separator', col: 5, row: 1 },
+      { id: 'dry', label: 'Dryer', symbol: 'dryer', col: 6, row: 1 }, { id: 'bag', label: 'Flake bagging', symbol: 'package', col: 7, row: 1 }, { id: 'cust', label: 'Fibre/strapping/bottle makers', symbol: 'customer', col: 8, row: 1 },
+      { id: 'caps', label: 'PP/PE caps (by-product)', symbol: 'product', col: 5, row: 2 }, { id: 'ww', label: 'Wash-water treatment', symbol: 'waste', col: 4, row: 2 }, { id: 'rej', label: 'Rejects to landfill', symbol: 'waste', col: 2, row: 2 },
+    ], edges: [{ from: 'bale', to: 'bb' }, { from: 'bb', to: 'nir' }, { from: 'nir', to: 'gr' }, { from: 'gr', to: 'hw' }, { from: 'hw', to: 'fs' }, { from: 'fs', to: 'dry' }, { from: 'dry', to: 'bag' }, { from: 'bag', to: 'cust' }, { from: 'fs', to: 'caps' }, { from: 'hw', to: 'ww', kind: 'waste' }, { from: 'nir', to: 'rej', kind: 'waste' }] },
+    materialBalanceNote: '1.30 t bales → 1.00 t flakes + 0.12 t caps/labels + 0.18 t moisture, dirt and rejects.', energyNote: '≈ 450 kWh/t (granulation, hot wash heating, drying).',
+    wastes: ['Contaminated wash water', 'Labels/dirt rejects'], environment: ['Diverts plastic from landfill', 'Wastewater treatment needed'], safety: ['Rotating equipment', 'Caustic wash solution'], integration: ['Supply rPET to local converters'],
+    marketNotes: { demand: 'Brand-owner recycled-content targets and GCC extended producer responsibility drive demand.', competitors: 'Small local recyclers; UAE recyclers.', customers: 'Fibre, strapping, sheet and bottle producers.', channels: 'Export via Sohar; local converters.', importExport: 'Export of flakes.', seasonality: 'Low', risks: 'Feedstock collection reliability, virgin PET price swings.' },
+    preferredLocations: ['sohar_ic', 'rusayl', 'khazaen', 'sohar_fz'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'cold_warehouse', name: 'Logistics warehouse (ambient & cold chain)', nameAr: 'مستودع لوجستي', sector: 'Logistics & transportation', kind: 'logistics',
+    keywords: ['logistics', 'warehouse', 'warehousing', 'cold chain', 'cold storage', 'distribution', 'transport', 'trucking', 'مستودع', 'لوجستي', 'نقل'],
+    unit: 'pallet', unitLong: 'pallet-positions (annual rental)', capacityRef: 10000, capacityRange: [500, 100000], operatingHours: 8760, utilisation: 0.8, rampUp: [0.5, 0.7], constructionYears: 1, capexPhasing: [1], lifetime: 20,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 2_400_000, scaleExponent: 0.85, importedEquipmentShare: 0.5,
+    equipmentList: ['Steel-frame warehouse (8,000 m²) with 30% cold section', 'Racking', 'Refrigeration units', 'Forklifts/reach trucks', 'WMS software', 'Loading docks'],
+    costBasisNote: 'Built warehouse ≈ OMR 250/m² incl. racking, plus cold-room panels and refrigeration. Engineering estimate.',
+    landAreaRef: 16000, landScaleExponent: 0.9, landClass: 'light',
+    rawMaterials: [], electricityKwhPerUnit: 180, electricityTariff: 'nonres', waterM3PerUnit: 0.2, gasMMBtuPerUnit: 0, fuelLPerUnit: 5, consumablesPerUnit: 2, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'local',
+    byProducts: [], price: 84, priceRange: [60, 120], priceBasis: 'Blended rent ≈ OMR 7 per pallet-position per month (ambient lower, cold higher) incl. handling. Estimate – verify with 3PL quotes.', priceKind: 'retail', salesFraction: 1,
+    labourRef: [L('Warehouse manager', 1, 1500, true), L('Supervisors', 3, 600, true), L('Forklift operators & pickers', 20, 230, false), L('Admin/customer service', 4, 500, true)], labourScaleExponent: 0.6,
+    maintenancePct: 0.02, insurancePct: 0.005, adminPctOfLabour: 0.2, licencesAnnual: 4000, marketingPctRevenue: 0.03,
+    workingCapitalPct: 0.05, startupPct: 0.02, salvagePct: 0.1, vatMode: 'recoverable', hazardous: false,
+    technologies: [{ name: 'Selective racking + forklifts', trl: 9, selected: true, pros: 'Flexible', cons: 'Lower density' }, { name: 'Automated storage (AS/RS)', trl: 9, pros: 'High density, low labour', cons: 'High capex' }],
+    pfd: { diagramType: 'Operational workflow', nodes: [
+      { id: 'in', label: 'Inbound trucks / port', symbol: 'truck', col: 0, row: 1 }, { id: 'rec', label: 'Receiving & QC', symbol: 'process', col: 1, row: 1 }, { id: 'put', label: 'Put-away (WMS)', symbol: 'process', col: 2, row: 1 },
+      { id: 'amb', label: 'Ambient storage', symbol: 'storage', col: 3, row: 0 }, { id: 'cold', label: 'Cold storage', symbol: 'storage', col: 3, row: 2 }, { id: 'pick', label: 'Picking & packing', symbol: 'package', col: 4, row: 1 },
+      { id: 'disp', label: 'Dispatch', symbol: 'truck', col: 5, row: 1 }, { id: 'cust', label: 'Retailers / customers', symbol: 'customer', col: 6, row: 1 },
+    ], edges: [{ from: 'in', to: 'rec' }, { from: 'rec', to: 'put' }, { from: 'put', to: 'amb' }, { from: 'put', to: 'cold' }, { from: 'amb', to: 'pick' }, { from: 'cold', to: 'pick' }, { from: 'pick', to: 'disp' }, { from: 'disp', to: 'cust' }] },
+    materialBalanceNote: 'Throughput, not conversion: inventory turns × pallet positions.', energyNote: 'Refrigeration dominates (≈ 180 kWh per pallet-position-year blended).',
+    wastes: ['Packaging waste'], environment: ['Refrigerant management (low-GWP)'], safety: ['Forklift traffic', 'Racking collapse', 'Cold exposure'], integration: ['Rooftop solar on warehouse roof'],
+    marketNotes: { demand: 'Growth in e-commerce, food imports and port-centric logistics.', competitors: 'Asyad, international 3PLs, free-zone warehouses.', customers: 'FMCG importers, retailers, pharma.', channels: 'Contracts with importers.', importExport: 'Supports import/re-export flows.', seasonality: 'Ramadan and summer peaks', risks: 'Occupancy, rental price pressure.' },
+    preferredLocations: ['khazaen', 'sohar_fz', 'rusayl', 'salalah_fz'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: false },
+  },
+  {
+    id: 'cafe', name: 'Café / coffee shop (small commercial business)', nameAr: 'مقهى', sector: 'Retail & commercial', kind: 'commercial',
+    keywords: ['cafe', 'café', 'coffee', 'coffee shop', 'restaurant', 'bakery', 'shop', 'retail', 'store', 'kiosk', 'مقهى', 'قهوة', 'مطعم', 'محل'],
+    unit: 'serving', unitLong: 'servings sold', capacityRef: 120000, capacityRange: [20000, 600000], operatingHours: 5100, utilisation: 0.7, rampUp: [0.6, 0.85], constructionYears: 1, capexPhasing: [1], lifetime: 8,
+    capexBasis: 'installed', factorPreset: 'commercial', equipmentCostRef: 45000, scaleExponent: 0.7, importedEquipmentShare: 0.6,
+    equipmentList: ['Espresso machine & grinders', 'Refrigerated display', 'Kitchen equipment', 'Furniture & interior fit-out', 'POS system', 'Signage'],
+    costBasisNote: 'Fit-out and equipment ≈ OMR 45,000 for a 150 m² café. Estimate – verify with fit-out contractor quotes.',
+    landAreaRef: 150, landScaleExponent: 0.7, landClass: 'commercial',
+    rawMaterials: [{ name: 'Coffee, milk, food ingredients', qtyPerUnit: 1, unit: 'per serving', price: 0.45, importedShare: 0, basis: 'Ingredient cost ≈ OMR 0.45 per serving (≈ 28% of price) – estimate.' }],
+    electricityKwhPerUnit: 0.15, electricityTariff: 'nonres', waterM3PerUnit: 0.002, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0.03, packagingPerUnit: 0.08, transportTonnesPerUnit: 0, market: 'local',
+    byProducts: [], price: 1.6, priceRange: [1.2, 2.2], priceBasis: 'Average ticket per serving ≈ OMR 1.6 ex-VAT (estimate for Muscat specialty cafés). Retail price.', priceKind: 'retail', salesFraction: 1,
+    labourRef: [L('Omani manager', 1, 700, true), L('Baristas', 4, 260, false), L('Omani barista', 1, 400, true)], labourScaleExponent: 0.6,
+    maintenancePct: 0.04, insurancePct: 0.01, adminPctOfLabour: 0.1, licencesAnnual: 1500, marketingPctRevenue: 0.03,
+    workingCapitalPct: 0.1, startupPct: 0.05, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [{ name: 'Specialty coffee bar', trl: 9, selected: true, pros: 'Higher margin', cons: 'Skilled baristas' }, { name: 'Drive-through kiosk', trl: 9, pros: 'Low rent, high volume', cons: 'Limited menu' }],
+    pfd: { diagramType: 'Operational workflow', nodes: [
+      { id: 'sup', label: 'Suppliers (coffee, dairy)', symbol: 'truck', col: 0, row: 1 }, { id: 'st', label: 'Storage & cold room', symbol: 'storage', col: 1, row: 1 }, { id: 'prep', label: 'Preparation (bar & kitchen)', symbol: 'process', col: 2, row: 1 },
+      { id: 'ord', label: 'Ordering / POS', symbol: 'process', col: 2, row: 0 }, { id: 'serve', label: 'Serving', symbol: 'package', col: 3, row: 1 }, { id: 'cust', label: 'Customers (dine-in, takeaway, delivery apps)', symbol: 'customer', col: 4, row: 1 }, { id: 'waste', label: 'Food & packaging waste', symbol: 'waste', col: 3, row: 2 },
+    ], edges: [{ from: 'sup', to: 'st' }, { from: 'st', to: 'prep' }, { from: 'cust', to: 'ord', kind: 'info', label: 'Order' }, { from: 'ord', to: 'prep', kind: 'info' }, { from: 'prep', to: 'serve' }, { from: 'serve', to: 'cust' }, { from: 'serve', to: 'waste', kind: 'waste' }] },
+    materialBalanceNote: 'Not applicable (service business).', energyNote: '≈ 0.15 kWh per serving (machines, refrigeration, AC share).',
+    wastes: ['Coffee grounds', 'Disposable cups'], environment: ['Minimal'], safety: ['Food hygiene (municipality licence)', 'Fire safety (Civil Defence)'], integration: ['Delivery-app sales channel'],
+    marketNotes: { demand: 'Strong café culture growth in Muscat; footfall depends on mall/street location.', competitors: 'International chains and many independent cafés.', customers: 'Young professionals, students, families.', channels: 'Dine-in, takeaway, Talabat-type delivery apps.', importExport: 'N/A', seasonality: 'Ramadan daytime closure; winter tourism peak.', risks: 'High rent, intense competition, location risk.' },
+    preferredLocations: ['muscat'],
+    enabledPages: { pfd: true, layout: true, renewable: false, engineering: false },
+  },
+  {
+    id: 'it_services', name: 'Technology / professional services company', nameAr: 'شركة خدمات تقنية', sector: 'Technology & services', kind: 'service',
+    keywords: ['software', 'it', 'technology', 'app', 'consulting', 'services', 'digital', 'saas', 'tech', 'engineering services', 'برمجيات', 'تقنية', 'خدمات'],
+    unit: 'hour', unitLong: 'billable hours', capacityRef: 30000, capacityRange: [2000, 300000], operatingHours: 2000, utilisation: 0.7, rampUp: [0.5, 0.8], constructionYears: 1, capexPhasing: [1], lifetime: 8,
+    capexBasis: 'installed', factorPreset: 'commercial', equipmentCostRef: 60000, scaleExponent: 0.8, importedEquipmentShare: 0.5,
+    equipmentList: ['Laptops & workstations', 'Servers / cloud set-up', 'Office fit-out', 'Software licences'],
+    costBasisNote: 'Office fit-out and IT ≈ OMR 60,000 for ~20 staff. Estimate.',
+    landAreaRef: 250, landScaleExponent: 0.8, landClass: 'commercial',
+    rawMaterials: [], electricityKwhPerUnit: 1.0, electricityTariff: 'nonres', waterM3PerUnit: 0, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0.5, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'local',
+    byProducts: [], price: 22, priceRange: [15, 35], priceBasis: 'Blended billing rate ≈ OMR 22/hour (estimate for Omani IT/engineering services). Verify with tender benchmarks.', priceKind: 'retail', salesFraction: 1,
+    labourRef: [L('Managing director', 1, 2500, true), L('Senior engineers/consultants', 6, 1500, true), L('Developers/analysts (expat)', 8, 900, false), L('Junior Omani staff', 4, 600, true), L('Admin & sales', 2, 700, true)], labourScaleExponent: 0.9,
+    maintenancePct: 0.05, insurancePct: 0.01, adminPctOfLabour: 0.08, licencesAnnual: 12000, marketingPctRevenue: 0.04,
+    workingCapitalPct: 0.5, startupPct: 0.05, salvagePct: 0, vatMode: 'recoverable', hazardous: false,
+    technologies: [{ name: 'Project-based services', trl: 9, selected: true, pros: 'Low capex', cons: 'Utilisation risk' }, { name: 'SaaS product', trl: 9, pros: 'Scalable margins', cons: 'Long build-up' }],
+    pfd: { diagramType: 'Operational workflow', nodes: [
+      { id: 'lead', label: 'Leads / tenders', symbol: 'customer', col: 0, row: 1 }, { id: 'prop', label: 'Proposal & contract', symbol: 'process', col: 1, row: 1 }, { id: 'del', label: 'Delivery team', symbol: 'process', col: 2, row: 1 },
+      { id: 'qa', label: 'QA & acceptance', symbol: 'filter', col: 3, row: 1 }, { id: 'inv', label: 'Invoicing & support', symbol: 'process', col: 4, row: 1 }, { id: 'cl', label: 'Clients', symbol: 'customer', col: 5, row: 1 },
+    ], edges: [{ from: 'lead', to: 'prop', kind: 'info' }, { from: 'prop', to: 'del', kind: 'info' }, { from: 'del', to: 'qa', kind: 'info' }, { from: 'qa', to: 'inv', kind: 'info' }, { from: 'inv', to: 'cl', kind: 'info' }] },
+    materialBalanceNote: 'Not applicable.', energyNote: 'Office load only.', wastes: ['E-waste'], environment: ['Minimal'], safety: ['Data protection (PDPL, RD 6/2022)'], integration: ['Knowledge Oasis Muscat incentives'],
+    marketNotes: { demand: 'Government digitalisation (Oman Vision 2040) and private-sector IT spend.', competitors: 'Local integrators and regional firms.', customers: 'Ministries, SOEs, private companies.', channels: 'Tenders, direct sales.', importExport: 'Service exports possible.', seasonality: 'Budget cycle', risks: 'Payment delays, Omanisation targets for IT roles.' },
+    preferredLocations: ['muscat', 'rusayl'],
+    enabledPages: { pfd: true, layout: false, renewable: false, engineering: false },
+  },
+];
+
+export function findTemplate(id: string): Template | undefined {
+  return TEMPLATES.find((t) => t.id === id);
+}
+
+/** Deterministic keyword classifier (works offline; the AI classifier refines or overrides it). */
+export function classifyByKeywords(text: string): { template: Template; score: number }[] {
+  const s = ` ${text.toLowerCase()} `;
+  return TEMPLATES.map((t) => {
+    let score = 0;
+    for (const k of t.keywords) {
+      const kk = k.toLowerCase();
+      if (s.includes(` ${kk} `) || s.includes(` ${kk}s `) || s.includes(`${kk},`) || s.includes(`${kk}.`)) score += kk.includes(' ') ? 3 : 2;
+      else if (kk.length > 4 && s.includes(kk)) score += 1;
+    }
+    return { template: t, score };
+  })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
