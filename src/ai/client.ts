@@ -5,7 +5,11 @@
 //    /api/ai (and /api/research for live web search with citations).
 //  - 'offline' : no AI available → deterministic fallbacks are used everywhere; nothing is faked.
 // The economics engine never depends on AI: AI only proposes inputs (tagged 'ai') and interprets results.
+
 import { claudeCap } from '../lib/storage';
+/** Base URL of the AI server. Empty = same origin (Node server or offline). Set VITE_API_BASE at build time for the public website. */
+const RAW_API = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
+const API = RAW_API ? RAW_API.replace(/\/$/, '') + '/' : '';
 
 export type AiMode = 'artifact' | 'server' | 'offline';
 
@@ -47,7 +51,7 @@ async function detect(): Promise<AiStatus> {
     return { mode: 'artifact', research: false, detail: 'Claude via the Artifact viewer (your Claude account). Live web research is not available in this mode.' };
   }
   try {
-    const r = await fetch('api/health', { signal: AbortSignal.timeout(2000) });
+    const r = await fetch(API + 'api/health', { signal: AbortSignal.timeout(2000) });
     if (r.ok) {
       const j = await r.json();
       if (j.ai) return { mode: 'server', research: Boolean(j.research), detail: `Claude API via the project server (${j.model}). Live web research ${j.research ? 'enabled' : 'disabled'}.` };
@@ -108,7 +112,7 @@ export async function ask(prompt: string, o: AskOptions = {}): Promise<string> {
   const toolDefs = o.tools?.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
   let collected = '';
   for (let round = 0; round < 8; round++) {
-    const r = await fetch('api/ai', {
+    const r = await fetch(API + 'api/ai', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ system: o.system ?? '', messages, tools: toolDefs, maxTokens: o.maxTokens ?? 8000 }),
@@ -189,7 +193,7 @@ export interface ResearchResult {
 export async function research(query: string, context: string, signal?: AbortSignal): Promise<ResearchResult> {
   const st = await aiStatus();
   if (!st.research) throw new AiUnavailable('Live web research needs the project server with Anthropic credentials (the Artifact viewer has no internet access).');
-  const r = await fetch('api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, context }), signal });
+  const r = await fetch(API + 'api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, context }), signal });
   if (!r.ok) throw new Error(`Research failed (${r.status})`);
   return (await r.json()) as ResearchResult;
 }
@@ -204,7 +208,7 @@ export interface WebAnswer {
 export async function webAnswer(question: string, context: string, signal?: AbortSignal): Promise<WebAnswer> {
   const st = await aiStatus();
   if (!st.research) throw new AiUnavailable('Live internet search is available when the platform runs on its project server with Anthropic credentials. In this viewer the assistant answers from the cited Omani database only.');
-  const r = await fetch('api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: question, context, mode: 'answer' }), signal });
+  const r = await fetch(API + 'api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: question, context, mode: 'answer' }), signal });
   if (!r.ok) throw new Error(`Search failed (${r.status})`);
   return (await r.json()) as WebAnswer;
 }

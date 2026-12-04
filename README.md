@@ -25,7 +25,9 @@ SQU CHPE5412 Plant & Process Design – semester project, Fall 2026.
 
 ## Public website
 
-**https://omarruqaishi17-debug.github.io/oman-feasibility-platform/** – built and deployed from `main` by `.github/workflows/pages.yml` (GitHub Pages must be set to *Source: GitHub Actions* once in the repository settings). It runs fully in the visitor's browser: every calculation, page and report works, and projects are saved in that browser. AI features (classification by Claude, assistant web search) need the Node server or the claude.ai Artifact viewer, so on the public site they use the deterministic offline fallbacks.
+**https://omarruqaishi17-debug.github.io/oman-feasibility-platform/** – built and deployed from `main` by `.github/workflows/pages.yml` (the workflow publishes `dist/` to the `gh-pages` branch, which GitHub Pages serves). It runs fully in the visitor's browser: every calculation, page and report works, and projects are saved in that browser. AI features (classification by Claude, assistant web search) need the Node server or the claude.ai Artifact viewer, so on the public site they use the deterministic offline fallbacks.
+
+**Turning AI on for the public site (optional, paid API usage).** Deploy `server/` with an Anthropic API key (for example with the included `render.yaml` blueprint), then set the repository variable `OFP_API_BASE` to the server URL and re-run the Pages workflow. The server only answers the origins in `OFP_ALLOWED_ORIGINS`, rate-limits each visitor, caps total AI calls per day (`OFP_DAILY_LIMIT`) and never offers saved projects cross-origin; the key never reaches the browser.
 
 ## Run it
 

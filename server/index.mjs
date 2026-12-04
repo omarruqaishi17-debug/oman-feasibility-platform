@@ -285,11 +285,36 @@ async function serveStatic(req, res, urlPath) {
   }
 }
 
+// ---- cross-origin use from the public website (GitHub Pages) ----
+// OFP_ALLOWED_ORIGINS=https://<user>.github.io lets that site call the AI endpoints. Saved projects stay
+// in each visitor's browser: /api/projects is never offered cross-origin.
+const ALLOWED_ORIGINS = (process.env.OFP_ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+// Global daily cap on AI calls so a public link cannot run up an unbounded bill (0 = no cap).
+const DAILY_LIMIT = Number(process.env.OFP_DAILY_LIMIT || 0);
+let day = '', dayCount = 0;
+function overDailyLimit() {
+  if (!DAILY_LIMIT) return false;
+  const d = new Date().toISOString().slice(0, 10);
+  if (d !== day) { day = d; dayCount = 0; }
+  return ++dayCount > DAILY_LIMIT;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://localhost');
   const p = url.pathname;
+  const origin = req.headers.origin;
+  const cross = Boolean(origin) && ALLOWED_ORIGINS.includes(origin);
+  if (cross) {
+    res.setHeader('access-control-allow-origin', origin);
+    res.setHeader('vary', 'origin');
+    res.setHeader('access-control-allow-headers', 'content-type');
+    res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  }
   try {
-    if (p === '/api/health') return send(res, 200, { ok: true, ai: Boolean(client), research: Boolean(client), storage: true, model: MODEL });
+    if (p === '/api/health') return send(res, 200, { ok: true, ai: Boolean(client), research: Boolean(client), storage: !cross, model: MODEL });
+    if ((p === '/api/ai' || p === '/api/research') && req.method === 'POST' && overDailyLimit()) return send(res, 429, { error: 'daily AI limit reached – try again tomorrow' });
+    if (cross && p.startsWith('/api/projects')) return send(res, 403, { error: 'projects are stored in your browser' });
     if (p === '/api/ai' && req.method === 'POST') return await handleAi(req, res);
     if (p === '/api/research' && req.method === 'POST') return await handleResearch(req, res);
     if (p === '/api/projects' || p.startsWith('/api/projects/')) return await handleProjects(req, res, p.split('/')[3] ? decodeURIComponent(p.split('/')[3]) : '');
