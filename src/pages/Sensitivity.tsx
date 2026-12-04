@@ -76,10 +76,12 @@ export default function Sensitivity() {
             <div className="stack">
               <TornadoChart base={tor.base} bars={tor.bars} />
               <div className="legend"><span><i style={{ background: 'var(--chart-5)' }} /> low end of range</span><span><i style={{ background: 'var(--chart-1)' }} /> high end of range</span></div>
-              <table className="t compact">
-                <thead><tr><th>Driver</th><th className="num">Range</th><th className="num">NPV low</th><th className="num">NPV high</th><th>Justification of range</th></tr></thead>
-                <tbody>{tor.bars.map((b) => <tr key={b.key}><td>{b.label}</td><td className="num">{fmtR(b.low)} / {fmtR(b.high)}</td><td className="num">{omr(b.npvLow)}</td><td className="num">{omr(b.npvHigh)}</td><td className="small">{b.basis}</td></tr>)}</tbody>
-              </table>
+              <div className="table-wrap">
+                <table className="t compact">
+                  <thead><tr><th>Driver</th><th className="num">Range</th><th className="num">NPV low</th><th className="num">NPV high</th><th>Justification of range</th></tr></thead>
+                  <tbody>{tor.bars.map((b) => <tr key={b.key}><td>{b.label}</td><td className="num">{fmtR(b.low)} / {fmtR(b.high)}</td><td className="num">{omr(b.npvLow)}</td><td className="num">{omr(b.npvHigh)}</td><td className="small">{b.basis}</td></tr>)}</tbody>
+                </table>
+              </div>
             </div>
           )}
           {tab === 'spider' && <SpiderChart data={sp} series={['price', 'rm', 'capex', 'electricity', 'utilisation', 'labour'].filter((k) => k in (sp[0] ?? {})).map((k) => ({ key: k, label: DRIVERS.find((d) => d.key === k)!.label }))} height={340} />}
@@ -136,10 +138,12 @@ export default function Sensitivity() {
           {tab === 'risk' && (
             <div className="grid g2">
               <RiskGrid risks={risks} />
-              <table className="t compact">
-                <thead><tr><th>#</th><th>Risk</th><th className="num">L</th><th className="num">I</th><th className="num">Adverse ΔNPV</th></tr></thead>
-                <tbody>{risks.map((r, k) => <tr key={r.key}><td>{k + 1}</td><td>{r.label}<div className="tiny muted">{r.why}</div></td><td className="num">{r.likelihood}</td><td className="num">{r.impact}</td><td className="num neg">{omr(r.adverse)}</td></tr>)}</tbody>
-              </table>
+              <div className="table-wrap">
+                <table className="t compact">
+                  <thead><tr><th>#</th><th>Risk</th><th className="num">L</th><th className="num">I</th><th className="num">Adverse ΔNPV</th></tr></thead>
+                  <tbody>{risks.map((r, k) => <tr key={r.key}><td>{k + 1}</td><td>{r.label}<div className="tiny muted">{r.why}</div></td><td className="num">{r.likelihood}</td><td className="num">{r.impact}</td><td className="num neg">{omr(r.adverse)}</td></tr>)}</tbody>
+                </table>
+              </div>
               <div className="tiny muted" style={{ gridColumn: '1 / -1' }}>Impact score = ⌈|adverse ΔNPV| / |base NPV| × 5⌉ (capped 1–5), computed by the engine. Likelihood scores are analyst judgements listed beside each risk.</div>
             </div>
           )}

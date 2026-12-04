@@ -50,12 +50,14 @@ export default function Opex() {
       <div className="grid g2">
         <Panel title="Largest cost items"><HBarChart data={all} /></Panel>
         <Panel title="Staffing" flush>
-          <table className="t compact">
-            <thead><tr><th>Role</th><th className="num">Count</th><th className="num">OMR/month</th><th>Nationality</th><th className="num">OMR/yr loaded</th></tr></thead>
-            <tbody>
-              {i.labour.map((l, kk) => <tr key={kk}><td>{l.role}</td><td className="num">{l.count}</td><td className="num">{full(l.monthlySalary)}</td><td>{l.omani ? 'Omani' : 'Expatriate'}</td><td className="num">{full(l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead)))}</td></tr>)}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="t compact">
+              <thead><tr><th>Role</th><th className="num">Count</th><th className="num">OMR/month</th><th>Nationality</th><th className="num">OMR/yr loaded</th></tr></thead>
+              <tbody>
+                {i.labour.map((l, kk) => <tr key={kk}><td>{l.role}</td><td className="num">{l.count}</td><td className="num">{full(l.monthlySalary)}</td><td>{l.omani ? 'Omani' : 'Expatriate'}</td><td className="num">{full(l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead)))}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
           <div className="tiny muted" style={{ padding: '6px 10px' }}>Employer social insurance: Omani {pct(i.socialOmani)} <ProvBadge prov={b.prov.socialOmani} compact />; expatriate {pct(i.socialExpat)} + {pct(i.expatOverhead, 0)} visa/housing/ticket overhead <ProvBadge prov={b.prov.expatOverhead} compact />.</div>
         </Panel>
       </div>

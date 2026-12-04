@@ -21,7 +21,7 @@ export function CashFlowChart({ rows, height = 280, discounted }: { rows: YearRo
         <Tooltip {...tip} formatter={(v: number) => `${omr(v, 0)} OMR`} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         <ReferenceLine y={0} stroke="var(--border-strong)" />
-        <Bar isAnimationActive={false} dataKey="annual" name={discounted ? 'Discounted annual cash flow' : 'Annual project cash flow (FCFF)'} maxBarSize={22} radius={[3, 3, 0, 0]}>
+        <Bar isAnimationActive={false} dataKey="annual" name={discounted ? 'Discounted annual cash flow' : 'Annual project cash flow (FCFF)'} maxBarSize={22} radius={[3, 3, 0, 0]} fill={C[0]}>
           {data.map((d, k) => (
             <Cell key={k} fill={d.annual >= 0 ? C[0] : C[4]} />
           ))}

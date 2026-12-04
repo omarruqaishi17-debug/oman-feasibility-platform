@@ -99,26 +99,28 @@ export default function Dashboard() {
         </Panel>
         <Panel title={t('Scenarios')} sub={`Monte Carlo: ${pct(mc.probPositive, 0)} probability of NPV > 0`}>
           <GroupBarChart data={scen.map((s) => ({ name: s.def.label.replace(' (base)', ''), npv: s.result.kpis.npv }))} series={[{ key: 'npv', label: 'NPV' }]} height={200} />
-          <table className="t compact">
-            <thead>
-              <tr>
-                <th />
-                <th className="num">NPV</th>
-                <th className="num">IRR</th>
-                <th className="num">Payback</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scen.map((s) => (
-                <tr key={s.def.key}>
-                  <td>{t(s.def.label)}</td>
-                  <td className={`num ${s.result.kpis.npv < 0 ? 'neg' : ''}`}>{omr(s.result.kpis.npv)}</td>
-                  <td className="num">{pct(s.result.kpis.irr)}</td>
-                  <td className="num">{yrs(s.result.kpis.paybackSimple)}</td>
+          <div className="table-wrap">
+            <table className="t compact">
+              <thead>
+                <tr>
+                  <th />
+                  <th className="num">NPV</th>
+                  <th className="num">IRR</th>
+                  <th className="num">Payback</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {scen.map((s) => (
+                  <tr key={s.def.key}>
+                    <td>{t(s.def.label)}</td>
+                    <td className={`num ${s.result.kpis.npv < 0 ? 'neg' : ''}`}>{omr(s.result.kpis.npv)}</td>
+                    <td className="num">{pct(s.result.kpis.irr)}</td>
+                    <td className="num">{yrs(s.result.kpis.paybackSimple)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Panel>
       </div>
 
@@ -153,20 +155,22 @@ export default function Dashboard() {
           )}
         </Panel>
         <Panel title="Feasibility criteria" sub="Classification methodology: rule-based, thresholds stated">
-          <table className="t compact">
-            <tbody>
-              {decision.criteria.map((c) => (
-                <tr key={c.label}>
-                  <td>
-                    {c.label}
-                    <div className="tiny muted">{c.rule}</div>
-                  </td>
-                  <td className="num">{c.value}</td>
-                  <td>{c.pass === null ? <span className="pill">n/a</span> : c.pass ? <span className="pill good">✓ pass</span> : <span className="pill bad">✗ fail</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="t compact">
+              <tbody>
+                {decision.criteria.map((c) => (
+                  <tr key={c.label}>
+                    <td>
+                      {c.label}
+                      <div className="tiny muted">{c.rule}</div>
+                    </td>
+                    <td className="num">{c.value}</td>
+                    <td>{c.pass === null ? <span className="pill">n/a</span> : c.pass ? <span className="pill good">✓ pass</span> : <span className="pill bad">✗ fail</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="row small" style={{ marginTop: 8 }}>
             Key-input data classes:
             {Object.entries(decision.dataQuality.shares).map(([c, s]) => (

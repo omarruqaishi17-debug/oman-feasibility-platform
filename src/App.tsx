@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, type ComponentType } from 'react';
 import { t } from './lib/i18n';
 import { useApp, type PageId } from './state';
 import { ErrorBoundary, Seg, Spinner } from './ui/components';
+import { LogoMark } from './ui/Logo';
 import ChatWidget from './ui/ChatWidget';
 
 const page = (f: () => Promise<{ default: ComponentType }>) => lazy(f);
@@ -76,7 +77,7 @@ export default function App() {
     <div className={`app${mobileOpen ? ' mobile-open' : ''}`}>
       <aside className="sidebar" aria-label="Navigation">
         <div className="brand">
-          <div className="brand-mark">OF</div>
+          <LogoMark size={38} />
           <div className="brand-text">
             <div className="brand-name">{t('Oman Feasibility Platform')}</div>
             <div className="brand-sub">{t('AI techno-economic assessment')}</div>
@@ -116,6 +117,7 @@ export default function App() {
           <button className="btn sm show-mobile" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
             ☰
           </button>
+          <span className="show-mobile topbar-mark"><LogoMark size={28} /></span>
           <div className="title">{spec ? spec.name : t('Oman Feasibility Platform')}</div>
           {spec && <span className="pill hide-mobile">{stale ? 'Recalculating…' : saved ? t('Saved') : 'Saving…'}</span>}
           <div className="spacer" />
