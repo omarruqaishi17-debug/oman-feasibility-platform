@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { chatSystem, chatTools, resultsDigest } from '../ai/agents';
+import { assistantSystem, assistantTools, resultsDigest } from '../ai/agents';
 import { ask } from '../ai/client';
 import { t } from '../lib/i18n';
 import { useProject } from '../state';
@@ -36,7 +36,7 @@ export default function Assistant() {
     setMsgs((m) => [...m, { role: 'user', content: q }, { role: 'assistant', content: '' }]);
     setBusy(true);
     ctl.current = new AbortController();
-    const tools = chatTools(() => specRef.current).map((tl) => ({
+    const tools = assistantTools(() => specRef.current).map((tl) => ({
       ...tl,
       execute: async (inp: Record<string, unknown>) => {
         setMsgs((m) => [...m.slice(0, -1), { role: 'tool', content: `→ ${tl.name}(${JSON.stringify(inp).slice(0, 80)})` }, m[m.length - 1]]);
@@ -45,7 +45,7 @@ export default function Assistant() {
     }));
     try {
       const out = await ask(q, {
-        system: chatSystem(specRef.current),
+        system: assistantSystem(specRef.current, 'AI project assistant'),
         history: history.slice(-12),
         tools,
         signal: ctl.current.signal,

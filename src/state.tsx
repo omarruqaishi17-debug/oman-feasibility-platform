@@ -7,7 +7,7 @@ import { setLang as setI18nLang, type Lang } from './lib/i18n';
 import { getPref, setPref, store, type StorageMode } from './lib/storage';
 
 export type PageId =
-  | 'home' | 'assistant' | 'dashboard' | 'market' | 'technical' | 'pfd' | 'layout' | 'locations' | 'renewable'
+  | 'home' | 'guide' | 'assistant' | 'dashboard' | 'market' | 'technical' | 'pfd' | 'layout' | 'locations' | 'renewable'
   | 'capex' | 'opex' | 'financial' | 'tax' | 'sensitivity' | 'recommendations' | 'database' | 'sources' | 'reports' | 'saved' | 'settings';
 
 export type Theme = 'system' | 'light' | 'dark';

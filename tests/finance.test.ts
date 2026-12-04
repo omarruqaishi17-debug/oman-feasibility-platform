@@ -74,7 +74,7 @@ function simpleInputs(over: Partial<ModelInputs> = {}): ModelInputs {
     equipmentCost: 1000, importedEquipmentShare: 0, factors: zeroFactors, landArea: 0, landPurchase: 0, sitePrep: 0, otherCapex: [], startupPct: 0, workingCapitalPct: 0, salvagePct: 0,
     rawMaterials: [], electricityKwhPerUnit: 0, electricityPrice: 0, waterM3PerUnit: 0, waterPrice: 0, gasMMBtuPerUnit: 0, gasPriceUsd: 0, fuelLPerUnit: 0, fuelPrice: 0, consumablesPerUnit: 0, packagingPerUnit: 0,
     transportKmToMarket: 0, transportTonnesPerUnit: 0, freightRate: 0, otherVariablePerUnit: 0, byProducts: [], labour: [], socialOmani: 0, socialExpat: 0, expatOverhead: 0, maintenancePct: 0, insurancePct: 0, landRentPerM2: 0,
-    adminPctOfLabour: 0, licencesAnnual: 0, otherFixedAnnual: 0, marketingPctRevenue: 0, price: 0.3, salesFraction: 1, priceEscalation: 0, costEscalation: 0, citRate: 0, taxHolidayYears: 0, lossCarryForwardYears: 5,
+    adminPctOfLabour: 0, licencesAnnual: 0, otherFixedAnnual: 0, marketingPctRevenue: 0, price: 0.3, salesFraction: 1, priceEscalation: 0, costEscalation: 0, labourEscalation: 0, citRate: 0, taxHolidayYears: 0, lossCarryForwardYears: 5,
     depBuildingRate: 0.04, depMachineryRate: 0.15, customsRate: 0.05, customsExempt: false, vatRate: 0.05, vatMode: 'zoneZeroRated', debtFraction: 0, interestRate: 0.06, loanTenor: 5, graceYears: 0, costOfEquity: 0.1, discountRateOverride: 0.1, inflation: 0,
     ...over,
   };

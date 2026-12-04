@@ -8,15 +8,20 @@ SQU CHPE5412 Plant & Process Design – semester project, Fall 2026.
 
 ## What it does
 
-1. The customer types a one-line business idea. Capacity, location and budget are optional ("let AI recommend").
+1. **Step 1:** the customer types a one-line business idea. Capacity, location and budget are optional ("let AI recommend").
+   **Step 2:** a structured project form, pre-filled from cited sources, with plain-language help on every field: product & market, capacity and operating days/shifts, location, workforce (roles, Omani/expat, salaries, Omanisation, minimum-wage check), raw materials & utilities, investment, financing, discount rate and tax incentives. A live result panel recalculates as values change.
+   **Step 3:** the dashboard opens with the verdict and a plain-language reading of the result (how much money, is it profitable, is it worth it, when is the money back, how risky, how reliable).
 2. The idea is classified into one of 13 engineered archetypes, or Claude builds a new category from the closest one (marked *AI-generated*).
-3. Every other input is filled from the **cited Omani database** (65 datapoints, 39 sources, 14 locations) and engineering references. Each value carries a provenance badge: *Official, Market, Reference, Estimate, AI, Customer*.
+3. Every other input is filled from the **cited Omani database** (70 datapoints, 44 sources, 14 locations) and engineering references. Each value carries a provenance badge: *Official, Market, Reference, Estimate, AI, Customer*.
 4. A **deterministic engine** (pure TypeScript, no AI in the numbers) computes CAPEX, OPEX, revenue, Oman tax (CIT, VAT, customs, free-zone holidays, loss carry-forward), financing, 25-year cash flows and all KPIs: TCI, fixed/variable OPEX, net profit, unit cost, MSP, NPV, IRR, ROI, simple and discounted payback, break-even capacity, DSCR.
 5. Sensitivity (tornado, spider), scenarios (optimistic / realistic / pessimistic + custom + AI-suggested), Monte Carlo, a risk matrix and a 5-class feasibility verdict with the criteria shown.
 6. Engineering pages: mass/energy balance, editable process flow diagram (export SVG / PNG / PDF / draw.io), plant layout and land area, renewable-energy option, location comparison with a map.
 7. Reports: PDF, Word, and an Excel workbook with **live formulas** (independently recalculated, see `docs/VALIDATION.md`), plus JSON project files.
 
-20 pages · English and Arabic (RTL) · light and dark themes · works on a phone.
+8. **Assistant on every page** (bottom-right): answers questions about the project, Omani rules and the economics terms, citing the cited database; with the server running it also searches the web, restricted to trusted Omani government, regulator, zone, utility and newspaper sites plus PwC/Deloitte/EY/KPMG, World Bank, IMF, IEA and IRENA. Without AI it still answers from the database.
+9. **For process engineers:** Peters, Timmerhaus & West total-product-cost sheet with textbook-range checks, Lang-factor cross-check of the factorial estimate, Turton (Alkhayat–Gerrard) operator correlation, and import of Aspen HYSYS / Aspen Plus stream and utility results to replace the screening balances.
+
+21 pages (including a Guide & glossary) · English and Arabic (RTL) · light and dark themes · works on a phone.
 
 ## Run it
 
@@ -25,7 +30,7 @@ Requires Node 22+.
 ```bash
 npm install
 npm run dev          # http://localhost:5173 – front end only, AI in offline mode
-npm test             # 35 tests: textbook finance benchmarks, Oman tax rules, 13 archetypes, 7 course cases, Excel export
+npm test             # 40 tests: textbook finance benchmarks, Oman tax rules, 13 archetypes, 7 course cases, Excel export, cross-checks
 npm run build        # type-check + production build to dist/
 ```
 
@@ -54,8 +59,8 @@ Opened in the claude.ai Artifact viewer, the page uses the viewer's built-in Cla
 
 | Item | Needs |
 |---|---|
-| AI classification, assumption review, scenarios, chat, narrative | Claude access: Artifact viewer, or server with `ant auth login` / API key (paid API usage) |
-| Live web research for new values | Server with credentials (uses the Claude web-search tool) |
+| AI classification, assumption review, scenarios, assistant, narrative | Claude access: Artifact viewer, or server with `ant auth login` / API key (paid API usage) |
+| Live web research and the assistant's internet search | Server with credentials (Claude web-search tool, restricted to trusted domains) |
 | Weekly source-link check | GitHub Actions on the repository (`.github/workflows/source-check.yml`) |
 | Hosting for other users | Deploying `server/` + `dist/` to any Node host |
 | Tariffs, incentives, tax treatment | Confirmation with OPAZ / SEZAD / APSR / Nama / Tax Authority |

@@ -1,13 +1,13 @@
 // AI agents. Each agent has a deterministic fallback so the platform works without AI, and every
 // AI-proposed number is validated, clamped and tagged class 'ai' before it can reach the engine.
-import { LOCATIONS, location as getLocation } from '../data/db';
+import { LOCATIONS, allDatapoints, location as getLocation, source } from '../data/db';
 import { TEMPLATES, classifyByKeywords, findTemplate, type PfdEdge, type PfdNode, type Template } from '../data/templates';
 import { DRIVERS, SCENARIOS, applyChanges, type ScenarioDef } from '../engine/analysis';
 import { buildInputs, getPath, type Built, type ProjectSpec } from '../engine/builder';
 import { compareLocations, type FullAnalysis } from '../engine/engineering';
 import { runModel } from '../engine/model';
 import { omr, pct, yrs } from '../lib/format';
-import { ask, askJson, type AiTool } from './client';
+import { ask, askJson, webAnswer, type AiTool } from './client';
 
 export const AI_RULES = `You are the AI analyst inside the Oman Feasibility Platform, a preliminary techno-economic assessment tool for projects in the Sultanate of Oman (currency OMR; 1 USD = 0.3845 OMR).
 Rules you must follow:
@@ -371,4 +371,64 @@ export function chatSystem(spec: ProjectSpec): string {
   return `${AI_RULES}
 You are chatting with the project owner about the project "${spec.name}" (idea: ${spec.idea.slice(0, 300)}).
 Use the tools to get numbers from the deterministic engine; never compute NPV/IRR yourself. When a value is an estimate or AI assumption, say so. Keep answers short (under 200 words) unless asked for detail.`;
+}
+
+// ---------------------------------------------------------------- 6. platform-wide assistant (chat widget)
+const STOP = new Set(['the', 'a', 'an', 'of', 'in', 'for', 'to', 'and', 'is', 'what', 'how', 'much', 'oman', 'omani', 'does', 'do', 'are', 'my', 'i', 'per', 'with', 'on', 'at', 'it', 'which', 'can', 'be']);
+
+/** Keyword search over the cited database (datapoints with their sources, locations). Works offline. */
+export function searchDatabase(query: string, limit = 8) {
+  const words = query.toLowerCase().split(/[^a-z0-9؀-ۿ%]+/).filter((w) => w.length > 1 && !STOP.has(w));
+  const score = (text: string) => words.reduce((s, w) => s + (text.includes(w) ? (w.length > 3 ? 2 : 1) : 0), 0);
+  const dps = allDatapoints()
+    .map((d) => ({ d, s: score(`${d.id} ${d.label} ${d.category} ${d.notes ?? ''} ${d.method ?? ''}`.toLowerCase()) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, limit)
+    .map(({ d }) => ({
+      id: d.id,
+      label: d.label,
+      value: d.value,
+      unit: d.unit,
+      dataClass: d.cls,
+      confidence: d.confidence,
+      verified: d.verified,
+      note: d.notes ?? d.method ?? null,
+      sources: d.sources.map((s) => source(s)).filter(Boolean).map((s) => ({ publisher: s!.publisher, title: s!.title, url: s!.url, published: s!.published ?? null })),
+    }));
+  const locs = LOCATIONS.map((l) => ({ l, s: score(`${l.id} ${l.name} ${l.governorate} ${l.zoneType} ${l.authority}`.toLowerCase()) }))
+    .filter((x) => x.s > 1)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 3)
+    .map(({ l }) => ({ id: l.id, name: l.name, zoneType: l.zoneType, authority: l.authority, taxHolidayYears: l.taxHolidayYears, customsExempt: l.customsExempt, port: l.port, portKm: l.portKm, gas: l.gas, advantages: l.advantages, constraints: l.constraints }));
+  return { datapoints: dps, locations: locs };
+}
+
+export function assistantTools(getSpec: () => ProjectSpec | null): AiTool[] {
+  const general: AiTool[] = [
+    {
+      name: 'search_oman_database',
+      description: "Searches the platform's cited Omani database: tax rates, VAT, customs, electricity/water/gas/fuel tariffs, wages and social insurance, land rents, incentives, inflation and interest rates, and zone/location facts. Each result has its value, unit, data class, verification date and source URLs. Use it first for any Omani fact.",
+      inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Keywords, e.g. "electricity tariff industrial" or "Duqm land rent"' } }, required: ['query'] },
+      execute: (inp) => searchDatabase(String(inp.query ?? '')),
+    },
+    {
+      name: 'search_trusted_web',
+      description: 'Searches the internet, limited to trusted sources (Omani ministries, APSR, OPAZ, SEZAD, Nama, OPWP, NCSI, CBO, Tax Authority, Omani newspapers of record, PwC/Deloitte/EY/KPMG tax summaries, World Bank, IMF, IEA, IRENA). Returns an answer with source URLs. Use it when the database does not cover the question or may be out of date.',
+      inputSchema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] },
+      execute: async (inp) => {
+        const s = getSpec();
+        return webAnswer(String(inp.question ?? '').slice(0, 400), s ? `Project: ${s.name} (${s.idea.slice(0, 200)})` : 'General question about investing in Oman');
+      },
+    },
+  ];
+  return getSpec() ? [...general, ...chatTools(() => getSpec()!)] : general;
+}
+
+export function assistantSystem(spec: ProjectSpec | null, page: string): string {
+  return `${AI_RULES}
+You are the help assistant of the platform. The user may be a non-specialist: explain in plain language, define technical terms briefly, and point to the page of the platform where they can see or change something (pages: Home & projects, Guide & glossary, Executive dashboard, Market, Location comparison, AI recommendations, Technical & engineering, Process flow diagram, Plant layout, Renewable energy, Capital expenditure, Operating expenditure, Financial analysis, Taxation, Sensitivity & risk, Database, Sources, Reports, Saved projects, Settings). The user is currently on: ${page}.
+How to find facts: 1) search_oman_database (cited, verified); 2) if it is not there or may be outdated, search_trusted_web; 3) if neither answers, say you do not know and suggest which authority to ask. Always give the source (publisher and date, with the URL when you have one) for every Omani fact or number. Never quote a number without a source or a tool result.
+${spec ? `Current project: "${spec.name}" (idea: ${spec.idea.slice(0, 300)}). For project results use get_results / run_scenario; never compute NPV or IRR yourself.` : 'No project is open; answer general questions and explain how to start one on the Home page.'}
+Keep answers under 200 words unless asked for detail. Use short paragraphs or a short list; no tables.`;
 }

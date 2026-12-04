@@ -1,6 +1,6 @@
 # Omani economic database
 
-Files: `src/data/datapoints.json` (65 datapoints), `src/data/sources.json` (39 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.03`.
+Files: `src/data/datapoints.json` (70 datapoints), `src/data/sources.json` (44 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.03`.
 
 ## Data classes
 
@@ -37,6 +37,11 @@ The *Data quality* score on the dashboard weights these classes from Official = 
 | Electricity, non-residential | Flat tariff; Cost Reflective Tariff above 100 MWh/yr (APSR, effective 1 Jan 2025) | APSR; Oman Observer; Times of Oman |
 | Water, commercial / government | OMR 1.320/m³ | Nama Water Services |
 | Madayn land rent | OMR 1/m²/yr for the first 5 years | OPAZ / Madayn |
+| Omani minimum wage | OMR 325/month | Gulf News; corroborated by the NCSI 2025 wage table (lowest band starts at RO 325) |
+| Omani wage distribution | 42.4 % of insured private-sector Omanis earn RO 325–400 basic; 66.5 % below RO 600 (2025) | NCSI Statistical Year Book 2026, via Oman Observer (26 Sep 2026) |
+| Annual increment, Omani staff | 2–5 % of basic by performance rating; 3 % used | Ministerial Resolution 317/2025 (Oman Observer, 27 Jul 2025) |
+| Industrial gas price | USD 5.41/MMBtu (2026 contract price) | IGC–OMIFCO agreement (Oman Observer, 12 Jun 2026) |
+| Cost of equity | 13.33 % = CBO policy rate 4.25 % + β 1.0 × Oman ERP 7.08 % + 2 % size premium | Damodaran, Jan 2026; CBO |
 
 The full register, with URLs, is on the *Sources & verification* page and in `sources.json`.
 
@@ -47,7 +52,7 @@ These are shown in the app as requiring confirmation.
 1. **Zone tax holidays.** Zone websites advertise 25–30 years (legacy regimes); RD 38/2025 sets 10 years for new enterprises. The engine uses 10 years.
 2. **Customs duty.** PwC gives 5 % on most goods; trade.gov says "generally 5 %, up to 10 % or more". The engine uses 5 % on non-GCC imports.
 3. **Employer social insurance for Omani staff.** Older guides give 14.5 %; the Social Protection Law gives 15.5 % including the job-security fund. The engine uses 15.5 %.
-4. **Industrial gas price.** There is no current public price. The engine uses USD 3.5/MMBtu as the central value, with a 3–5 range.
+4. **Industrial gas price.** No general industrial tariff is published. The engine uses USD 5.41/MMBtu, the 2026 price under the IGC–OMIFCO agreement (USD 5.25 base from July 2025, +3 %/yr), with USD 7.1 (OMIFCO expansion feasibility study) as the upper bound (Oman Observer, 12 Jun 2026). IGC has said pricing is moving to value-based contracts. A project's real price is set in its own gas allocation agreement.
 5. **Omanisation targets.** These vary by sector and licence, and the sources disagree (OPAZ FAQ vs CMS 2019).
 
 ## Source monitoring

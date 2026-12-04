@@ -147,6 +147,7 @@ export interface ModelInputs {
   salesFraction: number; // share of production that can be sold (market constraint)
   priceEscalation: number; // per year
   costEscalation: number; // per year
+  labourEscalation: number; // per year, Omani salaries (mandatory annual increment, MR 317/2025); expat salaries follow costEscalation
 
   // ---- Tax & regulation
   citRate: number;
@@ -192,6 +193,7 @@ export interface OpexBreakdown {
   variableAnnual: number; // at steady state, base-year prices
   fixedAnnual: number;
   labourAnnual: number;
+  omaniLabourWithOverhead: number; // Omani salaries + social insurance + their share of admin overhead (escalates at labourEscalation)
   byProductCredit: number;
 }
 

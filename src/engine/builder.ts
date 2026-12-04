@@ -4,7 +4,7 @@ import { dp, location as getLocation, provOf, val, type Location } from '../data
 import { FACTOR_PRESETS, findTemplate, type Template } from '../data/templates';
 import { capexBreakdown, labourAnnual } from './model';
 import { crf } from './finance';
-import type { ModelInputs, Provenance } from './types';
+import type { LabourLine, ModelInputs, Provenance } from './types';
 
 export interface ValueOverride {
   value: number;
@@ -35,6 +35,7 @@ export interface ProjectSpec {
   dbVersion: string;
   aiLog: { at: string; task: string; summary: string }[];
   notes?: string;
+  labourEdit?: LabourLine[]; // customer-defined workforce (replaces the archetype staffing when set)
   pfdEdit?: { nodes: { id: string; label: string; symbol: string; x: number; y: number }[]; edges: { id: string; from: string; to: string; label?: string; kind?: string }[] };
   layoutEdit?: Record<string, { x: number; y: number }>;
 }
@@ -174,9 +175,13 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   prov.fuelPrice = provOf('fuel.diesel_nonsub');
 
   // ---- Labour
-  const labour = t.labourRef.map((l) => ({ ...l, count: scaleCount(l.count, ratio, t.labourScaleExponent) }));
+  const labour = spec.labourEdit?.length ? spec.labourEdit.map((l) => ({ ...l })) : t.labourRef.map((l) => ({ ...l, count: scaleCount(l.count, ratio, t.labourScaleExponent) }));
   const employees = labour.reduce((s, l) => s + l.count, 0);
-  prov.labour = est('Staffing from archetype scaled with capacity^' + t.labourScaleExponent + '. Salaries are estimates (Omani minimum wage OMR 325/month).', 'low');
+  prov.labour = spec.labourEdit?.length
+    ? { cls: 'user', sources: [], confidence: 'high', note: 'Workforce defined by the customer.' }
+    : est('Staffing from archetype scaled with capacity^' + t.labourScaleExponent + '. Salaries are estimates checked against the Omani minimum wage (OMR 325/month) and the NCSI 2025 wage distribution (66.5% of private-sector Omanis below RO 600 basic).', 'low');
+  const minWage = val('labour.minwage_omani');
+  for (const l of labour) if (l.omani && l.count > 0 && l.monthlySalary < minWage) notes.push(`${l.role}: salary OMR ${l.monthlySalary}/month is below the Omani minimum wage of OMR ${minWage}/month.`);
 
   // ---- Land rent
   const lr = landRentFor(loc, t.landClass);
@@ -197,9 +202,11 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   const interestRate = val('macro.loan_rate') + val('macro.project_loan_spread');
   prov.interestRate = { cls: 'official', sources: ['observer_lending_2026'], confidence: 'medium', note: `NCSI average loan rate ${(val('macro.loan_rate') * 100).toFixed(2)}% (Sep 2026) + project spread ${(val('macro.project_loan_spread') * 100).toFixed(1)}% (estimate).` };
   prov.debtFraction = spec.financing.debtFraction !== null ? { cls: 'user', sources: [], confidence: 'high' } : est('Typical gearing for project size (60% large, 50% medium, 30% small).', 'medium');
-  prov.costOfEquity = provOf('macro.cost_of_equity');
+  const costOfEquity = val('macro.policy_rate') + val('macro.beta') * val('macro.erp_oman') + val('macro.size_premium');
+  prov.costOfEquity = { cls: 'reference', sources: ['damodaran_ctryprem_2026', 'observer_cbo_2025', 'eng_estimate'], confidence: 'medium', note: `CAPM: r_e = r_f ${(val('macro.policy_rate') * 100).toFixed(2)}% (CBO policy rate) + β ${val('macro.beta').toFixed(2)} × Oman ERP ${(val('macro.erp_oman') * 100).toFixed(2)}% (Damodaran, Jan 2026) + size premium ${(val('macro.size_premium') * 100).toFixed(1)}% (estimate) = ${(costOfEquity * 100).toFixed(2)}%.` };
   prov.priceEscalation = provOf('macro.escalation');
   prov.costEscalation = provOf('macro.escalation');
+  prov.labourEscalation = provOf('labour.increment_omani', 'Mandatory annual increment for Omani private-sector staff: 2–5% of basic by performance rating (MR 317/2025); 3% (“good”) used.');
 
   const lifetime = spec.lifetime ?? t.lifetime;
 
@@ -255,6 +262,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     salesFraction: t.salesFraction,
     priceEscalation: val('macro.escalation'),
     costEscalation: val('macro.escalation'),
+    labourEscalation: val('labour.increment_omani'),
     citRate: val('tax.cit_standard'),
     taxHolidayYears: 0,
     lossCarryForwardYears: val('tax.loss_cf'),
@@ -268,7 +276,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     interestRate,
     loanTenor: spec.financing.tenor ?? (fciGuess > 5_000_000 ? 10 : 5),
     graceYears: spec.financing.grace ?? (t.constructionYears > 1 ? 1 : 0),
-    costOfEquity: val('macro.cost_of_equity'),
+    costOfEquity,
     discountRateOverride: null,
     inflation: val('macro.inflation_2026p'),
   };
@@ -349,6 +357,12 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
         if (inputs.rawMaterials[idx]) inputs.rawMaterials[idx].prov = prov[key];
       }
     }
+  }
+  // Construction period changed by an override: spread CAPEX evenly over the new period.
+  if (inputs.capexPhasing.length !== Math.round(inputs.constructionYears)) {
+    const n = Math.max(1, Math.round(inputs.constructionYears));
+    inputs.constructionYears = n;
+    inputs.capexPhasing = Array(n).fill(1 / n);
   }
   return { inputs, prov, template: t, location: loc, notes, derived: { mwp, pvLcoeOmrPerKwh: pvLcoe(loc), annualKwh: inputs.electricityKwhPerUnit * inputs.capacity, employees: inputs.labour.reduce((s, l) => s + l.count, 0), recommendedCapacity } };
 }

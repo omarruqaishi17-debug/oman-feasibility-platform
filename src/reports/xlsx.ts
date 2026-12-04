@@ -71,6 +71,7 @@ export async function renderXlsx(spec: ProjectSpec, a: FullAnalysis): Promise<Bl
   add('price', 'Selling price', i.price, `OMR/${i.unit}`);
   add('priceEscalation', 'Price escalation', i.priceEscalation, 'fraction');
   add('costEscalation', 'Cost escalation', i.costEscalation, 'fraction');
+  add('labourEscalation', 'Omani salary escalation (MR 317/2025)', i.labourEscalation, 'fraction');
   add('marketingPctRevenue', 'Selling & distribution', i.marketingPctRevenue, 'fraction');
   section('Capital cost');
   add('equipmentCost', 'Delivered equipment cost E', i.equipmentCost, 'OMR');
@@ -271,6 +272,10 @@ export async function renderXlsx(spec: ProjectSpec, a: FullAnalysis): Promise<Bl
   ox.getCell(orow, 6).value = { formula: `SUM(F${fxStart}:F${orow - 1})`, result: r.opex.fixedAnnual };
   ox.getRow(orow).font = { bold: true };
   const FIX = `OPEX!$F$${orow}`;
+  orow++;
+  ox.getCell(orow, 1).value = 'of which Omani salaries incl. social insurance and overhead (escalate at the Omani increment)';
+  ox.getCell(orow, 6).value = { formula: `SUMIF(D${labStart}:D${labEnd},1,F${labStart}:F${labEnd})*(1+${R('adminPctOfLabour')})`, result: r.opex.omaniLabourWithOverhead };
+  const OMN = `OPEX!$F$${orow}`;
   for (let rr = 2; rr <= orow; rr++) for (const cc of [5, 6]) ox.getCell(rr, cc).numFmt = cc === 5 ? NUM3 : NUM;
 
   // ---------------- CashFlow
@@ -309,7 +314,7 @@ export async function renderXlsx(spec: ProjectSpec, a: FullAnalysis): Promise<Bl
     set(8, { formula: `G${rr}*${R('price')}*(1+${R('priceEscalation')})^A${rr}`, result: x.revenue });
     set(9, { formula: `G${rr}*${BPU}*(1+${R('priceEscalation')})^A${rr}`, result: x.byProductRevenue });
     set(10, { formula: `IF(C${rr}="operation",G${rr}*${VPU}*(1+${R('costEscalation')})^A${rr}+${R('marketingPctRevenue')}*H${rr},0)`, result: x.variableCost });
-    set(11, { formula: `IF(C${rr}="operation",${FIX}*(1+${R('costEscalation')})^A${rr},0)`, result: x.fixedCost });
+    set(11, { formula: `IF(C${rr}="operation",(${FIX}-${OMN})*(1+${R('costEscalation')})^A${rr}+${OMN}*(1+${R('labourEscalation')})^A${rr},0)`, result: x.fixedCost });
     set(12, { formula: `H${rr}+I${rr}-J${rr}-K${rr}`, result: x.ebitda });
     set(13, x.depreciation);
     set(14, { formula: `L${rr}-M${rr}`, result: x.ebit });

@@ -131,7 +131,7 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
   if (on('financial')) {
     S.push({
       title: 'Financial analysis',
-      paras: [`Nominal cash flows with ${pct(i.priceEscalation)} price and ${pct(i.costEscalation)} cost escalation; project free cash flow discounted at WACC ${pct(k.discountRate)}. NPV ${full(k.npv)} OMR, IRR ${pct(k.irr)}, equity IRR ${pct(k.equityIrr)}, profitability index ${k.profitabilityIndex.toFixed(2)}, minimum DSCR ${k.minDscr?.toFixed(2) ?? 'n/a'}.`],
+      paras: [`Nominal cash flows with ${pct(i.priceEscalation)} price and ${pct(i.costEscalation)} cost escalation (Omani salaries ${pct(i.labourEscalation)}/yr, the mandatory annual increment under MR 317/2025); project free cash flow discounted at WACC ${pct(k.discountRate)}. NPV ${full(k.npv)} OMR, IRR ${pct(k.irr)}, equity IRR ${pct(k.equityIrr)}, profitability index ${k.profitabilityIndex.toFixed(2)}, minimum DSCR ${k.minDscr?.toFixed(2) ?? 'n/a'}.`],
       image: 'cashflow',
       tables: [{ head: ['Year', 'Revenue', 'OPEX', 'EBITDA', 'Tax', 'Net profit', 'CAPEX', 'FCFF', 'Cumulative'], rows: r.rows.map((x) => [x.year, full(x.revenue + x.byProductRevenue), full(x.opex), full(x.ebitda), full(x.tax), full(x.netProfit), full(x.capex), full(x.fcffUnlevered), full(x.cumulativeFcff)]) }],
     });

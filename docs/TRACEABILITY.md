@@ -53,3 +53,13 @@ Course brief: CHPE5412 semester project. Master prompt: the project's developmen
 | Prompt-injection protection | Research prompt, JSON validation, URL verification, clamping | ✓ |
 | No keys in the frontend | Server-side only | ✓ |
 | Decisions and limitations recorded | `docs/DECISIONS.md` | ✓ |
+
+## Improvement round (4 Dec 2026, from user feedback)
+
+| Request | Where | Status |
+|---|---|---|
+| More specific first page: product, capacity, employees, salaries, guideline parameters | Home step 2 (`ProjectSetup.tsx`): 7 sections, ~40 fields | ✓ |
+| Easier and friendlier, so anyone can judge an idea | 3-step flow, plain-language help per field, live result panel, "What this means for your idea" (`insight.ts → plainReading`), Guide & glossary page | ✓ |
+| Chatbot connected to the internet and trusted Omani sources | `ChatWidget.tsx` on every page; `search_oman_database` + `search_trusted_web` (server `allowed_domains` list) | ✓ internet needs the server |
+| Process-engineering / plant-simulation touches | P&T total product cost with range checks, Lang check, Turton operator correlation, Aspen HYSYS/Plus import (`SimulationLink.tsx`) | ✓ |
+| Economics correct and from trusted Omani sources | Re-audit: Omani salary increment (MR 317/2025), NCSI wage data, gas price (IGC–OMIFCO 2026), CAPM cost of equity (Damodaran 2026); Excel cross-check re-run (3e-14) | ✓ |

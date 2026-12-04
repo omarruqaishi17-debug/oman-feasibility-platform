@@ -233,11 +233,13 @@
    "unit": "OMR/month",
    "cls": "official",
    "sources": [
-    "gulfnews_minwage"
+    "gulfnews_minwage",
+    "observer_ncsi_wages_2026"
    ],
    "confidence": "medium",
-   "verified": "2026-12-03",
-   "category": "labour"
+   "verified": "2026-12-04",
+   "category": "labour",
+   "notes": "Corroborated by the NCSI 2025 basic-wage table, whose lowest band starts at RO 325. Confirm the current decision with the Ministry of Labour."
   },
   {
    "id": "labour.expat_overhead",
@@ -352,19 +354,21 @@
   },
   {
    "id": "gas.industrial",
-   "label": "Natural gas price – industrial users",
-   "value": 3.5,
+   "label": "Natural gas price for industry (latest disclosed contract price, 2026)",
+   "value": 5.41,
    "unit": "USD/MMBtu",
-   "low": 3.0,
-   "high": 5.0,
-   "cls": "estimate",
+   "low": 5.25,
+   "high": 7.1,
+   "cls": "market",
    "sources": [
-    "reuters_gas_2013"
+    "observer_omifco_gas_2026",
+    "observer_igc_pricing_2026"
    ],
-   "method": "Last public schedule reached USD 3/MMBtu in 2015 with further rises expected. No current public tariff; allocations are negotiated with MEM/IGC. Central value 3.5 with 3–5 range.",
-   "confidence": "low",
-   "verified": "2026-12-03",
-   "category": "utility"
+   "method": "IGC–OMIFCO agreement: USD 5.25/MMBtu base (2025) escalating 3%/yr → 5.41 in 2026; 7.1 assumed in OMIFCO's expansion feasibility study (upper bound). No general industrial tariff is published; actual price is set in each gas allocation agreement.",
+   "confidence": "medium",
+   "verified": "2026-12-04",
+   "category": "utility",
+   "notes": "Replaces the earlier USD 3.5/MMBtu estimate based on the 2013–2015 schedule."
   },
   {
    "id": "fuel.diesel_nonsub",
@@ -491,18 +495,19 @@
   },
   {
    "id": "macro.cost_of_equity",
-   "label": "Cost of equity (nominal, OMR) for industrial greenfield projects",
-   "value": 0.13,
+   "label": "Cost of equity (CAPM build-up)",
+   "value": 0.1333,
    "unit": "fraction",
    "low": 0.1,
    "high": 0.16,
-   "cls": "estimate",
+   "cls": "reference",
    "sources": [
-    "eng_estimate"
+    "damodaran_ctryprem_2026",
+    "observer_cbo_2025"
    ],
-   "method": "Loan rate + equity risk premium of ~6–8% for a greenfield industrial project; investor-specific.",
-   "confidence": "low",
-   "verified": "2026-12-03",
+   "method": "r_e = r_f + β·ERP_Oman + size premium = 4.25% (CBO policy rate; OMR pegged to USD) + 1.0 × 7.08% (Damodaran Jan 2026 total ERP for Oman) + 2.0% (small/illiquid project premium, estimate) = 13.33%.",
+   "confidence": "medium",
+   "verified": "2026-12-04",
    "category": "macro"
   },
   {
@@ -935,6 +940,81 @@
    "confidence": "low",
    "verified": "2026-12-03",
    "category": "land"
+  },
+  {
+   "id": "labour.increment_omani",
+   "label": "Mandatory annual increment – Omani private-sector staff (central: 'good' rating)",
+   "value": 0.03,
+   "low": 0.02,
+   "high": 0.05,
+   "unit": "fraction of basic salary per year",
+   "cls": "official",
+   "sources": [
+    "observer_increment_2025"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-04",
+   "category": "labour",
+   "method": "MR 317/2025 Art. 2: 2–5% by performance rating; 3% ('good') used as the central value for Omani salary escalation."
+  },
+  {
+   "id": "labour.ncsi_share_below_600",
+   "label": "Share of insured private-sector Omanis with basic wage below RO 600 (2025)",
+   "value": 0.665,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_ncsi_wages_2026"
+   ],
+   "confidence": "medium",
+   "verified": "2026-12-04",
+   "category": "labour",
+   "notes": "42.4% earn RO 325 to <400. Used as a plausibility check on entered salaries, not as a model input."
+  },
+  {
+   "id": "macro.erp_oman",
+   "label": "Total equity risk premium – Oman (Damodaran, Jan 2026)",
+   "value": 0.0708,
+   "unit": "fraction",
+   "cls": "reference",
+   "sources": [
+    "damodaran_ctryprem_2026"
+   ],
+   "confidence": "high",
+   "verified": "2026-12-04",
+   "category": "macro",
+   "method": "Mature-market ERP 4.23% + country risk premium 2.85% (Moody's Baa3)."
+  },
+  {
+   "id": "macro.beta",
+   "label": "Equity beta for a single-asset project (assumption)",
+   "value": 1.0,
+   "low": 0.8,
+   "high": 1.4,
+   "unit": "–",
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "confidence": "low",
+   "verified": "2026-12-04",
+   "category": "macro",
+   "method": "Market-average beta assumed; industry betas for chemicals/manufacturing are typically 0.8–1.4."
+  },
+  {
+   "id": "macro.size_premium",
+   "label": "Small / illiquid project premium (assumption)",
+   "value": 0.02,
+   "low": 0.0,
+   "high": 0.04,
+   "unit": "fraction",
+   "cls": "estimate",
+   "sources": [
+    "eng_estimate"
+   ],
+   "confidence": "low",
+   "verified": "2026-12-04",
+   "category": "macro"
   }
  ]
 }

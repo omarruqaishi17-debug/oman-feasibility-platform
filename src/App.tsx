@@ -2,10 +2,12 @@ import { lazy, Suspense, useState, type ComponentType } from 'react';
 import { t } from './lib/i18n';
 import { useApp, type PageId } from './state';
 import { ErrorBoundary, Seg, Spinner } from './ui/components';
+import ChatWidget from './ui/ChatWidget';
 
 const page = (f: () => Promise<{ default: ComponentType }>) => lazy(f);
 const PAGES: Record<PageId, ComponentType> = {
   home: page(() => import('./pages/Home')),
+  guide: page(() => import('./pages/Guide')),
   assistant: page(() => import('./pages/Assistant')),
   dashboard: page(() => import('./pages/Dashboard')),
   market: page(() => import('./pages/Market')),
@@ -30,6 +32,7 @@ const PAGES: Record<PageId, ComponentType> = {
 export const NAV: { group: string; items: { id: PageId; label: string; needsProject: boolean }[] }[] = [
   { group: 'Project', items: [
     { id: 'home', label: 'Home & projects', needsProject: false },
+    { id: 'guide', label: 'Guide & glossary', needsProject: false },
     { id: 'assistant', label: 'AI project assistant', needsProject: true },
     { id: 'dashboard', label: 'Executive dashboard', needsProject: true },
   ] },
@@ -133,6 +136,7 @@ export default function App() {
           </ErrorBoundary>
         </div>
       </main>
+      <ChatWidget />
     </div>
   );
 }

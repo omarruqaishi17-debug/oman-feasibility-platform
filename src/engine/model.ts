@@ -68,8 +68,8 @@ export function capexBreakdown(i: ModelInputs): CapexBreakdown {
   return { lines, equipment: E, customsOnEquipment: customs, direct, indirect, contingency, fci, nonRecoverableVat, startup, workingCapital, land: i.landPurchase, tci, depreciableBuildings, depreciableMachinery };
 }
 
-export function labourAnnual(i: ModelInputs): number {
-  return sum(i.labour.map((l) => l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead))));
+export function labourAnnual(i: ModelInputs, only?: 'omani' | 'expat'): number {
+  return sum(i.labour.filter((l) => !only || (only === 'omani') === l.omani).map((l) => l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead))));
 }
 
 export function opexBreakdown(i: ModelInputs, fci: number): OpexBreakdown {
@@ -82,7 +82,7 @@ export function opexBreakdown(i: ModelInputs, fci: number): OpexBreakdown {
     const per = rm.qtyPerUnit * rm.price * (1 + customsOn(rm.importedShare)) * vatUp;
     variable.push({ key: `rm:${rm.name}`, label: `${rm.name} (${rm.qtyPerUnit} ${rm.unit}/${i.unit})`, perUnit: per, annual: per * prod });
   }
-  const usd = 1 / 0.3845; // OMR→USD handled through gas price conversion below
+  const usd = 1 / 0.3845; // USD per OMR at the Central Bank of Oman peg (fixed since 1986); gas is priced in USD/MMBtu
   const util = [
     { key: 'electricity', label: `Electricity (${i.electricityKwhPerUnit} kWh/${i.unit})`, perUnit: i.electricityKwhPerUnit * i.electricityPrice * vatUp },
     { key: 'water', label: `Water (${i.waterM3PerUnit} m³/${i.unit})`, perUnit: i.waterM3PerUnit * i.waterPrice * vatUp },
@@ -114,6 +114,7 @@ export function opexBreakdown(i: ModelInputs, fci: number): OpexBreakdown {
     variableAnnual: sum(variable.map((v) => v.annual)),
     fixedAnnual: sum(fixed.map((v) => v.annual)),
     labourAnnual: labour,
+    omaniLabourWithOverhead: labourAnnual(i, 'omani') * (1 + i.adminPctOfLabour),
     byProductCredit,
   };
 }
@@ -251,7 +252,10 @@ export function runCore(i: ModelInputs): Core {
     const revenue = sales * i.price * pf;
     const byProductRevenue = production * byPerUnit * pf;
     const variableCost = op ? production * varPerUnit * cf + i.marketingPctRevenue * revenue : 0;
-    const fixedCost = op ? opex.fixedAnnual * cf : 0;
+    // Omani salaries (and the overhead charged on them) escalate with the mandatory annual increment;
+    // all other fixed costs, including expatriate salaries, with general cost escalation.
+    const lf = Math.pow(1 + i.labourEscalation, t);
+    const fixedCost = op ? (opex.fixedAnnual - opex.omaniLabourWithOverhead) * cf + opex.omaniLabourWithOverhead * lf : 0;
     const opexT = variableCost + fixedCost;
     const ebitda = revenue + byProductRevenue - opexT;
     const ebit = ebitda - dep[t];

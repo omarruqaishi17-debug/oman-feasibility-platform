@@ -47,9 +47,9 @@ Each figure below is the platform's default result for that archetype, with no t
 
 | Case | Platform result | Published benchmark | Assessment |
 |---|---|---|---|
-| **Green ammonia**, 100 kt/y, Duqm | MSP 465 OMR/t ≈ **USD 1,210/t**; FCI 188 M OMR ≈ USD 489 M | Levelised cost of renewable ammonia across 63 countries is USD 550–2,660/t. The Middle East average is about USD 790/t (2022 USD) [1]. India's SECI auction reached USD 641/t [2]. | Within the published range and about 50 % above the Middle East average. Two reasons are plausible: the plant is mid-sized (100 kt/y; studies often assume ≥ 1 Mt/y), and the electrolyser and storage CAPEX is conservative. The verdict (not feasible at today's ammonia price) is consistent with the IEA's finding that electrolytic ammonia costs about 3× the conventional route [2]. |
-| **Solar PV**, about 20 MWp, Sohar | MSP 22.6 OMR/MWh ≈ **USD 0.059/kWh**; FCI ≈ USD 830/kW | The 2024 global weighted-average LCOE for solar PV is USD 0.043/kWh, with an installed cost of USD 691/kW [3]. | About 35 % above the global average. That is expected: the plant is smaller than utility-scale averages, it pays 15 % CIT, and it uses a commercial WACC (8.5 %) rather than the concessional finance behind record tariffs. The installed cost is within 20 % of IRENA's. |
-| **SWRO desalination**, 20,000 m³/d, Duqm | MSP 0.345 OMR/m³ ≈ **USD 0.90/m³** | Hassyan SWRO (Dubai, 120 MIGD ≈ 545,000 m³/d) set a record levelised tariff of USD 0.277/m³ in 2021 [4]. | About 3.2× the record tariff, at 1/27 of its scale. With the usual 0.6–0.7 capacity exponent, unit CAPEX alone should be roughly 3–4× higher, so the result is consistent. The platform concludes that a small merchant SWRO cannot compete with the OPWP bulk tariff. That matches the market: the IWPs Oman has awarded are large (200,000–280,000 m³/d) [5]. |
+| **Green ammonia**, 100 kt/y, Duqm | MSP 469.5 OMR/t ≈ **USD 1,221/t**; FCI 188 M OMR ≈ USD 489 M | Levelised cost of renewable ammonia across 63 countries is USD 550–2,660/t. The Middle East average is about USD 790/t (2022 USD) [1]. India's SECI auction reached USD 641/t [2]. | Within the published range and about 50 % above the Middle East average. Two reasons are plausible: the plant is mid-sized (100 kt/y; studies often assume ≥ 1 Mt/y), and the electrolyser and storage CAPEX is conservative. The verdict (not feasible at today's ammonia price) is consistent with the IEA's finding that electrolytic ammonia costs about 3× the conventional route [2]. |
+| **Solar PV**, about 20 MWp, Sohar | MSP 23.0 OMR/MWh ≈ **USD 0.060/kWh**; FCI ≈ USD 830/kW | The 2024 global weighted-average LCOE for solar PV is USD 0.043/kWh, with an installed cost of USD 691/kW [3]. | About 39 % above the global average. That is expected: the plant is smaller than utility-scale averages, it pays 15 % CIT, and it uses a commercial WACC (8.5 %) rather than the concessional finance behind record tariffs. The installed cost is within 20 % of IRENA's. |
+| **SWRO desalination**, 20,000 m³/d, Duqm | MSP 0.352 OMR/m³ ≈ **USD 0.92/m³** | Hassyan SWRO (Dubai, 120 MIGD ≈ 545,000 m³/d) set a record levelised tariff of USD 0.277/m³ in 2021 [4]. | About 3.3× the record tariff, at 1/27 of its scale. With the usual 0.6–0.7 capacity exponent, unit CAPEX alone should be roughly 3–4× higher, so the result is consistent. The platform concludes that a small merchant SWRO cannot compete with the OPWP bulk tariff. That matches the market: the IWPs Oman has awarded are large (200,000–280,000 m³/d) [5]. |
 
 **Sources** (retrieved 3 Dec 2026):
 1. Shin, Lai, Ibrahim and Zang (2025), *Toward a sustainable energy future using ammonia as an energy carrier: global supply chain cost and greenhouse gas emissions*, Energy & Environmental Science. https://pubs.rsc.org/en/content/articlehtml/2026/ee/d5ee05571g
@@ -72,18 +72,20 @@ The test locks in each verdict, so a data or engine change that flips one is cau
 
 | Case | Archetype | Location | Verdict | TCI (OMR) | NPV (OMR) | IRR | Payback (y) | MSP | P(NPV>0) |
 |---|---|---|---|---|---|---|---|---|---|
-| Green ammonia (Duqm) | green_ammonia | duqm | Currently not feasible | 202,910,400 | −155,128,928 | −2.9 % | n/a | 465.4 /t | 0 % |
-| HDPE pipes | hdpe_pipe | sohar_fz | Conditionally feasible | 7,864,620 | 229,453 | 8.9 % | 9.0 | 598.1 /t | 37 % |
-| Solar PV plant | solar_pv | sohar_fz* | Conditionally feasible | 6,541,260 | 986,555 | 10.2 % | 9.2 | 22.62 /MWh | 41 % |
-| Water treatment (SWRO) | swro | duqm* | Currently not feasible | 9,850,890 | −9,429,039 | −9.8 % | n/a | 0.3453 /m³ | 0 % |
-| Greenhouse farming | greenhouse | sohar_fz* | Currently not feasible | 1,571,360 | −1,970,830 | −25.9 % | n/a | 691.5 /t | 0 % |
-| Date processing | date_processing | nizwa | Conditionally feasible | 4,154,720 | 2,989 | 9.3 % | 9.0 | 549.9 /t | 23 % |
-| Small café | cafe | muscat | Conditionally feasible | 60,000 | 30,851 | 20.5 % | 4.3 | 1.508 /cup | 45 % |
+| Green ammonia (Duqm) | green_ammonia | duqm | Currently not feasible | 202,910,400 | −156,575,328 | −3.1 % | n/a | 469.5 /t | 0 % |
+| HDPE pipes | hdpe_pipe | sohar_fz | Conditionally feasible | 7,864,620 | −9,063 | 8.6 % | 9.1 | 600.1 /t | 35 % |
+| Solar PV plant | solar_pv | sohar_fz* | Conditionally feasible | 6,541,260 | 820,114 | 10.1 % | 9.3 | 23.00 /MWh | 36 % |
+| Water treatment (SWRO) | swro | duqm* | Currently not feasible | 9,850,890 | −9,814,328 | −16.7 % | n/a | 0.3519 /m³ | 0 % |
+| Greenhouse farming | greenhouse | sohar_fz* | Currently not feasible | 1,571,360 | −1,993,994 | −28.3 % | n/a | 697.8 /t | 0 % |
+| Date processing | date_processing | nizwa | Conditionally feasible | 4,154,720 | −132,238 | 8.9 % | 9.1 | 555.6 /t | 19 % |
+| Small café | cafe | muscat | Conditionally feasible | 60,000 | 26,230 | 19.5 % | 4.4 | 1.521 /cup | 42 % |
 
 \* Location chosen by the platform.
 
+**Changes since the first version (4 Dec 2026).** Three data and model updates lowered NPVs slightly: Omani salaries now escalate at the mandatory 3 %/yr increment (MR 317/2025); the cost of equity is a CAPM build-up (13.3 % instead of a 13 % estimate); and the industrial gas price is the 2026 IGC–OMIFCO contract price (USD 5.41/MMBtu instead of a USD 3.5 estimate). HDPE and date processing now have slightly negative base-case NPVs but stay *conditionally feasible* because the optimistic scenario is positive. No verdict changed class.
+
 **Reading the results.** The "not feasible" verdicts are honest outcomes, not errors. The model reports them along with what would have to change:
-- Green ammonia needs about USD 1,210/t, against the model's offtake assumption of about USD 750/t (OMR 288/t, an estimate flagged for verification with offtake term sheets).
+- Green ammonia needs about USD 1,221/t, against the model's offtake assumption of about USD 750/t (OMR 288/t, an estimate flagged for verification with offtake term sheets).
 - A small SWRO plant cannot beat the bulk water tariff of 0.217 OMR/m³.
 - Greenhouse production costs exceed the farm-gate price.
 

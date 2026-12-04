@@ -3,6 +3,7 @@ import { materialBalance, utilities } from '../engine/engineering';
 import { full, omr, pct, qty } from '../lib/format';
 import { useProject } from '../state';
 import { Calc, Eq, Kpi, Note, PageHead, Panel, Tabs } from '../ui/components';
+import SimulationLink from './SimulationLink';
 
 export default function Technical() {
   const { analysis } = useProject();
@@ -220,6 +221,7 @@ export default function Technical() {
           )}
         </div>
       </Panel>
+      <SimulationLink />
     </div>
   );
 }

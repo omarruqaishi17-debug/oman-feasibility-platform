@@ -4,6 +4,7 @@ import { CLASS_LABEL } from '../data/db';
 import { omr, pct, price, yrs } from '../lib/format';
 import { t } from '../lib/i18n';
 import { useProject } from '../state';
+import { plainReading } from '../engine/insight';
 import { CashFlowChart, GroupBarChart } from '../ui/charts';
 import { ClassBadge, Kpi, Note, PageHead, Panel, Spinner } from '../ui/components';
 
@@ -65,6 +66,16 @@ export default function Dashboard() {
     <div className="page">
       <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${omr(i.capacity)} ${i.unit}/yr · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
       <DecisionCard />
+      <Panel title="What this means for your idea" sub="The result in everyday language – the numbers behind each point are in the KPI cards and the following pages">
+        <div className="plain">
+          {plainReading(analysis).map((pt) => (
+            <div key={pt.title} className={`plain-item ${pt.tone}`}>
+              <h4>{pt.title}</h4>
+              <p>{pt.text}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
       <div className="kpis">
         <Kpi label="Total capital investment" value={omr(k.tci)} sub={`FCI ${omr(k.fci)}`} prov={built.prov.equipmentCost} />
         <Kpi label="Net present value" value={omr(k.npv)} tone={k.npv >= 0 ? 'good' : 'bad'} sub={`at ${pct(k.discountRate)} WACC`} />

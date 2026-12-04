@@ -26,7 +26,7 @@ export const DRIVERS: Driver[] = [
   { key: 'utilisation', label: 'Operating availability / utilisation', low: -0.15, high: 0.05, basis: 'Plants rarely exceed nameplate; first-of-a-kind plants under-perform.', apply: (i, r) => ({ ...i, utilisation: Math.min(1, i.utilisation * (1 + r)) }) },
   { key: 'demand', label: 'Market demand (saleable share)', low: -0.2, high: 0.0, basis: 'Downside only: not all production can be sold at the assumed price.', apply: (i, r) => ({ ...i, salesFraction: Math.min(1, i.salesFraction * (1 + r)) }) },
   { key: 'discount', label: 'Discount rate', low: -0.2, high: 0.2, basis: 'Cost-of-capital uncertainty (±20% relative ≈ ±1.5–2 percentage points).', apply: (i, r) => ({ ...i, discountRateOverride: (i.discountRateOverride ?? null) === null ? null : (i.discountRateOverride as number) * (1 + r), costOfEquity: i.costOfEquity * (1 + r), interestRate: i.interestRate * (1 + r) }) },
-  { key: 'inflation', label: 'Cost inflation', low: -0.01, high: 0.02, basis: 'Absolute change in annual cost escalation (CBO: 1.0% in 2025, 2.6% projected 2026).', apply: (i, r) => ({ ...i, costEscalation: i.costEscalation + r }) },
+  { key: 'inflation', label: 'Cost inflation', low: -0.01, high: 0.02, basis: 'Absolute change in annual cost escalation (CBO: 1.0% in 2025, 2.6% projected 2026).', apply: (i, r) => ({ ...i, costEscalation: i.costEscalation + r, labourEscalation: i.labourEscalation + r }) },
   { key: 'delay', label: 'Construction delay', low: 0, high: 1, basis: 'One-year delay with the same total CAPEX (common in greenfield projects).', apply: (i, r) => (r > 0 ? { ...i, constructionYears: i.constructionYears + 1, capexPhasing: [...i.capexPhasing.map((p) => p * 0.85), 0.15 * i.capexPhasing.reduce((a, b) => a + b, 0)] } : i) },
 ];
 

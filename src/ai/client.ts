@@ -193,3 +193,18 @@ export async function research(query: string, context: string, signal?: AbortSig
   if (!r.ok) throw new Error(`Research failed (${r.status})`);
   return (await r.json()) as ResearchResult;
 }
+
+export interface WebAnswer {
+  answer: string;
+  sources: { url: string; title: string }[];
+  retrieved: string;
+}
+
+/** Question answered from a web search limited to trusted Omani and international sources (server mode only). */
+export async function webAnswer(question: string, context: string, signal?: AbortSignal): Promise<WebAnswer> {
+  const st = await aiStatus();
+  if (!st.research) throw new AiUnavailable('Live internet search is available when the platform runs on its project server with Anthropic credentials. In this viewer the assistant answers from the cited Omani database only.');
+  const r = await fetch('api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: question, context, mode: 'answer' }), signal });
+  if (!r.ok) throw new Error(`Search failed (${r.status})`);
+  return (await r.json()) as WebAnswer;
+}

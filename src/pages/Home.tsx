@@ -9,6 +9,7 @@ import { t } from '../lib/i18n';
 import { useApp } from '../state';
 import { Note, PageHead, Panel, Spinner } from '../ui/components';
 import AdvancedInputs from './AdvancedInputs';
+import ProjectSetup from './ProjectSetup';
 
 export const EXAMPLES: { label: string; idea: string; capacity?: number; location?: string; budget?: number }[] = [
   { label: 'Green ammonia (Duqm)', idea: 'Green ammonia plant powered by solar and wind electricity for export, in Duqm', location: 'duqm' },
@@ -74,8 +75,11 @@ export default function Home() {
       if (!ex) {
         setIdea('');
         setDesc('');
-      }
-      go('dashboard');
+        // Custom idea: continue with step 2 (project definition) on this page.
+        setTimeout(() => {
+          document.getElementById('setup')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 150);
+      } else go('dashboard');
     } catch (e) {
       setBusy('');
       setErr((e as Error).message);
@@ -84,9 +88,9 @@ export default function Home() {
 
   return (
     <div className="page">
-      <PageHead title="Home & projects" desc="Describe a business idea in one sentence. The platform classifies it, recommends capacity and location, fills every other input from the cited Omani database and engineering references, and runs a full techno-economic assessment. You can override anything." />
+      <PageHead title="Home & projects" desc={<>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</>} />
 
-      <Panel title={t('New project')} sub={ai ? ai.detail : 'Checking AI availability…'}>
+      <Panel title="Step 1 – describe your idea" sub={ai ? ai.detail : 'Checking AI availability…'}>
         <div className="stack">
           <div className="field">
             <label htmlFor="idea">{t('Describe your business idea')} *</label>
@@ -181,7 +185,20 @@ export default function Home() {
               <span className="pill">{analysis.decision.cls}</span>
             </div>
           </Panel>
-          <AdvancedInputs />
+          <div id="setup" />
+          <ProjectSetup />
+          <details className="setup-step">
+            <summary>
+              <span className="step-n">+</span>
+              <span>
+                <b>Expert mode – every model input</b>
+                <span className="small muted"> · full input table with sources, overrides and AI assumption review</span>
+              </span>
+            </summary>
+            <div className="setup-body">
+              <AdvancedInputs />
+            </div>
+          </details>
         </>
       )}
 

@@ -15,6 +15,11 @@
 | 9 | The Excel export rebuilds the model with native formulas | Users can audit and change it in Excel. It also gives a second, independent implementation to verify against. |
 | 10 | Three run modes (Artifact, Node server, offline) with deterministic fallbacks | The demo works with no network or key; AI adds value when it is available. |
 | 11 | Model `claude-opus-5-5` with server-side fallbacks, adaptive thinking, and the web-search tool for research | Best reasoning for classification and review; fallbacks keep the demo working if one model is unavailable. |
+| 13 | Omani salaries escalate at the mandatory annual increment (3 %, MR 317/2025); expatriate salaries and other costs at general escalation | The increment is a legal obligation for Omani staff, so a single escalation rate understated labour cost growth. |
+| 14 | Cost of equity from a CAPM build-up (CBO policy rate + β × Damodaran Oman ERP + size premium) | Replaces an unexplained 13 % estimate with a traceable formula; each component can be changed. |
+| 15 | Gas price = latest disclosed Omani industrial contract price (IGC–OMIFCO 2026, USD 5.41/MMBtu) | No general tariff is published; a real 2026 contract price is more defensible than an estimate based on the 2013–2015 schedule. |
+| 16 | The P&T total-product-cost sheet re-arranges the engine's costs and checks them against textbook ranges; it does not change them | Plant overhead is modelled as a % of labour because HSE, lab and admin staff are listed explicitly in the staffing; the lumped P&T factor (50–70 % of labour + maintenance) would double-count them. The check flags this openly. |
+| 17 | The assistant's web search is limited to an allow-list of trusted domains and always cites sources | Prevents answers from unreliable sites and reduces exposure to injected instructions; the database is searched first. |
 | 12 | Honest negative verdicts (ammonia, SWRO, greenhouse) are kept and explained, not tuned away | A feasibility tool that always says "feasible" is useless. Each verdict comes with what would have to change. |
 
 ## Limitations
@@ -25,6 +30,7 @@
 - **Engineering.** The engineering pages are preliminary. Mass and energy balances are per-unit factors, not a process simulation (no Aspen or HYSYS). The PFD and layout are indicative.
 - **Locations.** Location scores for labour, infrastructure and similar factors are expert judgements with stated reasons, not survey data.
 - **Arabic.** The Arabic translation covers navigation and the main labels. Long explanations and reports are in English.
-- **Live research.** It needs the server and Anthropic credentials (paid API usage). The Artifact viewer has no internet access.
+- **Live research and internet search in the assistant.** They need the server and Anthropic credentials (paid API usage). The Artifact viewer has no internet access, so there the assistant answers from the cited database and the project results.
+- **Operator correlation.** Turton's correlation is for fluid/solid chemical plants; it is shown as a check for process and water plants only, and equipment counts come from the archetype PFD.
 - **Source monitoring.** The weekly check has not been run end to end, because the build sandbox blocks outbound requests to these sites. Run it once on GitHub Actions.
 - **Verdicts.** The feasibility classification is decision support. It is not investment advice, a bankable feasibility study or a tax opinion.

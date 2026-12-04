@@ -2,6 +2,7 @@ import { full, omr, pct } from '../lib/format';
 import { useProject } from '../state';
 import { HBarChart } from '../ui/charts';
 import { Calc, Eq, Kpi, Note, PageHead, Panel, ProvBadge } from '../ui/components';
+import { langCheck } from '../engine/insight';
 
 export default function Capex() {
   const { analysis } = useProject();
@@ -54,6 +55,16 @@ export default function Capex() {
             <tr><td>CAPEX (OMR)</td>{r.rows.filter((x) => x.phase === 'construction').map((x) => <td key={x.t} className="num">{full(-x.capex)}</td>)}</tr></tbody>
         </table>
       </Panel>
+      {(() => {
+        const lc = langCheck(b.template, r);
+        return lc.applicable ? (
+          <Note tone={Math.abs(lc.diff) <= 0.3 ? undefined : 'warn'}>
+            <b>Cross-check with the Lang method:</b> the detailed factorial estimate gives FCI/E = {lc.ratio.toFixed(2)}. The Lang (1948) factor for a {lc.label} plant is {lc.lang.toFixed(2)}, i.e. FCI ≈ {omr(lc.fciLang)} OMR. Difference {(lc.diff * 100).toFixed(0)}% {Math.abs(lc.diff) <= 0.3 ? '– within the ±30% accuracy of a study estimate.' : '– larger than ±30%; check the factor selection.'} (Lang factors as tabulated in Turton et al. 2018.)
+          </Note>
+        ) : (
+          <Note>Lang-factor cross-check not applicable: this estimate is on an installed-cost (EPC) or commercial fit-out basis, not on delivered equipment cost.</Note>
+        );
+      })()}
       <Calc title="Equations and conventions" open>
         <Eq>{`E = E_ref × (Q / Q_ref)^n  — six-tenths-type scaling (n = ${b.template.scaleExponent})
 Direct = E × (1 + Σ f_direct) + customs;  Indirect = E × Σ f_indirect;  Contingency = f_c × E

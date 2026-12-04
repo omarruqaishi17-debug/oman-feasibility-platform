@@ -51,7 +51,7 @@ export default function Sources() {
           <li>Zone corporate tax holidays: zone websites advertise up to 25–30 years (legacy regimes); RD 38/2025 (EY alert) sets 10 years for new enterprises. The engine uses 10 years.</li>
           <li>Customs duty: PwC states 5% CET on most goods; trade.gov says “generally 5%, up to 10% or more” for some items. The engine uses 5% on non-GCC imports.</li>
           <li>Employer social insurance for Omani staff: 14.5% (older guides) vs 15.5% incl. job-security fund (Social Protection Law). The engine uses 15.5%.</li>
-          <li>No current public industrial gas price; USD 3.5/MMBtu central with 3–5 range (last published schedule 2013–2015).</li>
+          <li>No published general industrial gas tariff. The engine uses USD 5.41/MMBtu, the 2026 price in the IGC–OMIFCO agreement (5.25 base + 3%/yr), with 7.1 (OMIFCO expansion study) as the upper bound; IGC says pricing is moving to value-based contracts.</li>
           <li>Zone Omanisation targets vary by sector and licence; values shown are indicative.</li>
         </ul>
       </Panel>

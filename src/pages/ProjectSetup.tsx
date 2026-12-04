@@ -1,0 +1,354 @@
+// Step 2 of project creation: a structured, plain-language project definition form. Every field starts
+// from the cited database / engineering default (shown with its source badge) and can be changed; changed
+// values are stored as customer overrides, and the summary on the right recalculates immediately.
+import { useState, type ReactNode } from 'react';
+import { LOCATIONS, val } from '../data/db';
+import { getPath } from '../engine/builder';
+import { compareLocations } from '../engine/engineering';
+import { turtonOperators } from '../engine/insight';
+import { labourAnnual } from '../engine/model';
+import type { LabourLine, Provenance } from '../engine/types';
+import { full, omr, pct, price as fmtPrice, yrs } from '../lib/format';
+import { useProject } from '../state';
+import { decisionTone } from './Dashboard';
+import { NumInput, Note, ProvBadge } from '../ui/components';
+
+interface FieldProps {
+  label: string;
+  help: ReactNode;
+  value: number;
+  unit: string;
+  onCommit: (v: number) => void;
+  prov?: Provenance;
+  changed?: boolean;
+  onReset?: () => void;
+  frac?: boolean;
+  step?: number;
+  min?: number;
+  max?: number;
+}
+
+function Field({ label, help, value, unit, onCommit, prov, changed, onReset, frac, step, min, max }: FieldProps) {
+  const shown = frac ? value * 100 : value;
+  return (
+    <div className="sfield">
+      <div className="sfield-head">
+        <label>{label}</label>
+        <ProvBadge prov={prov} compact />
+      </div>
+      <div className="sfield-in">
+        <NumInput value={shown} onCommit={(v) => onCommit(frac ? v / 100 : v)} overridden={changed} ariaLabel={label} step={step} min={min} max={max} />
+        <span className="unit">{frac ? '%' : unit}</span>
+        {changed && onReset && (
+          <button type="button" className="btn sm ghost" onClick={onReset} title="Return to the suggested value">
+            ↺
+          </button>
+        )}
+      </div>
+      <div className="hint">{help}</div>
+    </div>
+  );
+}
+
+function Step({ n, title, sub, open, children }: { n: number; title: string; sub: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="setup-step" open={open}>
+      <summary>
+        <span className="step-n">{n}</span>
+        <span>
+          <b>{title}</b>
+          <span className="small muted"> · {sub}</span>
+        </span>
+      </summary>
+      <div className="setup-body">{children}</div>
+    </details>
+  );
+}
+
+export default function ProjectSetup() {
+  const { spec, analysis, update, setOverride, clearOverride, go, stale } = useProject();
+  const b = analysis.built;
+  const i = b.inputs;
+  const r = analysis.result;
+  const k = r.kpis;
+  const t = b.template;
+  const [busyLoc, setBusyLoc] = useState(false);
+
+  // Generic override-backed field
+  const F = (key: string, label: string, unit: string, help: ReactNode, opts: Partial<FieldProps> = {}) => (
+    <Field
+      key={key}
+      label={label}
+      unit={unit}
+      help={help}
+      value={Number(getPath(i, key) ?? 0)}
+      prov={b.prov[key] ?? b.prov[key.split('.')[0]]}
+      changed={spec.overrides[key]?.by === 'user'}
+      onCommit={(v) => setOverride(key, v, 'user')}
+      onReset={() => clearOverride(key)}
+      {...opts}
+    />
+  );
+
+  // Operation pattern: hours = days × shifts × 8 h
+  const hours = i.operatingHours;
+  const shifts = hours >= 6500 ? 3 : hours >= 4000 ? 2 : 1;
+  const days = Math.round(hours / (shifts * 8));
+  const setOperation = (d: number, s: number) => setOverride('operatingHours', Math.max(1, Math.round(d)) * Math.max(1, Math.round(s)) * 8, 'user');
+  const perHour = i.capacity / Math.max(1, hours);
+
+  // Workforce
+  const labour = i.labour;
+  const setLabour = (next: LabourLine[]) => update((s) => ({ ...s, labourEdit: next }));
+  const editRow = (k2: number, patch: Partial<LabourLine>) => setLabour(labour.map((l, j) => (j === k2 ? { ...l, ...patch } : l)));
+  const heads = labour.reduce((s, l) => s + l.count, 0);
+  const omaniHeads = labour.filter((l) => l.omani).reduce((s, l) => s + l.count, 0);
+  const minWage = val('labour.minwage_omani');
+  const turton = turtonOperators(t);
+  const prod = i.capacity * i.utilisation * i.salesFraction;
+
+  const recommendLocation = async () => {
+    setBusyLoc(true);
+    await new Promise((res) => setTimeout(res, 20));
+    const best = compareLocations(spec)[0];
+    update((s) => ({ ...s, locationId: best.loc.id, aiLog: [...s.aiLog, { at: new Date().toISOString(), task: 'location', summary: `Weighted location matrix recommended ${best.loc.name} (score ${best.weighted.toFixed(0)}/100).` }] }));
+    setBusyLoc(false);
+  };
+
+  const tone = decisionTone(analysis.decision.cls);
+  return (
+    <div className="setup">
+      <div className="setup-main">
+        <Note>
+          <b>Step 2 – check and complete your project.</b> Every value below is already filled in from the cited Omani database or an engineering reference (click a badge to see the source). Change anything you know better – for example your own capacity, salaries or a supplier quotation. Changed values turn blue and are labelled “Customer”. The result on the right updates immediately.
+        </Note>
+
+        <Step n={1} title="Product & market" sub="what you sell, at what price, to whom" open>
+          <div className="small muted" style={{ marginBottom: 8 }}>
+            Product: <b>{i.productName}</b> ({t.sector}). Market: {t.market === 'export' ? 'export through an Omani port' : t.market === 'domestic' ? 'Omani domestic market' : 'local customers'}. Price basis: {t.priceKind}.
+          </div>
+          <div className="sgrid">
+            {F('price', 'Selling price (ex-VAT)', `OMR/${i.unit}`, `What a customer pays per ${i.unit}, excluding VAT. Typical range ${t.priceRange[0]}–${t.priceRange[1]} OMR/${i.unit}. Use a real quotation or offtake offer if you have one.`, { step: 0.001 })}
+            {F('salesFraction', 'Share of production you can sell', '%', 'If the market cannot absorb your full output, the plant only produces what it can sell.', { frac: true, min: 0, max: 100 })}
+            {F('marketingPctRevenue', 'Selling & marketing cost', '% of sales', 'Commissions, advertising and sales staff as a share of revenue.', { frac: true, min: 0, max: 100 })}
+            {F('priceEscalation', 'Yearly price increase', '%/yr', 'Expected annual change in your selling price (Oman inflation was 1.0% in 2025; 2.6% projected for 2026).', { frac: true })}
+          </div>
+        </Step>
+
+        <Step n={2} title="Capacity & operation" sub="how much, how many days, how many shifts" open>
+          <div className="sgrid">
+            <Field
+              label="Design capacity"
+              unit={`${i.unit}/yr`}
+              help={`Maximum output per year at 100% load. ${spec.capacity === null ? 'Suggested starting size for this industry.' : 'Your value.'} Range for this archetype: ${full(t.capacityRange[0])}–${full(t.capacityRange[1])} ${i.unit}/yr.`}
+              value={i.capacity}
+              prov={b.prov.capacity}
+              changed={spec.capacity !== null}
+              onCommit={(v) => update((s) => ({ ...s, capacity: Math.max(1, v) }))}
+              onReset={() => update((s) => ({ ...s, capacity: null }))}
+            />
+            <Field label="Operating days per year" unit="days" help="Days the plant runs. Continuous process plants run ≈ 330–350 days (the rest is planned shutdown)." value={days} changed={spec.overrides.operatingHours?.by === 'user'} onCommit={(v) => setOperation(Math.min(366, v), shifts)} onReset={() => clearOverride('operatingHours')} min={1} max={366} />
+            <Field label="Shifts per day (8 h each)" unit="shifts" help="3 shifts = 24-hour operation. More shifts need more operators." value={shifts} changed={spec.overrides.operatingHours?.by === 'user'} onCommit={(v) => setOperation(days, Math.min(3, Math.max(1, v)))} onReset={() => clearOverride('operatingHours')} min={1} max={3} step={1} />
+            {F('utilisation', 'Average capacity utilisation', '%', 'Real plants rarely run at 100%: breakdowns, maintenance and demand. 85–92% is typical once running.', { frac: true, min: 1, max: 100 })}
+            {F('constructionYears', 'Construction period', 'years', 'Design, procurement and construction before production starts.', { min: 1, max: 6, step: 1 })}
+            <Field label="Operating life" unit="years" help="Years of operation analysed (economic life of the main equipment)." value={i.lifetime} changed={spec.lifetime !== null} onCommit={(v) => update((s) => ({ ...s, lifetime: Math.round(Math.min(40, Math.max(3, v))) }))} onReset={() => update((s) => ({ ...s, lifetime: null }))} min={3} max={40} step={1} />
+          </div>
+          <div className="tiny muted" style={{ marginTop: 6 }}>
+            Operating time {full(hours)} h/yr → production rate {perHour >= 1 ? full(perHour, 2) : perHour.toPrecision(3)} {i.unit}/h, {full(prod)} {i.unit} sold per year at steady state.
+          </div>
+        </Step>
+
+        <Step n={3} title="Location in Oman" sub="land, utilities, port, incentives">
+          <div className="row">
+            <select value={b.location.id} onChange={(e) => update((s) => ({ ...s, locationId: e.target.value }))} style={{ maxWidth: 360 }} aria-label="Location">
+              {LOCATIONS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+            <button className="btn sm" onClick={recommendLocation} disabled={busyLoc}>
+              {busyLoc ? 'Comparing…' : 'Recommend the best location'}
+            </button>
+            <button className="btn sm ghost" onClick={() => go('locations')}>
+              Compare all locations →
+            </button>
+          </div>
+          <div className="small muted" style={{ marginTop: 8 }}>
+            {b.location.zoneType} · {b.location.authority}. Tax holiday {i.taxHolidayYears} years · customs {i.customsExempt ? 'exempt' : 'payable'} · {b.location.gas ? 'gas available' : 'no gas network'} · {b.location.portKm} km to {b.location.port}.
+          </div>
+          <div className="sgrid" style={{ marginTop: 8 }}>
+            {F('landArea', 'Plot area', 'm²', 'Land needed for process units, storage, roads and buildings (see the Plant layout page).')}
+            {F('landRentPerM2', 'Land lease rate', 'OMR/m²/yr', 'Annual rent charged by the zone or estate operator.', { step: 0.01 })}
+          </div>
+        </Step>
+
+        <Step n={4} title="Workforce & salaries" sub={`${heads} employees, ${pct(heads ? omaniHeads / heads : 0, 0)} Omani`}>
+          <div className="table-wrap">
+            <table className="t compact">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th className="num">Number</th>
+                  <th>Omani?</th>
+                  <th className="num">Basic salary (OMR/month)</th>
+                  <th className="num">Cost to employer (OMR/yr)</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {labour.map((l, j) => (
+                  <tr key={j}>
+                    <td>
+                      <input type="text" value={l.role} aria-label="Role" onChange={(e) => editRow(j, { role: e.target.value })} />
+                    </td>
+                    <td className="num">
+                      <NumInput value={l.count} width={70} min={0} step={1} ariaLabel={`${l.role} number`} onCommit={(v) => editRow(j, { count: Math.round(v) })} />
+                    </td>
+                    <td>
+                      <input type="checkbox" checked={l.omani} aria-label={`${l.role} Omani`} onChange={(e) => editRow(j, { omani: e.target.checked })} />
+                    </td>
+                    <td className="num">
+                      <NumInput value={l.monthlySalary} width={90} min={0} ariaLabel={`${l.role} salary`} overridden={l.omani && l.monthlySalary < minWage} onCommit={(v) => editRow(j, { monthlySalary: v })} />
+                    </td>
+                    <td className="num">{full(l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead)))}</td>
+                    <td>
+                      <button className="btn sm ghost" aria-label={`Remove ${l.role}`} onClick={() => setLabour(labour.filter((_, x) => x !== j))}>
+                        ✕
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>
+                    <b>Total</b>
+                  </td>
+                  <td className="num">
+                    <b>{heads}</b>
+                  </td>
+                  <td>{pct(heads ? omaniHeads / heads : 0, 0)}</td>
+                  <td />
+                  <td className="num">
+                    <b>{full(labourAnnual(i))}</b>
+                  </td>
+                  <td />
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div className="row" style={{ marginTop: 8 }}>
+            <button className="btn sm" onClick={() => setLabour([...labour, { role: 'New role', count: 1, monthlySalary: Math.max(minWage, 500), omani: true }])}>
+              + Add role
+            </button>
+            {spec.labourEdit && (
+              <button className="btn sm ghost" onClick={() => update((s) => ({ ...s, labourEdit: undefined }))}>
+                ↺ Back to suggested staffing
+              </button>
+            )}
+            <ProvBadge prov={b.prov.labour} />
+          </div>
+          {labour.some((l) => l.omani && l.count > 0 && l.monthlySalary < minWage) && <Note tone="bad">An Omani salary is below the legal minimum wage of OMR {minWage}/month.</Note>}
+          <div className="sgrid" style={{ marginTop: 8 }}>
+            {F('socialOmani', 'Employer social insurance – Omani', '%', 'Employer contribution under the Social Protection Law (incl. job-security fund).', { frac: true })}
+            {F('labourEscalation', 'Yearly salary increase – Omani staff', '%/yr', 'Mandatory annual increment for Omanis in the private sector: 2–5% of basic by performance rating (MR 317/2025).', { frac: true })}
+            {F('expatOverhead', 'Expatriate overhead', '% of salary', 'Housing, flights, visas and end-of-service costs for expatriate staff.', { frac: true })}
+            {F('adminPctOfLabour', 'Plant overhead & administration', '% of labour', 'Offices, HR, IT, security and management overhead.', { frac: true })}
+          </div>
+          <div className="tiny muted" style={{ marginTop: 6 }}>
+            Salary context: Omani minimum wage OMR {minWage}/month. NCSI 2025: 42.4% of insured private-sector Omanis earn RO 325–400 basic and 66.5% earn below RO 600. Labour cost per {i.unit}: OMR {fmtPrice(prod > 0 ? labourAnnual(i) / prod : 0)}.
+          </div>
+          {turton.applicable && (
+            <Note>
+              <b>Operator check (Turton et al., Alkhayat–Gerrard correlation):</b> N<sub>OL</sub> = (6.29 + 31.7·P² + 0.23·N<sub>np</sub>)<sup>0.5</sup> with P = {turton.P} solids-handling steps and N<sub>np</sub> = {turton.Nnp} non-particulate steps ({turton.counted.join(', ')}) gives {turton.perShift.toFixed(1)} operators per shift ≈ <b>{turton.total} operators</b> for continuous operation (×4.5). Your plan has {labour.filter((l) => /operat/i.test(l.role)).reduce((s, l) => s + l.count, 0)} in operator roles.
+            </Note>
+          )}
+        </Step>
+
+        <Step n={5} title="Raw materials & utilities" sub="consumption per unit and Omani tariffs">
+          <div className="sgrid">
+            {i.rawMaterials.flatMap((rm, j) => [
+              F(`rawMaterials.${j}.price`, `${rm.name} – price`, `OMR/${rm.unit}`, 'Delivered price per unit, ex-VAT. Replace with a supplier quotation when available.', { prov: rm.prov, step: 0.001 }),
+              F(`rawMaterials.${j}.qtyPerUnit`, `${rm.name} – use`, `${rm.unit}/${i.unit}`, 'Consumption per unit of product (from the material balance, Technical page).', { prov: rm.prov, step: 0.001 }),
+            ])}
+            {F('electricityKwhPerUnit', 'Electricity use', `kWh/${i.unit}`, 'From the energy balance or your process simulation.', { step: 0.01 })}
+            {F('electricityPrice', 'Electricity tariff', 'OMR/kWh', 'APSR-approved tariff for this customer class (non-residential flat rate or Cost Reflective Tariff above 100 MWh/yr).', { step: 0.001 })}
+            {i.waterM3PerUnit > 0 && F('waterM3PerUnit', 'Water use', `m³/${i.unit}`, 'Process and cooling make-up water.', { step: 0.001 })}
+            {i.waterM3PerUnit > 0 && F('waterPrice', 'Water tariff', 'OMR/m³', 'Nama Water Services commercial tariff, or the OPWP bulk tariff for large users.', { step: 0.001 })}
+            {i.gasMMBtuPerUnit > 0 && F('gasMMBtuPerUnit', 'Natural gas use', `MMBtu/${i.unit}`, 'Fuel or feedstock gas.', { step: 0.001 })}
+            {i.gasMMBtuPerUnit > 0 && F('gasPriceUsd', 'Natural gas price', 'USD/MMBtu', 'No general industrial tariff is published; the default is the latest disclosed contract price (IGC–OMIFCO 2026: USD 5.41/MMBtu). Your own gas allocation agreement sets the real price.', { step: 0.01 })}
+          </div>
+        </Step>
+
+        <Step n={6} title="Investment" sub="equipment and other capital costs">
+          <div className="sgrid">
+            {F('equipmentCost', 'Delivered equipment cost (E)', 'OMR', 'Purchased cost of the main equipment delivered to site. The rest of the plant cost is estimated from E with Peters et al. factors (Capital expenditure page). Enter a vendor quotation here if you have one.')}
+            {F('importedEquipmentShare', 'Imported equipment share', '%', 'Share bought from outside the GCC – customs duty applies unless the zone exempts it.', { frac: true })}
+            {F('sitePrep', 'Site preparation', 'OMR', 'Levelling, fencing, access roads (one-off).')}
+            {F('workingCapitalPct', 'Working capital', '% of FCI', 'Cash tied up in stock and receivables (Peters et al.: 10–20% for process plants).', { frac: true })}
+          </div>
+          <div className="tiny muted" style={{ marginTop: 6 }}>
+            Result: FCI {omr(r.capex.fci)} OMR (FCI/E = {(r.capex.fci / Math.max(1, r.capex.equipment)).toFixed(2)}), TCI {omr(k.tci)} OMR.
+          </div>
+        </Step>
+
+        <Step n={7} title="Financing & economic assumptions" sub="loan, required return, tax incentives">
+          <div className="sgrid">
+            <Field label="Bank loan share" unit="%" frac help="Share of the investment financed by a bank loan; the rest is owners' equity." value={i.debtFraction} prov={b.prov.debtFraction} changed={spec.financing.debtFraction !== null} onCommit={(v) => update((s) => ({ ...s, financing: { ...s.financing, debtFraction: Math.min(0.9, Math.max(0, v)) } }))} onReset={() => update((s) => ({ ...s, financing: { ...s.financing, debtFraction: null } }))} />
+            {F('interestRate', 'Loan interest rate', '%/yr', 'Average Omani bank lending rate (NCSI) plus a project-risk spread.', { frac: true })}
+            <Field label="Loan repayment period" unit="years" help="Years to repay the loan after the grace period." value={i.loanTenor} changed={spec.financing.tenor !== null} onCommit={(v) => update((s) => ({ ...s, financing: { ...s.financing, tenor: Math.max(1, Math.round(v)) } }))} onReset={() => update((s) => ({ ...s, financing: { ...s.financing, tenor: null } }))} step={1} />
+            {F('costOfEquity', "Owners' required return", '%/yr', 'Return the owners expect for the risk they take. Default from CAPM: CBO policy rate + β × Oman equity risk premium (Damodaran 2026) + small-project premium.', { frac: true })}
+            <Field
+              label="Discount rate (MARR)"
+              unit="%/yr"
+              frac
+              help={`Minimum acceptable rate of return used for NPV. Leave at the WACC (${pct(k.wacc)}) unless your investor sets a hurdle rate.`}
+              value={k.discountRate}
+              changed={spec.overrides.discountRateOverride?.by === 'user'}
+              onCommit={(v) => setOverride('discountRateOverride', v, 'user')}
+              onReset={() => clearOverride('discountRateOverride')}
+            />
+            {F('costEscalation', 'Yearly cost increase', '%/yr', 'General escalation of costs (CBO inflation outlook).', { frac: true })}
+          </div>
+          <div className="stack" style={{ marginTop: 10 }}>
+            <label className="check">
+              <input type="checkbox" checked={spec.incentives.industrialCustomsExemption} onChange={(e) => update((s) => ({ ...s, incentives: { ...s.incentives, industrialCustomsExemption: e.target.checked } }))} /> Apply the industrial-licence customs exemption on machinery and raw materials (needs Oman Customs approval)
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={spec.incentives.optionalEstateHoliday} onChange={(e) => update((s) => ({ ...s, incentives: { ...s.incentives, optionalEstateHoliday: e.target.checked } }))} /> Apply the optional 5-year industrial-estate tax exemption (needs Tax Authority confirmation)
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={spec.incentives.conservative} onChange={(e) => update((s) => ({ ...s, incentives: { ...s.incentives, conservative: e.target.checked } }))} /> Conservative case: ignore all incentives
+            </label>
+          </div>
+        </Step>
+      </div>
+
+      <aside className="setup-side">
+        <div className={`decision ${tone}`} style={{ flexDirection: 'column', gap: 4 }}>
+          <div className="small muted">Live result {stale ? '(recalculating…)' : ''}</div>
+          <div className="cls">{analysis.decision.cls}</div>
+          <div className="small">{analysis.decision.reasons[0]}</div>
+        </div>
+        <table className="t compact">
+          <tbody>
+            <tr><td>Total investment (TCI)</td><td className="num">{omr(k.tci)}</td></tr>
+            <tr><td>Revenue / yr</td><td className="num">{omr(k.revenue)}</td></tr>
+            <tr><td>Net profit / yr</td><td className={`num ${k.netProfit < 0 ? 'neg' : ''}`}>{omr(k.netProfit)}</td></tr>
+            <tr><td>NPV</td><td className={`num ${k.npv < 0 ? 'neg' : ''}`}>{omr(k.npv)}</td></tr>
+            <tr><td>IRR vs required</td><td className="num">{pct(k.irr)} / {pct(k.discountRate)}</td></tr>
+            <tr><td>Payback</td><td className="num">{yrs(k.paybackSimple)}</td></tr>
+            <tr><td>Unit cost vs price</td><td className="num">{fmtPrice(k.unitCost)} / {fmtPrice(i.price)}</td></tr>
+            <tr><td>Minimum selling price</td><td className="num">{k.msp === null ? '—' : fmtPrice(k.msp)}</td></tr>
+            <tr><td>Chance of profit</td><td className="num">{pct(analysis.mc.probPositive, 0)}</td></tr>
+          </tbody>
+        </table>
+        <div className="tiny muted">All amounts in OMR. {Object.values(spec.overrides).filter((o) => o.by === 'user').length + (spec.labourEdit ? 1 : 0) + (spec.capacity !== null ? 1 : 0)} values set by you.</div>
+        <button className="btn primary" onClick={() => go('dashboard')}>
+          Step 3 – see the full result →
+        </button>
+      </aside>
+    </div>
+  );
+}
