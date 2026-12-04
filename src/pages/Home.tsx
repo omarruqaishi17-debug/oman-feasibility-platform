@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { classifyIdea, type Classification } from '../ai/agents';
-import { DB_VERSION, LOCATIONS } from '../data/db';
+import { DB_VERSION, LOCATIONS, SOURCES, allDatapoints } from '../data/db';
+import HeroScene from '../ui/HeroScene';
+import { Icon } from '../ui/icons';
 import { TEMPLATES, findTemplate } from '../data/templates';
 import { newSpec, type ProjectSpec } from '../engine/builder';
 import { compareLocations } from '../engine/engineering';
 import { omr, pct, yrs } from '../lib/format';
 import { t } from '../lib/i18n';
 import { useApp } from '../state';
-import { Note, PageHead, Panel, Spinner } from '../ui/components';
+import { Note, Panel, Spinner } from '../ui/components';
 import AdvancedInputs from './AdvancedInputs';
 import ProjectSetup from './ProjectSetup';
 
@@ -88,7 +90,24 @@ export default function Home() {
 
   return (
     <div className="page">
-      <PageHead title="Home & projects" desc={<>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</>} />
+      <section className={`hero${spec ? ' compact' : ''}`}>
+        <div className="hero-text">
+          <div className="eyebrow on-dark">
+            <span className="eyebrow-icon"><Icon name="home" size={16} /></span>
+            {t('Home & projects')}
+          </div>
+          <h1>{t('Oman Feasibility Platform')}</h1>
+          <p className="hero-lead">{t('AI techno-economic assessment')}</p>
+          <p className="hero-desc"><>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</></p>
+          <dl className="hero-stats">
+            <div><dt>{allDatapoints().length}</dt><dd>{t('cited Omani datapoints')}</dd></div>
+            <div><dt>{SOURCES.length}</dt><dd>{t('sources')}</dd></div>
+            <div><dt>{LOCATIONS.length}</dt><dd>{t('locations')}</dd></div>
+            <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
+          </dl>
+        </div>
+        <div className="hero-art"><HeroScene /></div>
+      </section>
 
       <Panel title="Step 1 – describe your idea" sub={ai ? ai.detail : 'Checking AI availability…'}>
         <div className="stack">

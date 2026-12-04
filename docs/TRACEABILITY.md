@@ -43,7 +43,7 @@ Course brief: CHPE5412 semester project. Master prompt: the project's developmen
 | Tornado, spider, Monte Carlo, risk matrix | Sensitivity page | ✓ |
 | Quantified AI recommendations | Recommendations (NPV impact of each, Apply) | ✓ |
 | 5-class feasibility classification | `decide()`; Dashboard decision card | ✓ |
-| 20 pages | `App.tsx` NAV | ✓ |
+| 20 pages | `nav.ts` NAV (21 pages) | ✓ |
 | Light and dark themes; EN/AR with RTL; OMR; mobile | Topbar; `i18n.ts`; phone check at 400 px | ✓ (Arabic covers navigation and main labels, not every paragraph) |
 | Save, duplicate, compare projects | Saved page | ✓ |
 | PDF / Word / Excel with real formulas | `reports/` | ✓ |

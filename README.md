@@ -23,6 +23,10 @@ SQU CHPE5412 Plant & Process Design – semester project, Fall 2026.
 
 21 pages (including a Guide & glossary) · English and Arabic (RTL) · light and dark themes · works on a phone.
 
+## Public website
+
+**https://omarruqaishi17-debug.github.io/oman-feasibility-platform/** – built and deployed from `main` by `.github/workflows/pages.yml` (GitHub Pages must be set to *Source: GitHub Actions* once in the repository settings). It runs fully in the visitor's browser: every calculation, page and report works, and projects are saved in that browser. AI features (classification by Claude, assistant web search) need the Node server or the claude.ai Artifact viewer, so on the public site they use the deterministic offline fallbacks.
+
 ## Run it
 
 Requires Node 22+.

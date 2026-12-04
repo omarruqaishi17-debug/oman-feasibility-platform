@@ -2,6 +2,9 @@ import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CLASS_LABEL, source } from '../data/db';
 import type { Provenance } from '../engine/types';
 import { t } from '../lib/i18n';
+import { useApp } from '../state';
+import { groupOf } from '../nav';
+import { Icon } from './icons';
 
 export function Panel({ title, actions, children, flush, sub }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; flush?: boolean; sub?: ReactNode }) {
   return (
@@ -20,10 +23,24 @@ export function Panel({ title, actions, children, flush, sub }: { title?: ReactN
   );
 }
 
+function PageEyebrow() {
+  const { page } = useApp();
+  const g = groupOf(page);
+  if (!g) return null;
+  return (
+    <div className="eyebrow">
+      <span className="eyebrow-icon"><Icon name={page} size={16} /></span>
+      {t(g.group)}
+      <span className="eyebrow-hint hide-mobile">· {t(g.hint)}</span>
+    </div>
+  );
+}
+
 export function PageHead({ title, desc, actions }: { title: string; desc?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="page-head">
-      <div>
+      <div className="page-head-text">
+        <PageEyebrow />
         <h1>{t(title)}</h1>
         {desc && <p>{desc}</p>}
       </div>
