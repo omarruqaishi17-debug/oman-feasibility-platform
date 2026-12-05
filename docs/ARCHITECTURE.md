@@ -2,7 +2,7 @@
 
 ```
 src/
-  data/        cited database (JSON) + 13 engineered archetypes (templates.ts)
+  data/        cited database (JSON) + 18 engineered archetypes (templates.ts)
   engine/      deterministic model – no AI, no I/O
     builder.ts      ProjectSpec → model inputs + provenance for every input
     model.ts        CAPEX, OPEX, revenue, tax, financing, 25-year cash flow, KPIs

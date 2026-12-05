@@ -959,3 +959,14 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
   .plant3d-caption span:not(.plant3d-step) { display: none; }
   .plant3d-controls { right: 10px; bottom: 10px; }
 }
+
+/* ---- Define my own product (offline) */
+.myp { border-top: 1px solid var(--glass-border, var(--border)); padding-top: 10px; }
+.myp summary { cursor: pointer; font-weight: 500; color: var(--accent); }
+.myp[open] summary { margin-bottom: 8px; }
+.myp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; margin: 10px 0 12px; }
+.myp-field { display: grid; gap: 4px; font-size: 13px; min-width: 0; }
+.myp-field > span:first-child { color: var(--muted); }
+.myp-field input, .myp-field select { width: 100%; min-width: 0; }
+.myp-in { display: flex; align-items: center; gap: 6px; }
+.myp-in em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }

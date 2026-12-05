@@ -333,6 +333,17 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   } else {
     prov.citRate = provOf('tax.cit_standard');
   }
+  // Sector tax regimes: petroleum sale income is taxed at 55% under the EPSA; zone holidays do not apply.
+  if (t.taxRegime === 'petroleum') {
+    inputs.citRate = val('tax.cit_petroleum');
+    prov.citRate = provOf('tax.cit_petroleum');
+    inputs.taxHolidayYears = 0;
+    prov.taxHolidayYears = provOf('tax.cit_petroleum', 'Petroleum income: no free-zone or industrial-estate tax holiday.');
+    notes.push('Petroleum income tax 55% applied to project profit (PwC, Deloitte). Under an EPSA the government pays this tax from its share of production and recovers costs first, so the real investor take depends on the agreement – treat this as a conservative proxy.');
+  } else if (t.taxRegime === 'lng') {
+    prov.citRate = provOf('tax.lng_note');
+    notes.push('LNG: standard 15% corporate tax used. Parliament approved higher rates for LNG companies in 2016 subject to Royal Decree, and LNG projects are usually taxed under government agreements – confirm the rate with the Tax Authority.');
+  }
   // VAT registration threshold: unregistered businesses cannot recover input VAT.
   if (revenueEst < val('tax.vat_threshold') && inputs.vatMode === 'recoverable') {
     inputs.vatMode = 'nonRecoverable';
@@ -345,6 +356,16 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     for (const k of Object.keys(prov)) if (prov[k].cls === 'estimate' && prov[k].sources.includes('eng_estimate')) prov[k] = { ...prov[k], cls: 'ai', note: `AI-generated archetype (based on ${t.aiGenerated.baseTemplateId}): ${prov[k].note ?? ''}` };
     for (const r of inputs.rawMaterials) if (r.prov && r.prov.cls === 'estimate') r.prov = { ...r.prov, cls: 'ai' };
     notes.push('This project uses an AI-generated industry archetype. Every AI value is labelled “AI assumption” and should be replaced by quotations or verified data.');
+  }
+
+  // User-defined product: the figures the user typed are labelled as theirs; the rest comes from the base industry.
+  if (t.userDefined) {
+    const mine = (note: string) => ({ cls: 'user' as const, sources: [], confidence: 'medium' as const, note });
+    prov.price = mine('Selling price entered by the user.');
+    prov.equipmentCost = mine(`Delivered equipment cost entered by the user (at ${t.capacityRef.toLocaleString()} ${t.unit}/yr), scaled with exponent ${t.scaleExponent}.`);
+    for (const r of inputs.rawMaterials) r.prov = mine('Material cost per unit entered by the user.');
+    const base = findTemplate(t.userDefined.baseTemplateId);
+    notes.push(`Your own product, built from the “${base?.name ?? t.userDefined.baseTemplateId}” industry: price, capacity, equipment cost, materials and electricity are yours; staff, cost factors, maintenance and the process diagram come from that industry. Get supplier quotations before deciding.`);
   }
 
   // ---- Apply AI estimates then user overrides (user wins).

@@ -9,7 +9,7 @@ import { staffCost } from '../src/engine/model';
 
 const cases = [
   ['showcase', analyse(showcaseAmmonia(), 10)],
-  ...TEMPLATES.slice(0, 13).map((t) => [t.id, analyse(newSpec({ idea: t.id, templateId: t.id, name: t.id, capacity: null, budget: null, locationId: null, dbVersion: DB_VERSION }), 10)] as const),
+  ...TEMPLATES.map((t) => [t.id, analyse(newSpec({ idea: t.id, templateId: t.id, name: t.id, capacity: null, budget: null, locationId: null, dbVersion: DB_VERSION }), 10)] as const),
 ] as const;
 
 describe.each(cases)('%s', (_name, a) => {
@@ -18,7 +18,8 @@ describe.each(cases)('%s', (_name, a) => {
   const k = r.kpis;
   test('Omani statutory rates are the cited ones', () => {
     // 15% standard; 3% for small Omani companies meeting all PwC/Income Tax Law conditions.
-    expect([val('tax.cit_standard'), val('tax.cit_sme')]).toContain(i.citRate);
+    expect([val('tax.cit_standard'), val('tax.cit_sme'), val('tax.cit_petroleum')]).toContain(i.citRate);
+    if (a.built.template.taxRegime === 'petroleum') expect(i.citRate).toBe(0.55);
     expect(i.vatRate).toBe(0.05);
     expect(i.customsRate).toBe(0.05);
     expect(i.socialOmani).toBe(val('ss.employer_omani'));

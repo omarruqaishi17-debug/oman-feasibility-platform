@@ -72,7 +72,7 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
   if (on('project')) {
     S.push({
       title: 'Project description',
-      paras: [`Idea: ${spec.idea}${spec.description ? `. ${spec.description}` : ''}`, `Industry archetype: ${tpl.name} (${tpl.sector}).${tpl.aiGenerated ? ` AI-generated archetype based on ${tpl.aiGenerated.baseTemplateId}; all its values are AI assumptions.` : ''}`],
+      paras: [`Idea: ${spec.idea}${spec.description ? `. ${spec.description}` : ''}`, `Industry archetype: ${tpl.name} (${tpl.sector}).${tpl.aiGenerated ? ` AI-generated archetype based on ${tpl.aiGenerated.baseTemplateId}; all its values are AI assumptions.` : ''}${tpl.userDefined ? ` User-defined product based on the ${tpl.userDefined.baseTemplateId} industry; price, capacity, equipment, materials and electricity were entered by the customer.` : ''}`],
       tables: [
         {
           head: ['Parameter', 'Value', 'Basis / data class'],

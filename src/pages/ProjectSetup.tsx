@@ -14,6 +14,7 @@ import { classifyIdea, classifyOffline } from '../ai/agents';
 import { TEMPLATES, findTemplate } from '../data/templates';
 import type { Template } from '../data/templates';
 import { decisionTone } from './Dashboard';
+import MyProductForm from '../ui/MyProduct';
 import { NumInput, Note, ProvBadge } from '../ui/components';
 
 interface FieldProps {
@@ -148,7 +149,9 @@ export default function ProjectSetup() {
             <div className="product-match-text">
               <b>{weakMatch ? 'Check the product type' : 'Product type'}</b>
               <span className="small">
-                {spec.customTemplate
+                {spec.customTemplate?.userDefined
+                  ? `“${spec.customTemplate.name}” uses your own price, capacity, equipment, materials and electricity; staff and cost factors come from “${findTemplate(spec.customTemplate.userDefined.baseTemplateId)?.name ?? 'the base industry'}”.`
+                  : spec.customTemplate
                   ? `“${spec.customTemplate.name}” was built by AI for your product – its prices and costs are AI estimates, labelled “AI”.`
                   : weakMatch
                     ? `Your idea is not one of the ${TEMPLATES.length} built-in industries, so prices, equipment, materials and staff below come from the closest one. ${aiOn ? 'Let Claude estimate your exact product from world-market data,' : 'Choose a closer industry,'} or type your own selling price, equipment cost and materials.`
@@ -157,7 +160,7 @@ export default function ProjectSetup() {
             </div>
             <div className="row">
               <select aria-label="Product type" value={spec.customTemplate ? spec.templateId : spec.templateId} onChange={(e) => e.target.value !== spec.templateId && switchProduct(e.target.value)}>
-                {spec.customTemplate && <option value={spec.templateId}>{spec.customTemplate.name} (AI)</option>}
+                {spec.customTemplate && <option value={spec.templateId}>{spec.customTemplate.name} ({spec.customTemplate.userDefined ? 'your figures' : 'AI'})</option>}
                 {TEMPLATES.map((tp) => (
                   <option key={tp.id} value={tp.id}>{tp.name}</option>
                 ))}
@@ -169,6 +172,7 @@ export default function ProjectSetup() {
               )}
             </div>
             {prodBusy && <div className="small muted">{prodBusy}</div>}
+            <MyProductForm key={spec.templateId} base={findTemplate(spec.customTemplate?.userDefined?.baseTemplateId ?? spec.customTemplate?.aiGenerated?.baseTemplateId ?? spec.templateId) ?? t} idea={spec.customTemplate?.name ?? spec.idea} onApply={(tp) => switchProduct(tp.id, tp)} />
           </div>
           <div className="small muted" style={{ marginBottom: 8 }}>
             Product: <b>{i.productName}</b> ({t.sector}). Market: {t.market === 'export' ? 'export through an Omani port' : t.market === 'domestic' ? 'Omani domestic market' : 'local customers'}. Price basis: {t.priceKind}.

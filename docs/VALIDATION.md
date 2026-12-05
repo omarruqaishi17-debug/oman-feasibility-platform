@@ -92,3 +92,20 @@ The test locks in each verdict, so a data or engine change that flips one is cau
 - Greenhouse production costs exceed the farm-gate price.
 
 Each project's *Executive dashboard* lists the changes needed to become feasible.
+
+## New sectors (5 Dec 2026)
+
+Base case for each new archetype with database defaults and the platform's own location choice. These are screening results (AACE Class 5), not investment advice.
+
+| Archetype | Location | Verdict | TCI (OMR) | NPV (OMR) | IRR | Payback (y) | MSP | Income tax |
+|---|---|---|---|---|---|---|---|---|
+| LNG liquefaction, 1 Mtpa | sur | Feasible | 549,388,980 | 380,182,371 | 15.2 % | 5.6 | 204.94 /t | 15 % |
+| Onshore oil field, 10,000 bbl/d | ibri | Highly feasible | 128,129,819 | 486,877,137 | 36.6 % | 2.6 | 8.11 /bbl | 55 % |
+| Dairy processing, 50,000 kL/yr | buraimi | Conditionally feasible | 32,001,600 | −12,853,538 | 3.3 % | 16.3 | 462.38 /kL | 15 % |
+| Broiler farm + processing, 20,000 t/yr | ibri | Conditionally feasible | 39,966,600 | −3,475,206 | 7.7 % | 10.7 | 1,026.40 /t | 15 % |
+| Flour mill, 100,000 t/yr | sohar_fz | Conditionally feasible | 24,217,000 | −8,553,493 | 4.5 % | 16.4 | 240.51 /t | 15 % |
+
+**Plausibility checks.**
+- Oil: the minimum selling price of OMR 8.11/bbl (≈ USD 21/bbl) is above PDO's 2024 unit operating cost of USD 7.4/bbl, as it must be once capital and tax are added. The result assumes a flat plateau with no reservoir decline and taxes profit at 55 % as a proxy for the EPSA, so it overstates value for a real field. Run the sensitivity page on price and life.
+- LNG: the minimum selling price of OMR 205/t is ≈ USD 10.3/MMBtu. That covers feed gas at the 2026 Omani contract price (≈ USD 5.4 × 57.8 MMBtu/t), plus liquefaction ≈ USD 4/MMBtu. That liquefaction cost is above GECF's Middle East median of 2.05 USD/MMBtu because a 1 Mtpa greenfield train is small and does not share an existing site.
+- Food: dairy, poultry and flour show thin or negative base-case margins. This matches the low ex-factory prices and imported feed and grain. The verdicts stay *conditional* because the optimistic scenarios are positive.

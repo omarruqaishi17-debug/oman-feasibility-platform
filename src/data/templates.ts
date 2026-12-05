@@ -70,6 +70,8 @@ export interface Template {
   salvagePct: number;
   vatMode: 'recoverable' | 'nonRecoverable';
   hazardous: boolean;
+  /** Special income-tax regime: petroleum (EPSA, 55%) or LNG (standard rate, flagged for verification). */
+  taxRegime?: 'petroleum' | 'lng';
   technologies: Technology[];
   pfd: { nodes: PfdNode[]; edges: PfdEdge[]; diagramType: 'PFD' | 'Operational workflow' };
   materialBalanceNote: string;
@@ -82,6 +84,8 @@ export interface Template {
   preferredLocations: string[];
   enabledPages: { pfd: boolean; layout: boolean; renewable: boolean; engineering: boolean };
   aiGenerated?: { at: string; baseTemplateId: string; rationale: string };
+  /** Built offline by the user from a base industry with their own price, capacity, equipment and material figures. */
+  userDefined?: { at: string; baseTemplateId: string };
 }
 
 // Peters, Timmerhaus & West (2003), Table 6-9 ratio factors as fractions of delivered equipment cost E.
@@ -565,6 +569,216 @@ export const TEMPLATES: Template[] = [
     preferredLocations: ['muscat', 'rusayl'],
     enabledPages: { pfd: true, layout: false, renewable: false, engineering: false },
   },
+  {
+    id: 'lng_plant', name: 'LNG liquefaction plant (natural gas → LNG for export)', nameAr: 'مصنع تسييل الغاز الطبيعي', sector: 'Oil & gas – LNG', kind: 'process',
+    keywords: ['lng', 'liquefied natural gas', 'liquefaction', 'natural gas', 'gas export', 'gas liquefaction', 'الغاز الطبيعي المسال', 'تسييل'],
+    unit: 't', unitLong: 'tonnes LNG', capacityRef: 1_000_000, capacityRange: [250_000, 8_000_000], operatingHours: 8200, utilisation: 0.92, rampUp: [0.7, 0.95], constructionYears: 4, capexPhasing: [0.15, 0.3, 0.35, 0.2], lifetime: 25,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 403_725_000, scaleExponent: 0.7, importedEquipmentShare: 0.8,
+    equipmentList: ['Gas reception & metering', 'Acid-gas removal (amine)', 'Dehydration & mercury removal', 'NGL / heavies removal', 'Main cryogenic heat exchanger', 'Refrigerant compressors (gas-turbine driven)', 'Full-containment LNG tank', 'Jetty & loading arms', 'Flare & utilities'],
+    costBasisNote: 'Installed (EPC) cost USD 1,050 per tonne/yr – OIES 2018 greenfield lean-gas reference (range USD 600–1,400/tpa; brownfield 700). Not escalated; small trains usually cost more per tonne. 0.7 scale exponent. AACE Class 5 – replace with an EPC estimate.',
+    landAreaRef: 600000, landScaleExponent: 0.5, landClass: 'heavy',
+    rawMaterials: [],
+    electricityKwhPerUnit: 40, electricityTariff: 'crt', waterM3PerUnit: 0.3, gasMMBtuPerUnit: 57.8, fuelLPerUnit: 0, consumablesPerUnit: 1.5, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'export',
+    byProducts: [{ name: 'Condensate / NGL', qtyPerUnit: 0.02, unit: 't', price: 0, basis: 'Depends on feed-gas richness; lean gas assumed. Enter a value if your gas is rich.' }],
+    price: 255, priceRange: [150, 330], priceBasis: 'World Bank LNG Japan Sep 2026 USD 14.25/MMBtu less an assumed USD 1.5/MMBtu shipping to Asia = USD 12.75/MMBtu × 52 MMBtu/t × 0.3845 = OMR 255/t FOB Oman. Shipping deduction is an estimate; long-term contracts are usually oil-indexed.', priceKind: 'commodity benchmark', salesFraction: 1,
+    labourRef: [L('Plant manager', 1, 6000, true), L('Process & control engineers', 25, 1800, true), L('Shift operators', 90, 750, true), L('Maintenance technicians', 60, 600, false), L('HSE & lab', 15, 900, true), L('Marine, admin & commercial', 25, 900, true)], labourScaleExponent: 0.25,
+    maintenancePct: 0.025, insurancePct: 0.006, adminPctOfLabour: 0.3, licencesAnnual: 250000, marketingPctRevenue: 0.003,
+    workingCapitalPct: 0.05, startupPct: 0.03, salvagePct: 0, vatMode: 'recoverable', hazardous: true, taxRegime: 'lng',
+    technologies: [
+      { name: 'C3-MR propane-precooled mixed refrigerant', trl: 9, selected: true, pros: 'Industry standard for 3–5 Mtpa trains (Oman LNG, Qatar)', cons: 'Large footprint' },
+      { name: 'Cascade (ConocoPhillips Optimized Cascade)', trl: 9, pros: 'Flexible, modular', cons: 'More equipment items' },
+      { name: 'Single mixed refrigerant (mid-scale)', trl: 9, pros: 'Simple; suits 0.5–2 Mtpa', cons: 'Higher specific power' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'gas', label: 'Pipeline feed gas', symbol: 'feed', col: 0, row: 1 },
+      { id: 'agr', label: 'Acid-gas removal', symbol: 'column', col: 1, row: 1, equipment: 'C-101' },
+      { id: 'dh', label: 'Dehydration / Hg removal', symbol: 'filter', col: 2, row: 1, equipment: 'V-201' },
+      { id: 'ngl', label: 'Heavies removal', symbol: 'column', col: 3, row: 1, equipment: 'C-301' },
+      { id: 'mche', label: 'Main cryogenic exchanger', symbol: 'hx', col: 4, row: 1, equipment: 'E-401' },
+      { id: 'ref', label: 'Refrigerant compressors', symbol: 'compressor', col: 4, row: 2, equipment: 'K-401' },
+      { id: 'tank', label: 'LNG storage tank', symbol: 'tank', col: 5, row: 1, equipment: 'TK-501' },
+      { id: 'jet', label: 'Jetty / LNG carrier', symbol: 'product', col: 6, row: 1 },
+      { id: 'cond', label: 'Condensate', symbol: 'product', col: 3, row: 0 },
+      { id: 'co2', label: 'CO₂ / H₂S to incinerator', symbol: 'waste', col: 1, row: 2 },
+      { id: 'bog', label: 'Boil-off gas → fuel', symbol: 'utility', col: 5, row: 2 },
+    ], edges: [
+      { from: 'gas', to: 'agr' }, { from: 'agr', to: 'dh' }, { from: 'dh', to: 'ngl' }, { from: 'ngl', to: 'mche' }, { from: 'mche', to: 'tank', label: '−162 °C' }, { from: 'tank', to: 'jet' },
+      { from: 'ref', to: 'mche', kind: 'utility', label: 'Mixed refrigerant' }, { from: 'ngl', to: 'cond', label: 'By-product' }, { from: 'agr', to: 'co2', kind: 'waste' }, { from: 'tank', to: 'bog', kind: 'utility' },
+    ] },
+    materialBalanceNote: '1 t LNG ≈ 52 MMBtu. About 10–12% of feed gas is used as fuel for the refrigerant compressors (OIES), so ≈ 57.8 MMBtu of feed gas per tonne of LNG.',
+    energyNote: 'Refrigeration compressors are gas-turbine driven (fuel included in the feed-gas figure); purchased electricity ≈ 40 kWh/t for auxiliaries.',
+    wastes: ['CO₂ and H₂S from acid-gas removal', 'Spent amine and mole sieve', 'Produced water'], environment: ['CO₂ emissions ≈ 0.2–0.35 t per t LNG', 'Flaring during start-up', 'Marine works and dredging'], safety: ['Cryogenic hazards and LNG spills', 'Flammable vapour clouds – area classification', 'Marine operations (MARPOL, SIGTTO)'],
+    integration: ['Co-locate with Oman LNG at Qalhat (Sur) for shared jetty and tanks (brownfield ≈ 1/3 cheaper)', 'LNG bunkering hub (as Marsa LNG, Sohar)', 'Cold-energy recovery for air separation'],
+    marketNotes: { demand: 'Asian and European LNG demand; Oman LNG sells mainly to Asia under long-term contracts.', competitors: 'Qatar, Australia, USA, new Middle East capacity.', customers: 'Utilities and traders in Japan, Korea, China, India, Europe.', channels: 'Long-term SPAs (oil-indexed or hub-indexed) and spot cargoes.', importExport: 'Export via Sur (Qalhat) or Sohar.', seasonality: 'Winter demand peaks in North Asia and Europe.', risks: 'Feed-gas availability (Oman uses >70% of its gas domestically), price cycles, very large capital.' },
+    preferredLocations: ['sur', 'sohar_fz', 'duqm'],
+    enabledPages: { pfd: true, layout: true, renewable: false, engineering: true },
+  },
+  {
+    id: 'oil_field', name: 'Onshore oil field development (crude oil production)', nameAr: 'تطوير حقل نفط بري', sector: 'Oil & gas – upstream', kind: 'process',
+    keywords: ['oil field', 'oilfield', 'oil extraction', 'oil production', 'crude', 'crude oil', 'upstream', 'petroleum', 'oil well', 'oil wells', 'drilling', 'eor', 'نفط', 'بترول', 'حقل'],
+    unit: 'bbl', unitLong: 'barrels of crude oil', capacityRef: 3_650_000, capacityRange: [365_000, 36_500_000], operatingHours: 8400, utilisation: 0.95, rampUp: [0.5, 0.9], constructionYears: 2, capexPhasing: [0.45, 0.55], lifetime: 20,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 96_125_000, scaleExponent: 0.85, importedEquipmentShare: 0.75,
+    equipmentList: ['Development wells (drilling & completion)', 'Artificial lift (ESP / beam pumps)', 'Flowlines & gathering', 'Production station: separators, heaters', 'Water treatment & injection', 'Export pipeline tie-in', 'Gas handling / flare'],
+    costBasisNote: 'Development cost ≈ USD 25,000 per flowing bbl/day (10,000 bbl/d ≈ USD 250 M). Engineering estimate – no Oman per-barrel capex source was found. Depends strongly on reservoir depth, oil type (heavy oil/EOR costs far more) and number of wells.',
+    landAreaRef: 200000, landScaleExponent: 0.7, landClass: 'heavy',
+    rawMaterials: [{ name: 'Field operating cost (lifting, water handling, energy)', qtyPerUnit: 1, unit: 'per bbl', price: 2.845, importedShare: 0.2, basis: 'PDO unit operating cost 2024: USD 7.4/bbl (Oman Observer, PDO results) × 0.3845. Heavy-oil and EOR fields cost more; covers staff, power and maintenance of the field.' }],
+    electricityKwhPerUnit: 0, electricityTariff: 'crt', waterM3PerUnit: 0, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'export',
+    byProducts: [{ name: 'Associated gas', qtyPerUnit: 0.5, unit: 'MMBtu', price: 0, basis: 'Sold to the government gas system or reinjected; value depends on the gas sales agreement. Not counted.' }],
+    price: 35.87, priceRange: [19, 45], priceBasis: 'World Bank Dubai crude Sep 2026 USD 93.3/bbl × 0.3845 = OMR 35.87/bbl. Oman Export Blend trades close to Dubai. Volatile – run the sensitivity page.', priceKind: 'commodity benchmark', salesFraction: 1,
+    labourRef: [L('Asset manager', 1, 5500, true), L('Petroleum & reservoir engineers', 6, 2200, true), L('HSE, commercial & admin', 6, 1300, true)], labourScaleExponent: 0.3,
+    maintenancePct: 0.005, insurancePct: 0.005, adminPctOfLabour: 0.3, licencesAnnual: 150000, marketingPctRevenue: 0.002,
+    workingCapitalPct: 0.04, startupPct: 0.02, salvagePct: 0, vatMode: 'recoverable', hazardous: true, taxRegime: 'petroleum',
+    technologies: [
+      { name: 'Primary recovery + water injection', trl: 9, selected: true, pros: 'Lowest cost per barrel', cons: 'Recovery factor 20–40%' },
+      { name: 'Steam / thermal EOR (heavy oil, e.g. Amal, Qarn Alam)', trl: 9, pros: 'Unlocks heavy oil', cons: 'High gas use and cost; solar steam (Miraah) reduces gas' },
+      { name: 'Polymer / gas-injection EOR', trl: 8, pros: 'Higher recovery', cons: 'Chemical cost, complex' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'res', label: 'Reservoir / wells', symbol: 'feed', col: 0, row: 1 },
+      { id: 'lift', label: 'Artificial lift (ESP)', symbol: 'pump', col: 1, row: 1, equipment: 'P-101' },
+      { id: 'man', label: 'Gathering manifold', symbol: 'process', col: 2, row: 1 },
+      { id: 'sep', label: '3-phase separator', symbol: 'separator', col: 3, row: 1, equipment: 'V-201' },
+      { id: 'heat', label: 'Heater-treater', symbol: 'furnace', col: 4, row: 1, equipment: 'H-301' },
+      { id: 'st', label: 'Crude storage', symbol: 'tank', col: 5, row: 1, equipment: 'TK-401' },
+      { id: 'exp', label: 'Export pipeline → Mina Al Fahal', symbol: 'product', col: 6, row: 1 },
+      { id: 'wt', label: 'Water treatment', symbol: 'filter', col: 3, row: 2, equipment: 'F-202' },
+      { id: 'inj', label: 'Water injection pumps', symbol: 'pump', col: 2, row: 2, equipment: 'P-203' },
+      { id: 'gas', label: 'Associated gas', symbol: 'compressor', col: 3, row: 0, equipment: 'K-204' },
+    ], edges: [
+      { from: 'res', to: 'lift' }, { from: 'lift', to: 'man' }, { from: 'man', to: 'sep' }, { from: 'sep', to: 'heat', label: 'Oil' }, { from: 'heat', to: 'st' }, { from: 'st', to: 'exp' },
+      { from: 'sep', to: 'wt', label: 'Produced water' }, { from: 'wt', to: 'inj' }, { from: 'inj', to: 'res', label: 'Pressure support' }, { from: 'sep', to: 'gas', label: 'Gas' },
+    ] },
+    materialBalanceNote: '1 bbl ≈ 0.136 t (34° API). Oman fields produce several barrels of water per barrel of oil; water is treated and reinjected.',
+    energyNote: 'Power for pumps and water injection is inside the PDO unit-operating-cost benchmark. Thermal EOR needs ≈ 1 MMBtu of steam heat per barrel – add it if relevant.',
+    wastes: ['Produced water', 'Drilling mud and cuttings', 'Oily sludge'], environment: ['Flaring (PDO aims to end routine flaring by 2030)', 'Groundwater protection', 'Land restoration after abandonment'], safety: ['H₂S in sour fields', 'Well control and blowout prevention', 'Hydrocarbon fires'],
+    integration: ['Solar steam for EOR (Miraah, Amal)', 'Associated gas to the national gas grid', 'Produced water for reed-bed treatment (Nimr)'],
+    marketNotes: { demand: 'Global crude demand; Oman produced ≈ 775,000 bbl/day in mid-2025 under OPEC+ quotas.', competitors: 'Other Middle East grades (Dubai, Murban).', customers: 'Mainly Asian refiners (China, India) and the Duqm (OQ8) and Sohar refineries.', channels: 'Oman Export Blend via Mina Al Fahal; marketed through OQ Trading.', importExport: 'Export.', seasonality: 'None', risks: 'Oil price volatility, OPEC+ quota cuts, reservoir uncertainty, EPSA terms set by the Ministry of Energy and Minerals.' },
+    preferredLocations: ['ibri', 'duqm', 'sohar_ic'],
+    enabledPages: { pfd: true, layout: false, renewable: false, engineering: true },
+  },
+  {
+    id: 'dairy_plant', name: 'Dairy processing plant (fresh milk, laban, yoghurt)', nameAr: 'مصنع ألبان', sector: 'Food manufacturing – dairy', kind: 'food',
+    keywords: ['dairy', 'milk', 'laban', 'yoghurt', 'yogurt', 'cheese', 'uht', 'butter', 'ألبان', 'حليب', 'لبن', 'زبادي', 'أجبان'],
+    unit: 'kL', unitLong: 'kilolitres of dairy products (1 kL = 1,000 L)', capacityRef: 50_000, capacityRange: [5_000, 250_000], operatingHours: 6000, utilisation: 0.8, rampUp: [0.6, 0.85], constructionYears: 2, capexPhasing: [0.5, 0.5], lifetime: 20,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 9_600_000, scaleExponent: 0.6, importedEquipmentShare: 0.9,
+    equipmentList: ['Milk reception & chilling', 'Separators & standardisation', 'Pasteuriser / UHT unit', 'Homogeniser', 'Fermentation tanks (laban, yoghurt)', 'Aseptic & bottle filling lines', 'CIP system', 'Cold store & chilled fleet loading', 'Ammonia refrigeration, boiler'],
+    costBasisNote: 'Delivered equipment ≈ USD 25 M for 50,000 kL/yr (~150,000 L/day). Engineering estimate. Case study for scale: Mazoon Dairy, Al Buraimi – 650,000 L/day capacity, 12 lines (Oman Observer 2026).',
+    landAreaRef: 30000, landScaleExponent: 0.6, landClass: 'light',
+    rawMaterials: [{ name: 'Raw milk (farm-gate)', qtyPerUnit: 1.02, unit: 'kL', price: 220, importedShare: 0, basis: 'Raw milk ≈ OMR 0.22/L from contracted farms (estimate – no published Omani farm-gate price was found). Own dairy herds need a separate farm budget.' }],
+    electricityKwhPerUnit: 60, electricityTariff: 'nonres', waterM3PerUnit: 3, gasMMBtuPerUnit: 0.25, fuelLPerUnit: 0, consumablesPerUnit: 8, packagingPerUnit: 45, transportTonnesPerUnit: 1.03, market: 'domestic',
+    byProducts: [{ name: 'Cream / butterfat surplus', qtyPerUnit: 0.01, unit: 't', price: 0, basis: 'Used in own products; enter a value if sold.' }],
+    price: 420, priceRange: [350, 600], priceBasis: 'Ex-factory ≈ OMR 0.42/L blended across fresh milk, laban and yoghurt (estimate). Retail prices are higher (distributor and shop margins). Verify with distributor offers.', priceKind: 'producer (ex-works)', salesFraction: 0.92,
+    labourRef: [L('Plant manager', 1, 2500, true), L('QA, lab & food technologists', 8, 900, true), L('Line operators', 40, 350, true), L('Line operators (expat)', 25, 250, false), L('Maintenance & refrigeration', 10, 500, false), L('Sales, logistics & admin', 20, 650, true)], labourScaleExponent: 0.45,
+    maintenancePct: 0.03, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 15000, marketingPctRevenue: 0.05,
+    workingCapitalPct: 0.15, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'HTST pasteurisation + fermented products', trl: 9, selected: true, pros: 'Fresh, high-value local products', cons: 'Short shelf life, daily chilled distribution' },
+      { name: 'UHT + aseptic packs', trl: 9, pros: 'Shelf-stable, exportable', cons: 'Competes with imports on price' },
+      { name: 'Cheese / powder lines', trl: 9, pros: 'Uses surplus milk', cons: 'Higher capex, skills' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'farm', label: 'Dairy farms (chilled tankers)', symbol: 'truck', col: 0, row: 1 },
+      { id: 'rec', label: 'Reception & chilling', symbol: 'cooler', col: 1, row: 1, equipment: 'E-101' },
+      { id: 'silo', label: 'Raw milk silos', symbol: 'tank', col: 2, row: 1, equipment: 'TK-102' },
+      { id: 'sep', label: 'Separator / standardisation', symbol: 'separator', col: 3, row: 1, equipment: 'S-201' },
+      { id: 'past', label: 'Pasteuriser + homogeniser', symbol: 'hx', col: 4, row: 1, equipment: 'E-301' },
+      { id: 'ferm', label: 'Fermentation (laban/yoghurt)', symbol: 'mixer', col: 5, row: 2, equipment: 'R-401' },
+      { id: 'fill', label: 'Filling & packing', symbol: 'package', col: 6, row: 1 },
+      { id: 'cold', label: 'Cold store 2–4 °C', symbol: 'storage', col: 7, row: 1 },
+      { id: 'cust', label: 'Retailers / HORECA', symbol: 'customer', col: 8, row: 1 },
+      { id: 'cip', label: 'CIP & wastewater', symbol: 'waste', col: 3, row: 2 },
+      { id: 'blr', label: 'Boiler / refrigeration', symbol: 'utility', col: 4, row: 0 },
+    ], edges: [
+      { from: 'farm', to: 'rec' }, { from: 'rec', to: 'silo' }, { from: 'silo', to: 'sep' }, { from: 'sep', to: 'past' }, { from: 'past', to: 'fill', label: 'Fresh milk' }, { from: 'past', to: 'ferm' }, { from: 'ferm', to: 'fill' },
+      { from: 'fill', to: 'cold' }, { from: 'cold', to: 'cust' }, { from: 'sep', to: 'cip', kind: 'waste' }, { from: 'blr', to: 'past', kind: 'utility' },
+    ] },
+    materialBalanceNote: '1.02 kL raw milk per kL of product (2% process losses); fat standardised to 3% for full-fat milk.',
+    energyNote: 'Electricity ≈ 60 kWh per kL (refrigeration dominates in Oman’s climate); steam ≈ 0.25 MMBtu per kL.',
+    wastes: ['CIP wastewater (high BOD)', 'Returned / expired product', 'Packaging waste'], environment: ['Wastewater treatment before discharge', 'Refrigerant leaks (ammonia)'], safety: ['Food safety (HACCP, ISO 22000, Oman food-safety law)', 'Ammonia refrigeration', 'Cold-chain integrity'],
+    integration: ['Contract farmers in Al Batinah, Al Buraimi and Dhofar', 'Whey to animal feed', 'Rooftop solar for refrigeration load'],
+    marketNotes: { demand: 'Growing population and Vision 2040 food-security goals; fresh dairy has strong local preference.', competitors: 'Mazoon Dairy, A’Safa, Al Rawabi and Almarai (imports from the UAE and Saudi Arabia).', customers: 'Hypermarkets, groceries, hotels, schools.', channels: 'Chilled direct-store delivery; distributors.', importExport: 'Oman still imports dairy from GCC neighbours – import-substitution room.', seasonality: 'Ramadan peak; summer heat raises cold-chain cost.', risks: 'Raw-milk supply and feed costs, price competition from large GCC brands, short shelf life.' },
+    preferredLocations: ['buraimi', 'sohar_ic', 'raysut_ic', 'rusayl'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'poultry_plant', name: 'Integrated broiler farm & poultry processing plant', nameAr: 'مشروع دواجن متكامل (لاحم)', sector: 'Food manufacturing – poultry', kind: 'food',
+    keywords: ['poultry', 'broiler', 'broilers', 'chicken', 'chickens', 'slaughterhouse', 'hatchery', 'white meat', 'دواجن', 'دجاج', 'لاحم', 'مسلخ'],
+    unit: 't', unitLong: 'tonnes dressed chicken', capacityRef: 20_000, capacityRange: [2_000, 80_000], operatingHours: 6000, utilisation: 0.85, rampUp: [0.6, 0.85], constructionYears: 2, capexPhasing: [0.5, 0.5], lifetime: 20,
+    capexBasis: 'factorial', factorPreset: 'light', equipmentCostRef: 12_000_000, scaleExponent: 0.65, importedEquipmentShare: 0.85,
+    equipmentList: ['Climate-controlled broiler houses (evaporative cooling)', 'Hatchery & incubators', 'Feed mill or feed silos', 'Slaughter & evisceration line', 'Chilling, cutting & deboning', 'IQF / blast freezers', 'Rendering of by-products', 'Cold store and reefer fleet'],
+    costBasisNote: 'Delivered equipment and houses ≈ USD 31 M for 20,000 t/yr (~12.5 million birds). Engineering estimate. Case study for scale: A’Saffa Foods, Thamrait – 60 million birds (~60,000 t) a year after its 2026 expansion.',
+    landAreaRef: 400000, landScaleExponent: 0.8, landClass: 'agri',
+    rawMaterials: [
+      { name: 'Broiler feed (maize–soy)', qtyPerUnit: 2.4, unit: 't', price: 139, importedShare: 1, basis: 'World Bank Sep 2026: maize USD 239.6/t, soybean meal USD 447/t → 65/30 mix + 5% premix ≈ USD 315/t, plus ~15% freight to Oman ≈ OMR 139/t (estimate). FCR 1.7 kg feed per kg live weight, 72% dressing → 2.4 t feed per t dressed.' },
+      { name: 'Day-old chicks', qtyPerUnit: 625, unit: 'birds', price: 0.18, importedShare: 0.3, basis: '≈ 1.6 kg dressed per bird → 625 chicks per tonne; OMR 0.18 per chick (estimate) – lower with an own hatchery.' },
+    ],
+    electricityKwhPerUnit: 900, electricityTariff: 'agri', waterM3PerUnit: 15, gasMMBtuPerUnit: 0, fuelLPerUnit: 20, consumablesPerUnit: 25, packagingPerUnit: 35, transportTonnesPerUnit: 1, market: 'domestic',
+    byProducts: [{ name: 'Feathers, offal & manure', qtyPerUnit: 0.6, unit: 't', price: 10, basis: 'Rendered meal / compost; estimate OMR 10/t.' }],
+    price: 1000, priceRange: [750, 1300], priceBasis: 'Ex-farm fresh and frozen chicken ≈ OMR 1.0/kg (estimate). Cross-check: A’Saffa 2025 revenue OMR 58.2 M on ~48 M birds. World Bank US broiler benchmark Sep 2026 USD 1,810/t (OMR 696/t) is the import-parity floor.', priceKind: 'wholesale', salesFraction: 0.95,
+    labourRef: [L('General manager', 1, 2500, true), L('Veterinarians & farm managers', 6, 1200, true), L('Farm workers', 60, 230, false), L('Processing line workers', 80, 250, false), L('Omani supervisors & QA', 20, 500, true), L('Sales, drivers & admin', 25, 450, true)], labourScaleExponent: 0.5,
+    maintenancePct: 0.03, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 20000, marketingPctRevenue: 0.03,
+    workingCapitalPct: 0.15, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'Closed, tunnel-ventilated houses with evaporative pads', trl: 9, selected: true, pros: 'Works in Oman summer heat, lower mortality', cons: 'High electricity use' },
+      { name: 'Multi-tier cage broiler systems', trl: 9, pros: 'More birds per m²', cons: 'Higher capex, welfare scrutiny' },
+      { name: 'Own feed mill + hatchery (full integration)', trl: 9, pros: 'Controls feed and chick cost', cons: 'Extra capital' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'feed', label: 'Imported grains', symbol: 'feed', col: 0, row: 0 }, { id: 'mill', label: 'Feed mill', symbol: 'crusher', col: 1, row: 0, equipment: 'X-101' },
+      { id: 'hat', label: 'Hatchery', symbol: 'process', col: 0, row: 1 }, { id: 'house', label: 'Broiler houses (35–40 days)', symbol: 'greenhouse', col: 2, row: 1 },
+      { id: 'sl', label: 'Slaughter & evisceration', symbol: 'process', col: 3, row: 1 }, { id: 'chill', label: 'Chilling', symbol: 'cooler', col: 4, row: 1, equipment: 'E-401' },
+      { id: 'cut', label: 'Cutting & packing', symbol: 'package', col: 5, row: 1 }, { id: 'frz', label: 'Blast freezer / cold store', symbol: 'storage', col: 6, row: 1 },
+      { id: 'cust', label: 'Retail & food service', symbol: 'customer', col: 7, row: 1 }, { id: 'rend', label: 'Rendering (feathers, offal)', symbol: 'dryer', col: 3, row: 2, equipment: 'D-301' },
+      { id: 'man', label: 'Manure → compost', symbol: 'waste', col: 2, row: 2 },
+    ], edges: [
+      { from: 'feed', to: 'mill' }, { from: 'mill', to: 'house', label: 'Feed' }, { from: 'hat', to: 'house', label: 'Chicks' }, { from: 'house', to: 'sl', label: 'Live birds' }, { from: 'sl', to: 'chill' },
+      { from: 'chill', to: 'cut' }, { from: 'cut', to: 'frz' }, { from: 'frz', to: 'cust' }, { from: 'sl', to: 'rend', label: 'By-products' }, { from: 'house', to: 'man', kind: 'waste' },
+    ] },
+    materialBalanceNote: 'Live weight ≈ 2.2 kg per bird, 72% dressing → ≈ 1.6 kg carcass. Feed conversion ratio ≈ 1.7. Mortality 3–5% (included in chick count).',
+    energyNote: 'Electricity ≈ 900 kWh per tonne – tunnel fans and evaporative cooling in summer, plus chilling and freezing.',
+    wastes: ['Manure and litter', 'Feathers, blood and offal', 'Processing wastewater'], environment: ['Odour and flies – buffer distance from housing', 'Wastewater (high BOD)', 'Biosecurity zones'], safety: ['Avian influenza biosecurity', 'Halal slaughter and food safety (HACCP)', 'Ammonia refrigeration'],
+    integration: ['Manure to compost or biogas', 'Feathers to protein meal', 'Solar PV to cut cooling cost'],
+    marketNotes: { demand: 'Oman produced about 62% of its poultry needs at end-2025; target above 74% by end-2026 (Ministry of Foreign Affairs).', competitors: 'A’Saffa Foods, Al Namaa Poultry, Sohar Poultry, Brazilian and GCC imports.', customers: 'Hypermarkets, restaurants, institutional catering.', channels: 'Direct-store delivery, distributors.', importExport: 'Import substitution – Brazil and Saudi Arabia supply much of the gap.', seasonality: 'Summer heat lowers bird performance; Ramadan demand peak.', risks: 'Imported feed price swings, disease outbreaks, competition from frozen imports.' },
+    preferredLocations: ['ibri', 'raysut_ic', 'buraimi', 'mazunah'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
+  {
+    id: 'flour_mill', name: 'Flour mill (wheat milling)', nameAr: 'مطحنة دقيق', sector: 'Food manufacturing – grain milling', kind: 'food',
+    keywords: ['flour', 'flour mill', 'wheat', 'milling', 'semolina', 'grain', 'grains', 'animal feed', 'طحين', 'دقيق', 'مطاحن', 'قمح'],
+    unit: 't', unitLong: 'tonnes flour', capacityRef: 100_000, capacityRange: [15_000, 500_000], operatingHours: 7200, utilisation: 0.85, rampUp: [0.7, 0.9], constructionYears: 2, capexPhasing: [0.5, 0.5], lifetime: 25,
+    capexBasis: 'factorial', factorPreset: 'solid', equipmentCostRef: 5_000_000, scaleExponent: 0.6, importedEquipmentShare: 0.9,
+    equipmentList: ['Grain intake & port silos', 'Cleaning (separators, scourers, optical sorters)', 'Tempering bins', 'Roller mills', 'Plansifters & purifiers', 'Flour blending & storage bins', 'Packing (bags, bulk tankers)', 'Bran pelletiser'],
+    costBasisNote: 'Delivered equipment ≈ USD 13 M for 100,000 t/yr flour. Engineering estimate. Silo storage for strategic reserves adds cost.',
+    landAreaRef: 40000, landScaleExponent: 0.6, landClass: 'medium',
+    rawMaterials: [{ name: 'Milling wheat', qtyPerUnit: 1.33, unit: 't', price: 148.4, importedShare: 1, basis: 'World Bank US HRW wheat Sep 2026 USD 347/t × 0.3845 = OMR 133.4/t, plus ≈ OMR 15/t freight and port charges (estimate). 75% extraction → 1.33 t wheat per t flour.' }],
+    electricityKwhPerUnit: 75, electricityTariff: 'nonres', waterM3PerUnit: 0.05, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 2, packagingPerUnit: 6, transportTonnesPerUnit: 1, market: 'domestic',
+    byProducts: [{ name: 'Bran & pollard (animal feed)', qtyPerUnit: 0.31, unit: 't', price: 60, basis: 'Feed-grade bran ≈ OMR 60/t (estimate; World Bank soybean meal USD 447/t is a protein-feed ceiling).' }],
+    price: 230, priceRange: [180, 300], priceBasis: 'Bulk bakery flour ≈ OMR 230/t ex-mill (estimate). Flour and bread prices in Oman are influenced by government support – check the current pricing rules with the Ministry of Commerce, Industry and Investment Promotion.', priceKind: 'producer (ex-works)', salesFraction: 0.95,
+    labourRef: [L('Mill manager', 1, 2500, true), L('Head miller & QC', 6, 1000, true), L('Operators', 30, 400, true), L('Maintenance', 10, 450, false), L('Logistics, sales & admin', 15, 600, true)], labourScaleExponent: 0.35,
+    maintenancePct: 0.025, insurancePct: 0.005, adminPctOfLabour: 0.2, licencesAnnual: 10000, marketingPctRevenue: 0.01,
+    workingCapitalPct: 0.2, startupPct: 0.02, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
+    technologies: [
+      { name: 'Roller milling with plansifters', trl: 9, selected: true, pros: 'Standard, high yield', cons: 'Imported wheat exposure' },
+      { name: 'Stone milling (whole-wheat niche)', trl: 9, pros: 'Premium product', cons: 'Small scale' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 'ship', label: 'Wheat vessel / port', symbol: 'feed', col: 0, row: 1 }, { id: 'silo', label: 'Grain silos', symbol: 'silo', col: 1, row: 1, equipment: 'S-101' },
+      { id: 'clean', label: 'Cleaning & sorting', symbol: 'filter', col: 2, row: 1, equipment: 'F-201' }, { id: 'temp', label: 'Tempering', symbol: 'mixer', col: 3, row: 1, equipment: 'M-301' },
+      { id: 'roll', label: 'Roller mills', symbol: 'crusher', col: 4, row: 1, equipment: 'X-401' }, { id: 'sift', label: 'Plansifters', symbol: 'filter', col: 5, row: 1, equipment: 'F-402' },
+      { id: 'bin', label: 'Flour bins', symbol: 'silo', col: 6, row: 1, equipment: 'S-501' }, { id: 'pack', label: 'Packing', symbol: 'package', col: 7, row: 1 }, { id: 'cust', label: 'Bakeries & retail', symbol: 'customer', col: 8, row: 1 },
+      { id: 'bran', label: 'Bran → feed', symbol: 'product', col: 5, row: 2 }, { id: 'scr', label: 'Screenings', symbol: 'waste', col: 2, row: 2 },
+    ], edges: [
+      { from: 'ship', to: 'silo' }, { from: 'silo', to: 'clean' }, { from: 'clean', to: 'temp' }, { from: 'temp', to: 'roll' }, { from: 'roll', to: 'sift' }, { from: 'sift', to: 'roll', label: 'Re-grind' },
+      { from: 'sift', to: 'bin' }, { from: 'bin', to: 'pack' }, { from: 'pack', to: 'cust' }, { from: 'sift', to: 'bran', label: 'By-product' }, { from: 'clean', to: 'scr', kind: 'waste' },
+    ] },
+    materialBalanceNote: '1.33 t wheat → 1.00 t flour + 0.31 t bran/pollard + 0.02 t screenings and moisture loss (75% extraction).',
+    energyNote: 'Electricity ≈ 75 kWh per tonne of flour (roller mills, pneumatic conveying).',
+    wastes: ['Screenings and dust'], environment: ['Dust emissions – bag filters'], safety: ['Dust explosion risk (ATEX zones)', 'Silo entry', 'Food safety and flour fortification rules'],
+    integration: ['Port-side location (Sohar, Salalah) cuts grain handling cost', 'Bran to local feed mills and poultry farms'],
+    marketNotes: { demand: 'Staple food; demand follows population. Strategic food-reserve policy favours local milling.', competitors: 'Oman Flour Mills, Salalah Mills, imports.', customers: 'Bakeries, food manufacturers, households.', channels: 'Bulk tankers, 50 kg and retail bags.', importExport: 'Wheat is imported; flour can be exported to the region.', seasonality: 'Ramadan peak.', risks: 'World wheat prices, government price regulation, thin milling margins.' },
+    preferredLocations: ['sohar_fz', 'salalah_fz', 'duqm'],
+    enabledPages: { pfd: true, layout: true, renewable: true, engineering: true },
+  },
 ];
 
 export function findTemplate(id: string): Template | undefined {
@@ -585,4 +799,44 @@ export function classifyByKeywords(text: string): { template: Template; score: n
   })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
+}
+
+export interface MyProduct { name: string; unit: string; price: number; capacity: number; equipmentCost: number; materialCost: number; kwhPerUnit: number; market: Template['market'] }
+
+/**
+ * Offline "define my own product": a new archetype from a base industry with the user's own figures.
+ * Per-unit utilities and packaging of the base are dropped (they are in the base's units); the user's
+ * material cost and electricity replace them. Staff, cost factors and the diagram come from the base.
+ */
+export function buildUserTemplate(base: Template, p: MyProduct): Template {
+  const cap = Math.max(1, p.capacity);
+  const imported = base.rawMaterials.length ? base.rawMaterials.reduce((s, r) => s + r.importedShare, 0) / base.rawMaterials.length : 0.5;
+  return {
+    ...base,
+    id: `user_${Date.now().toString(36)}`,
+    name: p.name.trim() || 'My product',
+    nameAr: p.name.trim() || base.nameAr,
+    keywords: [],
+    unit: p.unit.trim() || 'unit',
+    unitLong: p.unit.trim() || 'units',
+    capacityRef: cap,
+    capacityRange: [cap * 0.1, cap * 10],
+    pvMWpRef: undefined,
+    kind: base.kind === 'energy' ? 'process' : base.kind,
+    equipmentCostRef: Math.max(0, p.equipmentCost),
+    costBasisNote: `Delivered equipment cost entered by the user for ${cap.toLocaleString()} ${p.unit}/yr.`,
+    rawMaterials: p.materialCost > 0 ? [{ name: 'Materials & inputs (your figure)', qtyPerUnit: 1, unit: `per ${p.unit}`, price: p.materialCost, importedShare: imported, basis: 'Entered by the user.' }] : [],
+    electricityKwhPerUnit: Math.max(0, p.kwhPerUnit),
+    waterM3PerUnit: 0, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0, packagingPerUnit: 0, transportTonnesPerUnit: 0,
+    byProducts: [],
+    market: p.market,
+    price: p.price,
+    priceRange: [p.price * 0.7, p.price * 1.3],
+    priceBasis: 'Selling price entered by the user.',
+    taxRegime: undefined,
+    materialBalanceNote: 'Not available for a user-defined product – add your own mass balance.',
+    energyNote: `Electricity ${p.kwhPerUnit} kWh per ${p.unit} (your figure).`,
+    aiGenerated: undefined,
+    userDefined: { at: new Date().toISOString(), baseTemplateId: base.id },
+  };
 }

@@ -1,6 +1,6 @@
 # Omani economic database
 
-Files: `src/data/datapoints.json` (144 datapoints), `src/data/sources.json` (70 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.05c`.
+Files: `src/data/datapoints.json` (160 datapoints), `src/data/sources.json` (82 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (18 engineered archetypes). Database version `2026.12.05d`.
 
 ## Data classes
 
@@ -72,7 +72,7 @@ Not added because no credible source was found: salaries by job title (PayScale 
 - **Official sources added next to the advisers:** Invest Oman (Ministry of Commerce) for 15 % CIT, 5 % VAT and 100 % foreign ownership; ISSA (the international social security body) for Social Protection Fund rates; the CBO announcement for the repo rate; Omanoil and Al Maha (via Oman Observer) for the December 2026 diesel card price.
 - **New: Jan–Aug 2026 inflation 2.9 %** (NCSI, August 3.4 %). This is above the 2.6 % projection, and the sensitivity already tests +2 points.
 - **New: 44 world commodity prices** (World Bank Pink Sheet, September 2026 averages): crude oil, gas and LNG, coal, fertilisers, metals, precious metals, grains, oils, meat, fishmeal, cotton, rubber, timber. Shown on the Market page with OMR equivalents and a "Use as my price" button.
-- **Checked by an independent test (`tests/verify.test.ts`):** NPV from cash flows, IRR, WACC/CAPM, tax = rate × taxable income, holiday years, payback and net profit, for the showcase and all 13 archetypes.
+- **Checked by an independent test (`tests/verify.test.ts`):** NPV from cash flows, IRR, WACC/CAPM, tax = rate × taxable income, holiday years, payback and net profit, for the showcase and all 18 archetypes.
 
 Still sourced from advisers or news because the official page could not be read from here: tax law details (taxoman.gov.om has no rate table that can be fetched), the Social Protection Fund site, the CBO annual report, and NCSI tables (quoted via Oman Observer). No free official benchmark exists for polymers, ammonia, cement or steel, so the price table leaves them out.
 
@@ -98,3 +98,20 @@ These are shown in the app as requiring confirmation.
 The report goes to the Action summary and `data-check-report.json`. It does **not** change any value; a person reviews the flags and enters new versions on the *Database* page.
 
 **Not yet verified:** the build sandbox's network policy blocks these hosts, so the check has not been run end to end. It needs to run once on GitHub Actions to confirm.
+
+## Sector expansion (5 Dec 2026, DB 2026.12.05d)
+
+| Item | Value | Source |
+|---|---|---|
+| Petroleum income tax | 55 % (provisional, per EPSA; borne by the government out of its share) | PwC (reviewed 7 Jul 2026), Deloitte 2026 |
+| LNG company tax | 15 % used; higher LNG rate approved by Parliament in 2016 subject to Royal Decree – **not confirmed** | EY 2016; PwC |
+| PDO unit operating cost | USD 7.4/bbl (2024) | Oman Observer, PDO results |
+| Oman crude + condensate | 775,000 bbl/day (mid-2025) | US ITA Country Commercial Guide |
+| LNG liquefaction capex | USD 1,050/tpa greenfield lean gas (600–1,400; brownfield 700), 2018 money | OIES NG137 |
+| Liquefaction levelised cost, Middle East | 1.68 existing / 2.05 under construction / 2.41 proposed USD/MMBtu | GECF, May 2026 |
+| Ammonia fob Middle East | USD 799/t (May 2026) | Intratec |
+| Polypropylene raffia Middle East | USD 1,290/t (May 2026) | Intratec |
+| Food self-sufficiency (end-2025) | fish 146 %, dates 99 %, eggs 95 %, vegetables 77 %, poultry 62 %, red meat 45 % | Ministry of Foreign Affairs, Apr 2026 |
+| Case studies | Mazoon Dairy 650,000 L/day; A’Saffa 60 M birds/yr | Oman Observer 2026 |
+
+**Still estimates (no credible public figure found):** oil-field development cost per flowing barrel (USD 25,000 per bbl/d used), raw-milk farm-gate price, Omani ex-factory prices for milk, chicken and flour, chick price, LNG shipping to Asia (USD 1.5/MMBtu deducted). Polymer and ammonia prices after May 2026 are behind paywalls (Argus, ICIS, Platts).
