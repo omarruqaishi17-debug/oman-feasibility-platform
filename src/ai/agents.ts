@@ -376,9 +376,24 @@ Use the tools to get numbers from the deterministic engine; never compute NPV/IR
 // ---------------------------------------------------------------- 6. platform-wide assistant (chat widget)
 const STOP = new Set(['the', 'a', 'an', 'of', 'in', 'for', 'to', 'and', 'is', 'what', 'how', 'much', 'oman', 'omani', 'does', 'do', 'are', 'my', 'i', 'per', 'with', 'on', 'at', 'it', 'which', 'can', 'be']);
 
+const SYNONYMS: Record<string, string[]> = {
+  salary: ['wage', 'income', 'labour'], wage: ['salary', 'labour'], pay: ['wage', 'salary'], worker: ['labour', 'wage', 'permit'], staff: ['labour', 'wage'],
+  land: ['rent', 'lease'], price: ['rent', 'tariff', 'fee'], cost: ['fee', 'tariff', 'rent'], plot: ['land'], lease: ['land', 'rent'],
+  tax: ['vat', 'excise', 'cit'], taxes: ['tax'], incentive: ['holiday', 'exemption', 'zone'], incentives: ['holiday', 'exemption'],
+  visa: ['permit'], permit: ['visa', 'licence'], expat: ['expatriate', 'non-omani', 'permit'], foreigner: ['expat', 'foreign'], foreign: ['ownership', 'expat'],
+  ownership: ['foreign', 'invest'], company: ['registration', 'capital', 'llc'], register: ['registration'], setup: ['registration', 'capital'],
+  omanization: ['omanisation'], omanisation: ['omanization'], insurance: ['social'], pension: ['social'], electricity: ['elec', 'kwh'], power: ['elec'],
+  water: ['water'], gas: ['gas', 'mmbtu'], investor: ['tax'],
+};
+
 /** Keyword search over the cited database (datapoints with their sources, locations). Works offline. */
 export function searchDatabase(query: string, limit = 8) {
-  const words = query.toLowerCase().split(/[^a-z0-9؀-ۿ%]+/).filter((w) => w.length > 1 && !STOP.has(w));
+  const base = query.toLowerCase().split(/[^a-z0-9؀-ۿ%]+/).filter((w) => w.length > 1 && !STOP.has(w));
+  // Plurals and investor wording ("salaries", "land price", "visa") map onto the database's own terms.
+  const words = [...new Set(base.flatMap((w) => {
+    const stem = w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+    return [stem, ...(SYNONYMS[stem] ?? [])];
+  }))];
   const score = (text: string) => words.reduce((s, w) => s + (text.includes(w) ? (w.length > 3 ? 2 : 1) : 0), 0);
   const dps = allDatapoints()
     .map((d) => ({ d, s: score(`${d.id} ${d.label} ${d.category} ${d.notes ?? ''} ${d.method ?? ''}`.toLowerCase()) }))

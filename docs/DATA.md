@@ -1,6 +1,6 @@
 # Omani economic database
 
-Files: `src/data/datapoints.json` (70 datapoints), `src/data/sources.json` (44 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.03`.
+Files: `src/data/datapoints.json` (97 datapoints), `src/data/sources.json` (61 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.05`.
 
 ## Data classes
 
@@ -45,6 +45,26 @@ The *Data quality* score on the dashboard weights these classes from Official = 
 
 The full register, with URLs, is on the *Sources & verification* page and in `sources.json`.
 
+## Investor information (added 5 Dec 2026)
+
+Searchable by the assistant offline (for example "salary", "work permit", "land rent", "foreign ownership", "personal income tax").
+
+| Topic | Value | Source |
+|---|---|---|
+| Personal income tax | 5 % on income above OMR 42,000/yr, from 1 Jan 2028 (RD 56/2025) | EY, PwC, KPMG |
+| Excise | 100 % tobacco, energy drinks, pork, alcohol; 50 % carbonated/sweetened drinks | PwC Tax Summaries |
+| Municipal and tourism taxes | 3 % on rents, 5 % hotel occupancy, 4 % tourism tax on qualifying restaurants | PwC Tax Summaries |
+| Property transfer fee | 3 % of value; no property tax, no stamp duty | PwC Tax Summaries |
+| Social insurance | Omani employee 8 %; non-Omani employer 3 % (corrected from 1 %); expat savings scheme 9 % of basic from 19 Jul 2027 | PwC; Gulf News citing the Social Protection Fund |
+| Expat work permits | Base OMR 301 / 251 / 201 (categories 1–3), −30 % if Omanisation met, doubled if not; licence 24 months | Ministerial Decision 602/2025 via Oman Observer, Times of Oman |
+| Omanisation | Transport & logistics 20–50 % from 2025, ICT 50–100 % by 2026; reserved professions; at least one Omani per establishment | Oman Observer (MTCIT, MoL) |
+| Wages | 40 % of private-sector Omanis earn RO 325–400 (2024); expat private-sector household income RO 687.58/month | NCSI via Gulfbase and Oman Observer |
+| Foreign investment | 100 % foreign ownership outside the negative list; no minimum capital for LLC/SPC (SAOC OMR 500k) | KPMG 2026, Trowers 2026 |
+| Company setup | OMR 50–150 for a standard LLC (CR, Chamber, municipality); OMR 200–300 for all stages | Ministry of Commerce (tejarah.gov.om) |
+| Land | Duqm commercial/warehouse OMR 1.0/m²/yr, tourism 0.75, prime 2.0 (SEZAD 2019); PEIE estates from 0.25 (2013, old) | SEZAD; MEED |
+
+Not added because no credible source was found: salaries by job title (PayScale pages for Oman are built on a handful of profiles and give implausible ranges), land rents for Sohar Freezone, Salalah Free Zone and KOM (operators quote them per project), and office/warehouse rents.
+
 ## Known conflicts
 
 These are shown in the app as requiring confirmation.
@@ -53,7 +73,9 @@ These are shown in the app as requiring confirmation.
 2. **Customs duty.** PwC gives 5 % on most goods; trade.gov says "generally 5 %, up to 10 % or more". The engine uses 5 % on non-GCC imports.
 3. **Employer social insurance for Omani staff.** Older guides give 14.5 %; the Social Protection Law gives 15.5 % including the job-security fund. The engine uses 15.5 %.
 4. **Industrial gas price.** No general industrial tariff is published. The engine uses USD 5.41/MMBtu, the 2026 price under the IGC–OMIFCO agreement (USD 5.25 base from July 2025, +3 %/yr), with USD 7.1 (OMIFCO expansion feasibility study) as the upper bound (Oman Observer, 12 Jun 2026). IGC has said pricing is moving to value-based contracts. A project's real price is set in its own gas allocation agreement.
-5. **Omanisation targets.** These vary by sector and licence, and the sources disagree (OPAZ FAQ vs CMS 2019).
+5. **Non-Omani employer social insurance.** Deloitte 2026 lists 1 %; PwC (reviewed July 2026) lists 3 % (work injury, maternity, sick leave). The engine now uses 3 %.
+6. **Minimum capital.** The Ministry says it was removed for foreign investors; KPMG lists minimums for SAOC/SAOG/holding companies only. LLCs have none in both.
+7. **Omanisation targets.** These vary by sector and licence, and the sources disagree (OPAZ FAQ vs CMS 2019).
 
 ## Source monitoring
 

@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.03",
+ "dbVersion": "2026.12.05",
  "sources": [
   {
    "id": "deloitte2026",
@@ -462,6 +462,157 @@
    "retrieved": "2026-12-05",
    "kind": "international_agency",
    "retrievedInBuild": true
+  },
+  {
+   "id": "ey_pit_2025",
+   "title": "Oman to introduce personal income tax from January 2028 (Royal Decree 56/2025)",
+   "publisher": "EY Global Tax Alert",
+   "url": "https://www.ey.com/en_gl/technical/tax-alerts/oman-to-introduce-personal-income-tax-from-january-2028",
+   "published": "2025-07-08",
+   "retrieved": "2026-12-05",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "pwc_pit_2025",
+   "title": "Oman issues Personal Income Tax Law",
+   "publisher": "PwC Middle East Tax News",
+   "url": "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2025/oman-personal-income-tax-law.html",
+   "published": "2025-07-02",
+   "retrieved": "2026-12-05",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "pwc_ind_other",
+   "title": "Oman – Individual – Other taxes (social security contributions)",
+   "publisher": "PwC Worldwide Tax Summaries",
+   "url": "https://taxsummaries.pwc.com/oman/individual/other-taxes",
+   "published": "2026-07-07",
+   "retrieved": "2026-12-05",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "pwc_gcc_ss_2026",
+   "title": "GCC social security and employment updates",
+   "publisher": "PwC Middle East Tax News",
+   "url": "https://www.pwc.com/m1/en/services/tax/middle-east-tax-news-alerts/2026/gcc-social-security-employment-updates.html",
+   "published": "2026-08-27",
+   "retrieved": "2026-12-05",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "gulfnews_expat_savings_2026",
+   "title": "Oman introduces mandatory savings scheme for expat workers from July 2027",
+   "publisher": "Gulf News (citing the Social Protection Fund)",
+   "url": "https://gulfnews.com/world/gulf/oman/oman-introduces-mandatory-savings-scheme-for-expat-workers-from-july-2027-1.500736953",
+   "published": "2026-11-05",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "tot_permit_fees_2026",
+   "title": "Oman introduces tiered fee system for expat permits; firms lagging behind in Omanisation penalised",
+   "publisher": "Times of Oman",
+   "url": "https://timesofoman.com/article/168361-oman-introduces-tiered-fee-system-for-expat-permits-firms-lagging-behind-in-omanisation-penalised",
+   "published": "2026-02-16",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "observer_permit_30pct_2026",
+   "title": "Firms to get 30% discount on expat permit fees for meeting Omanisation targets (Ministerial Decision 602/2025)",
+   "publisher": "Oman Observer",
+   "url": "https://www.omanobserver.om/article/1184500/oman/labour/firms-to-get-30-discount-on-expat-permit-fees-for-meeting-omanisation-targets",
+   "published": "2026-02-16",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "gulfbase_ncsi_wages_2025",
+   "title": "65% of Omanis in private sector earn less than RO600 (NCSI 2024 data)",
+   "publisher": "Gulfbase (citing NCSI)",
+   "url": "https://www.gulfbase.com/news/65-omanis-in-private-sector-earn-less-than-ro600/210158",
+   "published": "2025-08-08",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "observer_expat_income_2026",
+   "title": "Salaries drive Oman expat income, food drives spending: Survey (NCSI Household Income & Expenditure Survey)",
+   "publisher": "Oman Observer (citing NCSI)",
+   "url": "https://www.omanobserver.om/ampArticle/1195741",
+   "published": "2026-09-07",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "observer_mtcit_omanisation_2024",
+   "title": "MTCIT announces new Omanisation targets",
+   "publisher": "Oman Observer",
+   "url": "https://www.omanobserver.om/article/1156289/oman/transport/mtcit-announces-new-omanisation-targets",
+   "published": "2024-07-14",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "observer_30_professions_2024",
+   "title": "30 new professions reserved for Omanis",
+   "publisher": "Oman Observer",
+   "url": "https://www.omanobserver.om/article/1156780/oman/labour/30-new-professions-reserved-for-omanis",
+   "published": "2024-07-24",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "kpmg_dbo_2026",
+   "title": "Doing Business in Oman 2026",
+   "publisher": "KPMG Oman",
+   "url": "https://assets.kpmg.com/content/dam/kpmgsites/om/pdf/doing-business-in-oman-26.pdf.coredownload.pdf",
+   "published": "2026-07-01",
+   "retrieved": "2026-12-05",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "trowers_fdi_2026",
+   "title": "FDI in Oman",
+   "publisher": "Trowers & Hamlins",
+   "url": "https://www.trowers.com/-/media/pdfs/2026/fdi-in-oman.pdf",
+   "published": "2026-03-01",
+   "retrieved": "2026-12-05",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "tejarah_setup_2025",
+   "title": "Starting a business in Oman: costs, procedures and incentives",
+   "publisher": "Ministry of Commerce, Industry and Investment Promotion",
+   "url": "https://tejarah.gov.om/en/media/news/kapdeds6capkqqvm4ufoayp1",
+   "published": "2025-12-25",
+   "retrieved": "2026-12-05",
+   "kind": "official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "meed_zones_2013",
+   "title": "Guide to economic zones in Oman",
+   "publisher": "MEED",
+   "url": "https://www.meed.com/economic-zones-in-oman/",
+   "published": "2013-10-29",
+   "retrieved": "2026-12-05",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "Old (2013); PEIE minimum rents only."
   }
  ]
 }

@@ -35,7 +35,7 @@ function linkify(text: string): ReactNode[] {
 
 function offlineAnswer(q: string): string {
   const r = searchDatabase(q, 6);
-  if (!r.datapoints.length && !r.locations.length) return 'AI is not connected, and the cited database has no entry matching these words. Try other keywords (for example “electricity tariff”, “VAT”, “minimum wage”, “Duqm land rent”), or open the Guide & glossary page.';
+  if (!r.datapoints.length && !r.locations.length) return 'AI is not connected, and the cited database has no entry matching these words. Try other keywords (for example “electricity tariff”, “VAT”, “salary”, “work permit”, “Duqm land rent”, “foreign ownership”), or open the Guide & glossary page.';
   const lines = r.datapoints.map((d) => `• ${d.label}: ${d.value} ${d.unit} (${d.dataClass}, verified ${d.verified}) – ${d.sources.map((s) => `${s.publisher}${s.url ? ' ' + s.url : ''}`).join('; ')}`);
   for (const l of r.locations) lines.push(`• ${l.name}: ${l.zoneType}, ${l.authority}; tax holiday ${l.taxHolidayYears} yr; customs ${l.customsExempt ? 'exempt' : 'payable'}; ${l.portKm} km to ${l.port}.`);
   return `AI is not connected, so here are the matching entries from the cited Omani database:\n${lines.join('\n')}`;
@@ -58,7 +58,7 @@ export default function ChatWidget() {
   const offline = !ai || ai.mode === 'offline';
   const suggestions = spec
     ? ['Explain my result in simple words', 'What is the current industrial electricity tariff in Oman?', 'Which location gives the best NPV for my project?', 'What happens if my selling price falls 10%?']
-    : ['How do I start a feasibility study here?', 'What is the corporate tax rate in Oman?', 'What incentives do free zones offer?', 'What is the minimum wage for Omanis?'];
+    : ['How do I start a feasibility study here?', 'What taxes will an investor pay in Oman?', 'What salaries do workers earn in Oman?', 'How much is land rent in Duqm?', 'What do expat work permits cost?'];
 
   const send = async (text: string) => {
     const q = text.trim();

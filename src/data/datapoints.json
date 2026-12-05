@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.03",
+ "dbVersion": "2026.12.05",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -216,15 +216,17 @@
   {
    "id": "ss.employer_expat",
    "label": "Social insurance – employer share for non-Omani employees",
-   "value": 0.01,
+   "value": 0.03,
    "unit": "fraction of salary",
    "cls": "official",
    "sources": [
-    "deloitte2026"
+    "pwc_other",
+    "pwc_ind_other"
    ],
-   "confidence": "medium",
-   "verified": "2026-12-03",
-   "category": "labour"
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "category": "labour",
+   "notes": "Work injury 1% + maternity 1% + sick leave 1% (PwC, reviewed July 2026). Earlier entry used 1% (work injury only). From 19 July 2027 add the 9% expat savings scheme (ss.expat_savings)."
   },
   {
    "id": "labour.minwage_omani",
@@ -482,7 +484,7 @@
    "label": "Project-finance spread over average loan rate",
    "value": 0.01,
    "unit": "fraction",
-   "low": 0.0,
+   "low": 0,
    "high": 0.025,
    "cls": "estimate",
    "sources": [
@@ -526,7 +528,7 @@
   {
    "id": "land.madayn",
    "label": "Madayn industrial land rent (first 5 years)",
-   "value": 1.0,
+   "value": 1,
    "unit": "OMR/m²/yr",
    "cls": "official",
    "sources": [
@@ -567,7 +569,7 @@
   {
    "id": "land.duqm_light",
    "label": "Duqm SEZ land lease – light industry / warehouse",
-   "value": 1.0,
+   "value": 1,
    "unit": "OMR/m²/yr",
    "cls": "official",
    "sources": [
@@ -595,8 +597,8 @@
    "label": "Free-zone industrial land rent (Sohar / Salalah / Al Mazunah / Khazaen) – estimate",
    "value": 1.5,
    "unit": "OMR/m²/yr",
-   "low": 1.0,
-   "high": 3.0,
+   "low": 1,
+   "high": 3,
    "cls": "estimate",
    "sources": [
     "eng_estimate"
@@ -762,7 +764,7 @@
   {
    "id": "wind.dhofar",
    "label": "Typical average wind speed – southern/coastal Dhofar",
-   "value": 5.0,
+   "value": 5,
    "unit": "m/s",
    "cls": "reference",
    "sources": [
@@ -988,7 +990,7 @@
   {
    "id": "macro.beta",
    "label": "Equity beta for a single-asset project (assumption)",
-   "value": 1.0,
+   "value": 1,
    "low": 0.8,
    "high": 1.4,
    "unit": "–",
@@ -1005,7 +1007,7 @@
    "id": "macro.size_premium",
    "label": "Small / illiquid project premium (assumption)",
    "value": 0.02,
-   "low": 0.0,
+   "low": 0,
    "high": 0.04,
    "unit": "fraction",
    "cls": "estimate",
@@ -1015,6 +1017,397 @@
    "confidence": "low",
    "verified": "2026-12-04",
    "category": "macro"
+  },
+  {
+   "id": "tax.pit_rate",
+   "label": "Personal income tax rate (from 1 Jan 2028)",
+   "value": 0.05,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "ey_pit_2025",
+    "pwc_pit_2025",
+    "kpmg_dbo_2026"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Royal Decree 56/2025. 5% on resident individuals' net income above the OMR 42,000 annual deduction. Most salaried staff will pay nothing. Effective 1 January 2028.",
+   "effective": "2028-01-01"
+  },
+  {
+   "id": "tax.pit_threshold",
+   "label": "Personal income tax – annual tax-free amount",
+   "value": 42000,
+   "unit": "OMR/yr",
+   "cls": "official",
+   "sources": [
+    "ey_pit_2025",
+    "pwc_pit_2025"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "A fixed OMR 42,000 is deducted from gross annual income (salary and other income) before the 5% applies."
+  },
+  {
+   "id": "tax.excise_100",
+   "label": "Excise tax – tobacco, energy drinks, pork, alcohol",
+   "value": 1,
+   "unit": "fraction of price",
+   "cls": "official",
+   "sources": [
+    "pwc_other"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Excise since 15 June 2019."
+  },
+  {
+   "id": "tax.excise_50",
+   "label": "Excise tax – carbonated and sugar-sweetened drinks",
+   "value": 0.5,
+   "unit": "fraction of price",
+   "cls": "official",
+   "sources": [
+    "pwc_other"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Sweetened drinks added 1 October 2020."
+  },
+  {
+   "id": "tax.municipal_rent",
+   "label": "Municipal tax on property rents",
+   "value": 0.03,
+   "unit": "fraction of rent",
+   "cls": "official",
+   "sources": [
+    "pwc_other"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Paid on leased commercial/residential property."
+  },
+  {
+   "id": "tax.municipal_hotel",
+   "label": "Municipal tax on hotel occupancy",
+   "value": 0.05,
+   "unit": "fraction of bill",
+   "cls": "official",
+   "sources": [
+    "pwc_other"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Leisure and cinema houses: 10%."
+  },
+  {
+   "id": "tax.tourism_restaurant",
+   "label": "Tourism tax – restaurants/cafés in tourist areas or franchises",
+   "value": 0.04,
+   "unit": "fraction of bill",
+   "cls": "official",
+   "sources": [
+    "pwc_other"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05"
+  },
+  {
+   "id": "tax.property_transfer",
+   "label": "Land and property transfer (registration) fee",
+   "value": 0.03,
+   "unit": "fraction of value",
+   "cls": "official",
+   "sources": [
+    "pwc_other"
+   ],
+   "category": "tax",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Paid to the Ministry of Housing. No annual property tax and no stamp duty in Oman."
+  },
+  {
+   "id": "ss.employee_omani",
+   "label": "Social insurance – employee share for Omani employees",
+   "value": 0.08,
+   "unit": "fraction of salary",
+   "cls": "official",
+   "sources": [
+    "pwc_ind_other"
+   ],
+   "category": "labour",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "7.5% pension + 0.5% job security. Deducted from the employee's salary."
+  },
+  {
+   "id": "ss.employer_omani_breakdown",
+   "label": "Social insurance – Omani employer components (PwC table)",
+   "value": 0.145,
+   "unit": "fraction of salary",
+   "cls": "official",
+   "sources": [
+    "pwc_ind_other",
+    "pwc_gcc_ss_2026"
+   ],
+   "category": "labour",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Pension 11% + work injury 1% + job security 0.5% + maternity 1% + sick leave 1% = 14.5%. Model uses 15.5% (ss.employer_omani) to stay conservative."
+  },
+  {
+   "id": "ss.expat_savings",
+   "label": "Expat end-of-service savings scheme – employer contribution (from 19 Jul 2027)",
+   "value": 0.09,
+   "unit": "fraction of basic salary",
+   "cls": "official",
+   "sources": [
+    "gulfnews_expat_savings_2026"
+   ],
+   "category": "labour",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Provident fund replaces gratuity for service from 19 July 2027 (Social Protection Fund, as reported). Employer pays 9% of basic salary monthly.",
+   "effective": "2027-07-19"
+  },
+  {
+   "id": "permit.cat1",
+   "label": "Expat work permit fee – Category 1 (senior/specialist), base",
+   "value": 301,
+   "unit": "OMR/permit",
+   "cls": "official",
+   "sources": [
+    "observer_permit_30pct_2026",
+    "tot_permit_fees_2026"
+   ],
+   "category": "permits",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Ministerial Decision 602/2025: -30% (≈ OMR 211) if the firm meets its Omanisation percentage; doubled if it does not. Licence valid 24 months (was 15)."
+  },
+  {
+   "id": "permit.cat2",
+   "label": "Expat work permit fee – Category 2 (technical/skilled), base",
+   "value": 251,
+   "unit": "OMR/permit",
+   "cls": "official",
+   "sources": [
+    "observer_permit_30pct_2026"
+   ],
+   "category": "permits",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "≈ OMR 176 with the 30% compliance discount; doubled if non-compliant."
+  },
+  {
+   "id": "permit.cat3",
+   "label": "Expat work permit fee – Category 3 (workers/labour), base",
+   "value": 201,
+   "unit": "OMR/permit",
+   "cls": "official",
+   "sources": [
+    "observer_permit_30pct_2026"
+   ],
+   "category": "permits",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "≈ OMR 141 with the 30% compliance discount; doubled if non-compliant."
+  },
+  {
+   "id": "permit.sme_riyada",
+   "label": "Expat work permit fee – Riyada-card SME, up to 5 workers",
+   "value": 100,
+   "unit": "OMR/permit",
+   "cls": "official",
+   "sources": [
+    "tejarah_setup_2025"
+   ],
+   "category": "permits",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "OMR 150 for 6–10 workers, provided at least one Omani is employed (MoL Decision 224/2022)."
+  },
+  {
+   "id": "permit.late_fine",
+   "label": "Late permit renewal fine",
+   "value": 10,
+   "unit": "OMR/month per worker",
+   "cls": "official",
+   "sources": [
+    "observer_permit_30pct_2026"
+   ],
+   "category": "permits",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Capped at OMR 500 per worker."
+  },
+  {
+   "id": "omanisation.transport_2025",
+   "label": "Omanisation target – transport & logistics (from 2025)",
+   "value": 0.2,
+   "unit": "fraction of workforce",
+   "cls": "official",
+   "sources": [
+    "observer_mtcit_omanisation_2024"
+   ],
+   "category": "labour",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Range 20–50% from 2025 depending on job, rising yearly toward 100%. ICT: 50–100% by 2026. MoL also reserves listed professions for Omanis and requires at least one Omani per establishment.",
+   "low": 0.2,
+   "high": 0.5
+  },
+  {
+   "id": "labour.omani_private_325_400",
+   "label": "Share of private-sector Omanis earning RO 325–400 per month (2024)",
+   "value": 0.4,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "gulfbase_ncsi_wages_2025"
+   ],
+   "category": "labour",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "138,632 of 348,866 insured private-sector Omanis (NCSI 2024). 16,172 earn RO 2,500 or more; 7,797 earn RO 2,000–2,500. Typical entry wage for Omani operators is near the RO 325 minimum."
+  },
+  {
+   "id": "labour.expat_private_income",
+   "label": "Average monthly income of an expatriate household, private sector",
+   "value": 687.58,
+   "unit": "OMR/month",
+   "cls": "official",
+   "sources": [
+    "observer_expat_income_2026"
+   ],
+   "category": "labour",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "NCSI Household Income & Expenditure Survey. Government-sector expat households: RO 1,667.97. All expat households: RO 717.15, of which salary RO 686.38. Role-by-role salary tables are not published by an official Omani source; enter role salaries from recruiter quotes."
+  },
+  {
+   "id": "invest.foreign_ownership",
+   "label": "Foreign ownership allowed in an Omani LLC (Foreign Capital Investment Law)",
+   "value": 1,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "kpmg_dbo_2026",
+    "trowers_fdi_2026"
+   ],
+   "category": "investment",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "Royal Decree 50/2019, in force January 2020: up to 100% foreign ownership except activities on the negative list (Ministerial Decision 209/2020, as amended)."
+  },
+  {
+   "id": "invest.min_capital_llc",
+   "label": "Minimum share capital – LLC / single-person company",
+   "value": 0,
+   "unit": "OMR",
+   "cls": "official",
+   "sources": [
+    "kpmg_dbo_2026",
+    "tejarah_setup_2025"
+   ],
+   "category": "investment",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "No minimum for LLC/SPC. Closed joint-stock (SAOC): OMR 500,000. Public (SAOG) and holding companies: OMR 2,000,000."
+  },
+  {
+   "id": "invest.registration_llc",
+   "label": "Company registration cost – standard LLC (CR, Chamber, municipality)",
+   "value": 100,
+   "unit": "OMR (one-off)",
+   "cls": "official",
+   "sources": [
+    "tejarah_setup_2025"
+   ],
+   "category": "investment",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Ministry quotes OMR 50–150 for a standard LLC, and OMR 200–300 for all mandatory stages of a small company. Municipal licence renewed yearly and can reach hundreds of rials.",
+   "low": 50,
+   "high": 300
+  },
+  {
+   "id": "invest.fz_ownership",
+   "label": "Free zone / SEZ: foreign ownership and minimum capital",
+   "value": 1,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "kpmg_dbo_2026",
+    "opaz_sohar"
+   ],
+   "category": "investment",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "New Free Zone Law (RD 38/2025): 100% foreign ownership, no minimum capital, customs exemption on goods into/out of the zone, relaxed Omanisation, no personal income tax in zones (Sohar FZ page)."
+  },
+  {
+   "id": "invest.duqm_usufruct",
+   "label": "Duqm SEZ land usufruct term",
+   "value": 50,
+   "unit": "years",
+   "cls": "official",
+   "sources": [
+    "tejarah_setup_2025"
+   ],
+   "category": "investment",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "Renewable for another 50 years."
+  },
+  {
+   "id": "land.duqm_commercial",
+   "label": "Duqm SEZ commercial / warehouse land rent",
+   "value": 1,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "sezad_costs"
+   ],
+   "category": "land",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "SEZAD table (2019): warehouse & stores 1.000, commercial 1.000, residential complexes 1.000, tourism 0.750, beach tourism 1.500, prime commercial-residential 2.000 OMR/m²/yr."
+  },
+  {
+   "id": "land.peie_estates_min",
+   "label": "Industrial estates (Rusayl, Sohar, Raysut, Nizwa, Buraimi) – minimum land rent (2013)",
+   "value": 0.25,
+   "unit": "OMR/m²/yr",
+   "cls": "official",
+   "sources": [
+    "meed_zones_2013"
+   ],
+   "category": "land",
+   "confidence": "low",
+   "verified": "2026-12-05",
+   "notes": "2013 MEED guide; Sur from 0.15. Old figure: check current Madayn price list (Madayn quotes OMR 1/m²/yr for the first 5 years, see land.madayn)."
+  },
+  {
+   "id": "utility.duqm_water_connection",
+   "label": "Duqm water connection fee (1-inch meter)",
+   "value": 40,
+   "unit": "OMR",
+   "cls": "official",
+   "sources": [
+    "sezad_costs"
+   ],
+   "category": "utility",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "½\" 10, ¾\" 20, 1\" 40, 2\" 100, 3\" 200 OMR; excludes meter and pipes."
   }
  ]
 }
