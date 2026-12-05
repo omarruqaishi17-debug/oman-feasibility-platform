@@ -92,6 +92,7 @@ export default function Home() {
   return (
     <div className="page">
       <section className={`hero${spec ? ' compact' : ''}`}>
+        <div className="hero-art" aria-hidden="true"><HeroScene /></div>
         <div className="hero-text">
           <div className="eyebrow on-dark">
             <span className="eyebrow-icon"><Icon name="home" size={16} /></span>
@@ -100,14 +101,13 @@ export default function Home() {
           <h1>{t('Oman Feasibility Platform')}</h1>
           <p className="hero-lead">{t('AI techno-economic assessment')}</p>
           <p className="hero-desc"><>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</></p>
-          <dl className="hero-stats">
-            <div><dt>{allDatapoints().length}</dt><dd>{t('cited Omani datapoints')}</dd></div>
-            <div><dt>{SOURCES.length}</dt><dd>{t('sources')}</dd></div>
-            <div><dt>{LOCATIONS.length}</dt><dd>{t('locations')}</dd></div>
-            <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
-          </dl>
         </div>
-        <div className="hero-art"><HeroScene /></div>
+        <dl className="hero-stats">
+          <div><dt>{allDatapoints().length}</dt><dd>{t('cited Omani datapoints')}</dd></div>
+          <div><dt>{SOURCES.length}</dt><dd>{t('sources')}</dd></div>
+          <div><dt>{LOCATIONS.length}</dt><dd>{t('locations')}</dd></div>
+          <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
+        </dl>
       </section>
 
       <Panel title="Step 1 – describe your idea" sub={ai ? ai.detail : 'Checking AI availability…'}>

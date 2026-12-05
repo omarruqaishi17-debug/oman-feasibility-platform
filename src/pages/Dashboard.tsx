@@ -6,6 +6,7 @@ import { t } from '../lib/i18n';
 import { useProject } from '../state';
 import { plainReading } from '../engine/insight';
 import { CashFlowChart, GroupBarChart } from '../ui/charts';
+import ByProductsPanel from '../ui/ByProducts';
 import { ClassBadge, Kpi, Note, PageHead, Panel, Spinner } from '../ui/components';
 
 export function decisionTone(cls: string): 'good' | 'warn' | 'bad' | 'info' {
@@ -92,6 +93,8 @@ export default function Dashboard() {
         <Kpi label="Break-even capacity" value={pct(k.breakEvenUtilisation, 0)} sub={k.breakEvenUnits === null ? '' : `${omr(k.breakEvenUnits)} ${i.unit}/yr`} />
         <Kpi label="Min DSCR" value={k.minDscr === null ? 'no debt' : k.minDscr.toFixed(2)} sub={`${pct(i.debtFraction, 0)} debt`} />
       </div>
+
+      <ByProductsPanel />
 
       <div className="grid g-21">
         <Panel title={t('Cash flow')} sub="Annual project free cash flow (unlevered) and cumulative position">

@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.05",
+ "dbVersion": "2026.12.05b",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -1408,6 +1408,37 @@
    "confidence": "medium",
    "verified": "2026-12-05",
    "notes": "½\" 10, ¾\" 20, 1\" 40, 2\" 100, 3\" 200 OMR; excludes meter and pipes."
+  },
+  {
+   "id": "fx.eur_usd",
+   "label": "Euro reference rate",
+   "value": 1.0989,
+   "unit": "USD/EUR",
+   "cls": "official",
+   "sources": [
+    "bdi_fx_20261117"
+   ],
+   "category": "macro",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "notes": "ECB reference rate, 17 Nov 2026. With the OMR peg (0.3845 OMR/USD): 1 EUR ≈ 0.4225 OMR."
+  },
+  {
+   "id": "byproduct.o2_industrial",
+   "label": "By-product oxygen – industrial market value",
+   "value": 80,
+   "low": 80,
+   "high": 100,
+   "unit": "EUR/t",
+   "cls": "reference",
+   "sources": [
+    "energiforsk_o2_2023",
+    "irena_o2_byproduct"
+   ],
+   "category": "byproduct",
+   "confidence": "low",
+   "verified": "2026-12-05",
+   "notes": "0.08–0.10 EUR/kg (Swedish industrial market). Sellable only with a nearby buyer (steel, refinery, wastewater, aquaculture) or pipeline; liquid-oxygen trucking is viable up to ~200–300 km, and air separation units compete at very low cost. Medical-grade oxygen sells far higher but needs purification and certification."
   }
  ]
 }

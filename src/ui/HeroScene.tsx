@@ -1,72 +1,98 @@
-/** Home-page illustration: an Omani coastal industrial estate at sunrise – Hajar ridges,
- *  a solar field, process columns and tanks, a port crane and the sea. Original artwork. */
+/** Home backdrop: the Omani coast before dawn – a starry night sky over a glowing horizon,
+ *  the silhouette of an industrial port (process columns, a flare, a crane, wind turbines,
+ *  a solar field) and its lights reflected in the sea. Original artwork, drawn as a full-bleed scene. */
+const STARS = Array.from({ length: 90 }, (_, k) => {
+  const x = (k * 137.508) % 1440;
+  const y = ((k * 71.3) % 380) + (k % 3) * 6;
+  return { x, y, r: k % 7 === 0 ? 1.6 : k % 3 === 0 ? 1.1 : 0.7, o: 0.25 + ((k * 13) % 60) / 100 };
+});
+
 export default function HeroScene() {
-  const wave = (y: number, o: number) => {
-    let d = `M-20 ${y}`;
-    for (let x = -20; x < 600; x += 40) d += ` q10 -5 20 0 t20 0`;
-    return <path d={d} fill="none" stroke="#6fc0ea" strokeWidth="2" strokeLinecap="round" opacity={o} />;
-  };
   return (
-    <svg className="hero-scene" viewBox="0 0 560 340" role="img" aria-label="Illustration: process plant, solar field and port on the Omani coast at sunrise" preserveAspectRatio="xMidYMax meet">
+    <svg className="hero-scene" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration: an Omani industrial port on the coast before dawn">
       <defs>
-        <radialGradient id="hs-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#f6b24a" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#f6b24a" stopOpacity="0" />
+        <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#050c1a" />
+          <stop offset="0.45" stopColor="#0c2340" />
+          <stop offset="0.72" stopColor="#1d4a72" />
+          <stop offset="0.86" stopColor="#4f7f9f" />
+          <stop offset="1" stopColor="#c99a6a" />
+        </linearGradient>
+        <radialGradient id="hs-dawn" cx="0.7" cy="1" r="0.6">
+          <stop offset="0" stopColor="#ffbf6b" stopOpacity="0.55" />
+          <stop offset="0.5" stopColor="#ff9a4a" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#ff9a4a" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="hs-sun" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffc76a" />
-          <stop offset="1" stopColor="#ec9a2a" />
-        </linearGradient>
         <linearGradient id="hs-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0f4a72" />
-          <stop offset="1" stopColor="#0a2c47" />
+          <stop offset="0" stopColor="#14314f" />
+          <stop offset="1" stopColor="#040a15" />
         </linearGradient>
-        <linearGradient id="hs-col" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#d6e6f2" />
+        <linearGradient id="hs-mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8fb6d0" stopOpacity="0" />
+          <stop offset="1" stopColor="#8fb6d0" stopOpacity="0.18" />
         </linearGradient>
       </defs>
-      <circle cx="372" cy="150" r="150" fill="url(#hs-glow)" />
-      <circle cx="372" cy="150" r="72" fill="url(#hs-sun)" />
+      <rect width="1440" height="720" fill="url(#hs-sky)" />
+      <g fill="#ffffff">
+        {STARS.map((s, k) => (
+          <circle key={k} cx={s.x} cy={s.y} r={s.r} opacity={s.o} />
+        ))}
+      </g>
+      <rect y="300" width="1440" height="300" fill="url(#hs-dawn)" />
       {/* Hajar ridges */}
-      <path d="M0 210 L48 178 L86 196 L132 150 L176 186 L214 168 L262 204 L310 172 L356 198 L402 160 L452 192 L500 170 L560 196 V270 H0Z" fill="#1c4b70" opacity="0.9" />
-      <path d="M0 236 L60 214 L110 228 L170 204 L236 230 L300 212 L370 232 L440 214 L500 228 L560 216 V270 H0Z" fill="#153d5d" />
-      {/* solar field */}
-      <g fill="#2b7fb5" stroke="#8fd0f2" strokeWidth="1">
-        {[0, 1, 2, 3].map((r) =>
-          [0, 1, 2].map((c) => <path key={`${r}${c}`} d={`M${18 + c * 44 + r * 6} ${262 - r * 9} l36 0 l-6 -7 l-36 0Z`} />),
-        )}
+      <path d="M0 520 L90 470 L170 492 L260 440 L350 480 L440 452 L540 498 L620 470 L700 505 L1440 505 L1440 560 L0 560Z" fill="#183450" opacity="0.75" />
+      <path d="M760 505 L860 462 L930 488 L1010 450 L1100 486 L1190 458 L1290 494 L1360 470 L1440 488 L1440 560 L760 560Z" fill="#1b3a58" opacity="0.6" />
+      <rect y="440" width="1440" height="130" fill="url(#hs-mist)" />
+      {/* industrial skyline */}
+      <g fill="#071426">
+        <rect x="0" y="548" width="1440" height="30" />
+        {/* solar field */}
+        {Array.from({ length: 14 }, (_, k) => (
+          <path key={`pv${k}`} d={`M${40 + k * 30} 560 l22 -10 l6 0 l-22 10z`} />
+        ))}
+        {/* tanks */}
+        <path d="M520 560 v-26 a34 8 0 0 1 68 0 v26z" />
+        <path d="M600 560 v-20 a26 6 0 0 1 52 0 v20z" />
+        {/* columns */}
+        <rect x="680" y="440" width="16" height="120" rx="7" />
+        <rect x="706" y="470" width="20" height="90" rx="9" />
+        <rect x="738" y="410" width="12" height="150" rx="6" />
+        <path d="M676 486h56M676 520h56M734 452h20M734 498h20" stroke="#071426" strokeWidth="3" />
+        {/* flare stack */}
+        <rect x="790" y="380" width="5" height="180" />
+        <path d="M792.5 362 c-6 8 -4 14 0 18 c4 -4 6 -10 0 -18z" fill="#ffb347" />
+        {/* port crane */}
+        <path d="M940 560 v-120 h6 v120z M900 446 h150 v6 h-150z M946 440 l-30 -24 h6 l30 24z M1040 452 v24 h-3 v-24z" />
+        <rect x="1030" y="476" width="18" height="12" />
+        {/* stacked containers */}
+        <path d="M980 560 v-22 h44 v22z M1060 560 v-34 h52 v34z M1118 560 v-16 h40 v16z" />
+        {/* wind turbines */}
+        {[1230, 1300, 1370].map((x, k) => (
+          <g key={x} transform={`translate(${x} ${470 + k * 6})`}>
+            <rect x="-2" y="0" width="4" height={90 - k * 6} />
+            <path d="M0 0 L-3 -38 L3 -38Z M0 0 L32 18 L29 23Z M0 0 L-32 18 L-29 23Z" transform={`rotate(${k * 25})`} />
+            <circle r="3.5" />
+          </g>
+        ))}
       </g>
-      {/* pipe rack */}
-      <path d="M196 238 H420 M196 246 H420" stroke="#9fc3dc" strokeWidth="2.2" />
-      {/* process columns */}
-      <g fill="url(#hs-col)">
-        <path d="M226 270V196a11 11 0 0 1 22 0v74Z" />
-        <path d="M262 270V160a13 13 0 0 1 26 0v110Z" />
-        <path d="M302 270V118a12 12 0 0 1 24 0v152Z" />
-        <rect x="340" y="214" width="58" height="56" rx="6" />
-        <ellipse cx="369" cy="214" rx="29" ry="7" fill="#eef5fa" />
+      {/* plant lights */}
+      <g fill="#ffd28a">
+        {[[688, 452], [716, 482], [744, 424], [744, 470], [943, 452], [1039, 470], [552, 540], [626, 546], [688, 500], [1086, 534]].map(([x, y], k) => (
+          <circle key={k} cx={x} cy={y} r="2.2" opacity="0.9" />
+        ))}
       </g>
-      <path d="M248 214h14M288 186h14M326 230h14" stroke="#ffffff" strokeWidth="3" />
-      <g stroke="#0f3f63" strokeWidth="1.4" opacity="0.5">
-        <path d="M262 190h26M262 214h26M262 238h26M302 150h24M302 180h24M302 210h24M302 240h24M226 222h22M226 246h22" />
+      {/* sea and reflections */}
+      <rect y="578" width="1440" height="142" fill="url(#hs-sea)" />
+      <g stroke="#ffcf8a" strokeLinecap="round" opacity="0.5">
+        <path d="M680 596 h60 M700 612 h34 M712 628 h18" strokeWidth="2" />
+        <path d="M930 600 h40 M940 616 h22" strokeWidth="2" />
+        <path d="M780 592 h26 M786 606 h14" strokeWidth="2" stroke="#ffb347" />
       </g>
-      {/* flare stack */}
-      <path d="M205 270V150" stroke="#d6e6f2" strokeWidth="4" />
-      <path d="M205 146c-5-8 2-12 0-20 6 6 7 13 0 20Z" fill="#ffb648" />
-      {/* port crane */}
-      <g stroke="#f2a93b" strokeWidth="4" strokeLinejoin="round" fill="none">
-        <path d="M468 272V150M492 272V150M468 150H492M462 150L540 150M480 150V128L462 150M480 128L540 150" />
-        <path d="M468 190L492 220M492 190L468 220" strokeWidth="2.5" />
+      <g stroke="#9cc8e8" strokeOpacity="0.16" strokeWidth="1.4">
+        {Array.from({ length: 9 }, (_, k) => (
+          <path key={k} d={`M${(k * 173) % 1300} ${600 + k * 13} h${120 + (k % 3) * 60}`} />
+        ))}
       </g>
-      <path d="M520 150v44" stroke="#f2a93b" strokeWidth="1.5" />
-      <rect x="512" y="194" width="16" height="10" fill="#e8f1f8" />
-      {/* ground and sea */}
-      <rect x="0" y="268" width="560" height="10" fill="#0e3452" />
-      <rect x="0" y="278" width="560" height="62" fill="url(#hs-sea)" />
-      {wave(294, 0.9)}
-      {wave(312, 0.55)}
-      {wave(330, 0.3)}
     </svg>
   );
 }

@@ -91,7 +91,7 @@ export function location(id: string): Location {
 
 /** Freshness rules by category: days after verification when a value should be re-checked. */
 export const FRESHNESS_DAYS: Record<string, number> = {
-  tax: 180, utility: 365, fuel: 31, macro: 92, labour: 365, land: 365, logistics: 180, construction: 365, renewable: 730, environment: 1825, permits: 365, investment: 365,
+  tax: 180, utility: 365, fuel: 31, macro: 92, labour: 365, land: 365, logistics: 180, construction: 365, renewable: 730, environment: 1825, permits: 365, investment: 365, byproduct: 730,
 };
 
 export function freshness(d: DataPoint, today = new Date()): { ageDays: number; status: 'fresh' | 'due' | 'stale'; limit: number } {

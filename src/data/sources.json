@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.05",
+ "dbVersion": "2026.12.05b",
  "sources": [
   {
    "id": "deloitte2026",
@@ -613,6 +613,37 @@
    "kind": "news_of_official",
    "retrievedInBuild": true,
    "notes": "Old (2013); PEIE minimum rents only."
+  },
+  {
+   "id": "energiforsk_o2_2023",
+   "title": "Potential use and market of oxygen as a by-product from hydrogen production (Report 2023:937)",
+   "publisher": "Energiforsk (IVL / SWECO)",
+   "url": "https://energiforsk.se/media/32358/potential-use-and-market-of-oxygen-as-a-by-product-from-hydrogen-production-energiforskrapport-2023-937.pdf",
+   "published": "2023-03-01",
+   "retrieved": "2026-12-05",
+   "kind": "peer_reviewed",
+   "retrievedInBuild": true,
+   "notes": "Industrial oxygen 0.08–0.10 EUR/kg (Swedish market, recent years); 8 kg O2 per kg H2; liquid-oxygen trucking viable up to ~200–300 km; buyers: steel, wastewater, aquaculture, medical (higher purity)."
+  },
+  {
+   "id": "irena_o2_byproduct",
+   "title": "Sale of electrolysis by-products (oxygen and heat)",
+   "publisher": "IRENA",
+   "url": "https://www.irena.org/Innovation-landscape-for-smart-electrification/Power-to-hydrogen/30-Sale-of-electrolysis-by-products-oxygen-and-heat",
+   "retrieved": "2026-12-05",
+   "kind": "international_agency",
+   "retrievedInBuild": true,
+   "notes": "Electrolysers selling oxygen face strong competition from air separation units that produce oxygen at a very low price."
+  },
+  {
+   "id": "bdi_fx_20261117",
+   "title": "Euro foreign exchange reference rates as of 17 Nov 2026",
+   "publisher": "Banca d'Italia (ECB reference rates)",
+   "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261117",
+   "published": "2026-11-17",
+   "retrieved": "2026-12-05",
+   "kind": "official",
+   "retrievedInBuild": true
   }
  ]
 }

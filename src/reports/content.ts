@@ -1,3 +1,4 @@
+import { assessByProducts } from '../engine/byproducts';
 // Report content model shared by the PDF and Word generators, so both say exactly the same thing.
 import { deterministicNarrative } from '../ai/agents';
 import { CLASS_LABEL, DB_VERSION, source } from '../data/db';
@@ -126,6 +127,14 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
       title: 'Operating expenditure',
       paras: [`Steady state, base-year prices. Variable ${full(r.opex.variableAnnual)} OMR/yr; fixed ${full(r.opex.fixedAnnual)} OMR/yr; by-product credit ${full(r.opex.byProductCredit)} OMR/yr.`],
       tables: [{ head: ['Cost item', 'OMR/yr'], rows: [...r.opex.variable.filter((v) => v.annual).map((v) => [v.label, full(v.annual)]), ...r.opex.fixed.filter((v) => v.annual).map((v) => [v.label, full(v.annual)])] }],
+    });
+  }
+  if (on('opex') && i.byProducts.length) {
+    const bp = assessByProducts(i);
+    S.push({
+      title: 'By-products',
+      paras: [`Sold by-products add ${full(bp.totalRevenue)} OMR/yr and ${full(bp.totalNpvAdded)} OMR to NPV. Potential sales that need a buyer are shown but not counted.`],
+      tables: [{ head: ['By-product', 'Quantity/yr', 'Status', 'Price (OMR/unit)', 'Revenue (OMR/yr)', 'NPV effect (OMR)'], rows: bp.rows.map((x) => [x.name, `${full(x.qtyPerYear)} ${x.unit}`, x.verdict === 'counted' ? 'Sellable, counted' : x.verdict === 'buyer_needed' ? 'Sellable with a buyer (not counted)' : 'Not sellable', x.verdict === 'buyer_needed' && x.marketPrice ? `${x.marketPrice.toFixed(1)}–${x.marketPriceHigh!.toFixed(1)} (market)` : x.price.toFixed(2), x.verdict === 'buyer_needed' ? `potential ${full(x.potentialRevenue ?? 0)}` : full(x.revenuePerYear), x.verdict === 'buyer_needed' ? `potential ${full(x.potentialNpv ?? 0)}` : full(x.npvAdded)]) }],
     });
   }
   if (on('financial')) {

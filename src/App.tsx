@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, type ComponentType } from 'react';
 import { t } from './lib/i18n';
 import { useApp, type PageId } from './state';
 import { ErrorBoundary, Seg, Spinner } from './ui/components';
-import { LogoMark } from './ui/Logo';
+import { LogoLockup, LogoMark } from './ui/Logo';
 import { Icon } from './ui/icons';
 import { NAV, JOURNEY, groupOf, itemOf, journeyStep } from './nav';
 import { decisionTone } from './pages/Dashboard';
@@ -58,11 +58,17 @@ export default function App() {
     <div className={`app${mobileOpen ? ' mobile-open' : ''}`}>
       <aside className="sidebar" aria-label="Navigation">
         <div className="brand">
-          <LogoMark size={40} />
-          <div className="brand-text">
-            <div className="brand-name">{t('Oman Feasibility Platform')}</div>
-            <div className="brand-sub">{t('AI techno-economic assessment')}</div>
-          </div>
+          {lang === 'ar' ? (
+            <>
+              <LogoMark size={40} />
+              <div className="brand-text">
+                <div className="brand-name">{t('Oman Feasibility Platform')}</div>
+                <div className="brand-sub">{t('AI techno-economic assessment')}</div>
+              </div>
+            </>
+          ) : (
+            <LogoLockup size={40} sub={t('AI techno-economic assessment')} />
+          )}
           <button className="side-close show-mobile" onClick={() => setMobileOpen(false)} aria-label="Close menu">
             <Icon name="close" />
           </button>

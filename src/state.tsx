@@ -60,7 +60,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<ProjectSpec[]>([]);
   const [page, setPage] = useState<PageId>(() => getPref<PageId>('page', 'home'));
   const [lang, setLangState] = useState<Lang>(() => getPref<Lang>('lang', 'en'));
-  const [theme, setThemeState] = useState<Theme>(() => getPref<Theme>('theme', 'system'));
+  const [theme, setThemeState] = useState<Theme>(() => getPref<Theme>('theme.v2', 'dark'));
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [storageMode, setStorageMode] = useState<StorageMode>('local');
   const [saved, setSaved] = useState(true);
@@ -224,7 +224,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     theme,
     setTheme: (t) => {
       setThemeState(t);
-      setPref('theme', t);
+      setPref('theme.v2', t);
     },
     ai,
     storageMode,
