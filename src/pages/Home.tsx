@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { classifyIdea, type Classification } from '../ai/agents';
 import { DB_VERSION, LOCATIONS, SOURCES, allDatapoints } from '../data/db';
 import HeroScene from '../ui/HeroScene';
+import { lazy, Suspense } from 'react';
+const Plant3D = lazy(() => import('../ui/Plant3D'));
 import { SHOWCASE_ID, showcaseAmmonia } from '../data/showcase';
 import { Icon } from '../ui/icons';
 import { TEMPLATES, findTemplate } from '../data/templates';
@@ -108,6 +110,19 @@ export default function Home() {
           <div><dt>{LOCATIONS.length}</dt><dd>{t('locations')}</dd></div>
           <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
         </dl>
+      </section>
+
+      <section className="plant3d-wrap" aria-labelledby="plant3d-title">
+        <div className="plant3d-head">
+          <div>
+            <div className="eyebrow">From flowsheet to plant</div>
+            <h2 id="plant3d-title">Green ammonia plant, assembled in 3D</h2>
+          </div>
+          <p className="small muted">The showcase project, built equipment by equipment from its process simulation. Rotate it, zoom in, and pick a process area to highlight it.</p>
+        </div>
+        <Suspense fallback={<div className="plant3d-stage plant3d-loading">Loading the 3D model…</div>}>
+          <Plant3D />
+        </Suspense>
       </section>
 
       <Panel title="Step 1 – describe your idea" sub={ai ? ai.detail : 'Checking AI availability…'}>
