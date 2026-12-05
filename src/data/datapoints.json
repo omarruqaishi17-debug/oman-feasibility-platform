@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.05b",
+ "dbVersion": "2026.12.05c",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -8,12 +8,13 @@
    "unit": "fraction",
    "cls": "official",
    "sources": [
+    "investoman_why",
     "pwc_cit",
     "deloitte2026"
    ],
    "appliesTo": "All companies except qualifying SMEs and petroleum",
    "confidence": "high",
-   "verified": "2026-12-03",
+   "verified": "2026-12-05",
    "category": "tax"
   },
   {
@@ -51,12 +52,13 @@
    "unit": "fraction",
    "cls": "official",
    "sources": [
+    "investoman_why",
     "pwc_other",
     "deloitte2026"
    ],
    "notes": "Zero-rated: exports, oil/gas & derivatives, supplies to/within free zones, basic foods, medicines. Exempt: financial services, healthcare, education, residential rent, undeveloped land, local passenger transport.",
    "confidence": "high",
-   "verified": "2026-12-03",
+   "verified": "2026-12-05",
    "category": "tax"
   },
   {
@@ -206,11 +208,12 @@
    "unit": "fraction of salary",
    "cls": "official",
    "sources": [
+    "issa_oman_2024",
     "deloitte2026"
    ],
-   "notes": "13.5% (old age, disability, death) + 1% occupational injury + 1% Job Security Fund. PwC lists 14.5% employer total; difference is the JSF.",
+   "notes": "13.5% (old age, disability, death) + 1% occupational injury + 1% Job Security Fund. PwC lists 14.5% employer total; difference is the JSF. Contributions are capped at a salary of OMR 3,000/month (ISSA).",
    "confidence": "medium",
-   "verified": "2026-12-03",
+   "verified": "2026-12-05",
    "category": "labour"
   },
   {
@@ -254,7 +257,7 @@
    "sources": [
     "eng_estimate"
    ],
-   "method": "Typical GCC employer practice; verify with HR quotations.",
+   "method": "Typical GCC employer practice; verify with HR quotations. From 19 July 2027 the 9% expatriate savings scheme (ss.expat_savings) replaces end-of-service gratuity, so it sits inside this overhead rather than on top of it.",
    "confidence": "low",
    "verified": "2026-12-03",
    "category": "labour"
@@ -379,38 +382,39 @@
    "unit": "OMR/L",
    "cls": "official",
    "sources": [
+    "observer_diesel_card_2026",
     "observer_diesel_2026"
    ],
    "effective": "2026-12-01",
-   "notes": "Card price 0.258 OMR/L for eligible registered vehicles. Industrial/commercial users without a card pay the non-subsidised price (monthly).",
+   "notes": "Card price 0.258 OMR/L for eligible registered vehicles. Industrial/commercial users without a card pay the non-subsidised price (monthly). Vehicles with the National Diesel Subsidy Card pay 258 baisa/L from 1 Dec 2026; companies without the card pay the non-subsidised price.",
    "confidence": "high",
-   "verified": "2026-12-03",
+   "verified": "2026-12-05",
    "category": "fuel"
   },
   {
    "id": "fuel.m91",
-   "label": "Petrol M91 (Nov 2026)",
+   "label": "Petrol M91 pump price (December 2026)",
    "value": 0.229,
    "unit": "OMR/L",
    "cls": "market",
    "sources": [
-    "yalla_fuel_nov2026"
+    "yalla_fuel_dec2026"
    ],
    "confidence": "medium",
-   "verified": "2026-12-03",
+   "verified": "2026-12-05",
    "category": "fuel"
   },
   {
    "id": "fuel.m95",
-   "label": "Petrol M95 (Nov 2026)",
+   "label": "Petrol M95 pump price (December 2026)",
    "value": 0.239,
    "unit": "OMR/L",
    "cls": "market",
    "sources": [
-    "yalla_fuel_nov2026"
+    "yalla_fuel_dec2026"
    ],
    "confidence": "medium",
-   "verified": "2026-12-03",
+   "verified": "2026-12-05",
    "category": "fuel"
   },
   {
@@ -454,17 +458,18 @@
   },
   {
    "id": "macro.policy_rate",
-   "label": "CBO policy rate (end-December 2025)",
-   "value": 0.0425,
+   "label": "CBO repo (policy) rate",
+   "value": 0.045,
    "unit": "fraction",
    "cls": "official",
    "sources": [
-    "observer_cbo_2025"
+    "observer_cbo_repo_2026"
    ],
-   "notes": "Search results indicate a later 2026 hike to 4.5%; not verified (source blocked).",
-   "confidence": "medium",
-   "verified": "2026-12-03",
-   "category": "macro"
+   "notes": "Raised from 4.25% to 4.5% effective 17 Sep 2026, following the US Federal Reserve (OMR is pegged to the USD).",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "category": "macro",
+   "effective": "2026-09-17"
   },
   {
    "id": "macro.loan_rate",
@@ -498,18 +503,18 @@
   {
    "id": "macro.cost_of_equity",
    "label": "Cost of equity (CAPM build-up)",
-   "value": 0.1333,
+   "value": 0.1358,
    "unit": "fraction",
    "low": 0.1,
    "high": 0.16,
    "cls": "reference",
    "sources": [
     "damodaran_ctryprem_2026",
-    "observer_cbo_2025"
+    "observer_cbo_repo_2026"
    ],
-   "method": "r_e = r_f + β·ERP_Oman + size premium = 4.25% (CBO policy rate; OMR pegged to USD) + 1.0 × 7.08% (Damodaran Jan 2026 total ERP for Oman) + 2.0% (small/illiquid project premium, estimate) = 13.33%.",
+   "method": "r_e = r_f + β·ERP_Oman + size premium = 4.50% (CBO repo rate, Sep 2026; OMR pegged to USD) + 1.0 × 7.08% (Damodaran Jan 2026 total ERP for Oman) + 2.0% (small/illiquid project premium, estimate) = 13.58%.",
    "confidence": "medium",
-   "verified": "2026-12-04",
+   "verified": "2026-12-05",
    "category": "macro"
   },
   {
@@ -1140,6 +1145,7 @@
    "unit": "fraction of salary",
    "cls": "official",
    "sources": [
+    "issa_oman_2024",
     "pwc_ind_other"
    ],
    "category": "labour",
@@ -1154,6 +1160,7 @@
    "unit": "fraction of salary",
    "cls": "official",
    "sources": [
+    "issa_oman_2024",
     "pwc_ind_other",
     "pwc_gcc_ss_2026"
    ],
@@ -1299,6 +1306,7 @@
    "unit": "fraction",
    "cls": "official",
    "sources": [
+    "investoman_why",
     "kpmg_dbo_2026",
     "trowers_fdi_2026"
    ],
@@ -1439,6 +1447,680 @@
    "confidence": "low",
    "verified": "2026-12-05",
    "notes": "0.08–0.10 EUR/kg (Swedish industrial market). Sellable only with a nearby buyer (steel, refinery, wastewater, aquaculture) or pipeline; liquid-oxygen trucking is viable up to ~200–300 km, and air separation units compete at very low cost. Medical-grade oxygen sells far higher but needs purification and certification."
+  },
+  {
+   "id": "macro.inflation_2026_ytd",
+   "label": "Oman CPI inflation, Jan–Aug 2026 average (NCSI)",
+   "value": 0.029,
+   "unit": "fraction",
+   "cls": "official",
+   "sources": [
+    "observer_cbo_repo_2026"
+   ],
+   "category": "macro",
+   "confidence": "medium",
+   "verified": "2026-12-05",
+   "notes": "August 2026: 3.4% year on year. Higher than the 2.6% CBO projection; the escalation range (1–2.6%) is kept, and the sensitivity tests +2 points."
+  },
+  {
+   "id": "commodity.brent",
+   "label": "Crude oil, Brent (world price, Sep 2026)",
+   "value": 116.8,
+   "unit": "USD/bbl",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.dubai",
+   "label": "Crude oil, Dubai (Oman benchmark family) (world price, Sep 2026)",
+   "value": 93.3,
+   "unit": "USD/bbl",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "Gulf crude marker; Oman crude trades on the DME/GME Oman contract, close to Dubai."
+  },
+  {
+   "id": "commodity.wti",
+   "label": "Crude oil, WTI (world price, Sep 2026)",
+   "value": 96.9,
+   "unit": "USD/bbl",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.gas_us",
+   "label": "Natural gas, US Henry Hub (world price, Sep 2026)",
+   "value": 2.95,
+   "unit": "USD/MMBtu",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.gas_eu",
+   "label": "Natural gas, Europe TTF (world price, Sep 2026)",
+   "value": 25.42,
+   "unit": "USD/MMBtu",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.lng_japan",
+   "label": "LNG, Japan (world price, Sep 2026)",
+   "value": 14.25,
+   "unit": "USD/MMBtu",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.coal_aus",
+   "label": "Coal, Australia (world price, Sep 2026)",
+   "value": 147.1,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.coal_sa",
+   "label": "Coal, South Africa (world price, Sep 2026)",
+   "value": 98.2,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.urea",
+   "label": "Urea (E. Europe, bulk) (world price, Sep 2026)",
+   "value": 407.5,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.dap",
+   "label": "DAP fertiliser (world price, Sep 2026)",
+   "value": 800.6,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.tsp",
+   "label": "TSP fertiliser (world price, Sep 2026)",
+   "value": 690,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.potash",
+   "label": "Potassium chloride (world price, Sep 2026)",
+   "value": 367.5,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.phosrock",
+   "label": "Phosphate rock (world price, Sep 2026)",
+   "value": 170,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.aluminium",
+   "label": "Aluminium (LME) (world price, Sep 2026)",
+   "value": 3283,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.copper",
+   "label": "Copper (LME) (world price, Sep 2026)",
+   "value": 14474,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.iron_ore",
+   "label": "Iron ore, 62% Fe fines (world price, Sep 2026)",
+   "value": 97.7,
+   "unit": "USD/dmt",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.lead",
+   "label": "Lead (world price, Sep 2026)",
+   "value": 1873,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.nickel",
+   "label": "Nickel (world price, Sep 2026)",
+   "value": 16324,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.tin",
+   "label": "Tin (world price, Sep 2026)",
+   "value": 53712,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.zinc",
+   "label": "Zinc (world price, Sep 2026)",
+   "value": 4021,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.gold",
+   "label": "Gold (world price, Sep 2026)",
+   "value": 4319,
+   "unit": "USD/troy oz",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.silver",
+   "label": "Silver (world price, Sep 2026)",
+   "value": 64.6,
+   "unit": "USD/troy oz",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.platinum",
+   "label": "Platinum (world price, Sep 2026)",
+   "value": 1784,
+   "unit": "USD/troy oz",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.wheat",
+   "label": "Wheat, US HRW (world price, Sep 2026)",
+   "value": 347,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.maize",
+   "label": "Maize (world price, Sep 2026)",
+   "value": 239.6,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.rice",
+   "label": "Rice, Thai 5% (world price, Sep 2026)",
+   "value": 482,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.sugar",
+   "label": "Sugar, world (world price, Sep 2026)",
+   "value": 410,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 0.41 USD/kg."
+  },
+  {
+   "id": "commodity.palm_oil",
+   "label": "Palm oil (world price, Sep 2026)",
+   "value": 1180,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.soybean_oil",
+   "label": "Soybean oil (world price, Sep 2026)",
+   "value": 1615,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.soybeans",
+   "label": "Soybeans (world price, Sep 2026)",
+   "value": 524,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.soymeal",
+   "label": "Soybean meal (world price, Sep 2026)",
+   "value": 447,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.coconut_oil",
+   "label": "Coconut oil (world price, Sep 2026)",
+   "value": 2083,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.fishmeal",
+   "label": "Fish meal (world price, Sep 2026)",
+   "value": 2916,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
+  },
+  {
+   "id": "commodity.beef",
+   "label": "Beef (world price, Sep 2026)",
+   "value": 6860,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 6.86 USD/kg."
+  },
+  {
+   "id": "commodity.chicken",
+   "label": "Chicken (world price, Sep 2026)",
+   "value": 1810,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 1.81 USD/kg."
+  },
+  {
+   "id": "commodity.lamb",
+   "label": "Lamb (world price, Sep 2026)",
+   "value": 7260,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 7.26 USD/kg."
+  },
+  {
+   "id": "commodity.bananas",
+   "label": "Bananas (world price, Sep 2026)",
+   "value": 1120,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 1.12 USD/kg."
+  },
+  {
+   "id": "commodity.oranges",
+   "label": "Oranges (world price, Sep 2026)",
+   "value": 790,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 0.79 USD/kg."
+  },
+  {
+   "id": "commodity.coffee_arabica",
+   "label": "Coffee, Arabica (world price, Sep 2026)",
+   "value": 7260,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 7.26 USD/kg."
+  },
+  {
+   "id": "commodity.cocoa",
+   "label": "Cocoa (world price, Sep 2026)",
+   "value": 5920,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 5.92 USD/kg."
+  },
+  {
+   "id": "commodity.tea",
+   "label": "Tea, average (world price, Sep 2026)",
+   "value": 2850,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 2.85 USD/kg."
+  },
+  {
+   "id": "commodity.cotton",
+   "label": "Cotton (world price, Sep 2026)",
+   "value": 2100,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 2.10 USD/kg."
+  },
+  {
+   "id": "commodity.rubber",
+   "label": "Natural rubber, RSS3 (world price, Sep 2026)",
+   "value": 2750,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank: 2.75 USD/kg."
+  },
+  {
+   "id": "commodity.sawnwood",
+   "label": "Sawnwood, S.E. Asia (world price, Sep 2026)",
+   "value": 731.3,
+   "unit": "USD/m³",
+   "cls": "market",
+   "sources": [
+    "wb_pink_2026_10"
+   ],
+   "category": "commodity",
+   "confidence": "high",
+   "verified": "2026-12-05",
+   "effective": "2026-09-30",
+   "notes": "World Bank monthly average, nominal USD. Convert with the OMR peg (0.3845 OMR/USD)."
   }
  ]
 }

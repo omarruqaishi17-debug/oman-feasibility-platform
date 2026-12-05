@@ -68,8 +68,17 @@ export function capexBreakdown(i: ModelInputs): CapexBreakdown {
   return { lines, equipment: E, customsOnEquipment: customs, direct, indirect, contingency, fci, nonRecoverableVat, startup, workingCapital, land: i.landPurchase, tci, depreciableBuildings, depreciableMachinery };
 }
 
+/** Social Protection Fund contributions for Omanis are charged on salary up to OMR 3,000 a month (ISSA country profile). */
+export const SOCIAL_CEILING_OMR = 3000;
+
+/** Annual employer cost of one staff line: salary + employer social insurance (+ expatriate overhead). */
+export function staffCost(l: { count: number; monthlySalary: number; omani: boolean }, i: Pick<ModelInputs, 'socialOmani' | 'socialExpat' | 'expatOverhead'>): number {
+  const extra = l.omani ? i.socialOmani * Math.min(l.monthlySalary, SOCIAL_CEILING_OMR) : (i.socialExpat + i.expatOverhead) * l.monthlySalary;
+  return l.count * 12 * (l.monthlySalary + extra);
+}
+
 export function labourAnnual(i: ModelInputs, only?: 'omani' | 'expat'): number {
-  return sum(i.labour.filter((l) => !only || (only === 'omani') === l.omani).map((l) => l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead))));
+  return sum(i.labour.filter((l) => !only || (only === 'omani') === l.omani).map((l) => staffCost(l, i)));
 }
 
 export function opexBreakdown(i: ModelInputs, fci: number): OpexBreakdown {

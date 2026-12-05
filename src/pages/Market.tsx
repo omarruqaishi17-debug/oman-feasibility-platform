@@ -4,6 +4,7 @@ import { ask } from '../ai/client';
 import { omr, pct, price } from '../lib/format';
 import { useProject } from '../state';
 import { ResearchBox } from '../ui/ResearchBox';
+import CommodityPrices from '../ui/CommodityPrices';
 import { Kpi, Note, PageHead, Panel, ProvBadge, Spinner } from '../ui/components';
 
 export default function Market() {
@@ -66,6 +67,7 @@ Project: ${spec.name}. Product: ${i.productName} (${i.unit}). Capacity ${i.capac
           </span>
         </div>
       </Panel>
+      <CommodityPrices />
       <div className="grid g2">
         <Panel title="Market profile (archetype notes)" sub="Engineering/market estimates – verify with primary research">
           <table className="t compact">

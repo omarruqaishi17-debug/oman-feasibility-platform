@@ -1,8 +1,8 @@
 import { useId } from 'react';
 
 /**
- * Platform mark "Rising sail": a dhow sail that doubles as an upward growth curve, sailing on a
- * single horizon stroke, with a gold point where the curve peaks (the investment decision).
+ * Platform mark "Ascent": three stacked chevrons – the Hajar ridgeline read as a rising arrow.
+ * The two lower ridges are the data and the analysis; the gold peak is the investment decision.
  * Original artwork; it deliberately avoids national emblems.
  */
 export function LogoMark({ size = 36, title }: { size?: number; title?: string }) {
@@ -11,20 +11,25 @@ export function LogoMark({ size = 36, title }: { size?: number; title?: string }
     <svg width={size} height={size} viewBox="0 0 48 48" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title} className="logo-mark">
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1b4a7a" />
-          <stop offset="1" stopColor="#07152a" />
+          <stop offset="0" stopColor="#16406b" />
+          <stop offset="1" stopColor="#050d1c" />
         </linearGradient>
-        <linearGradient id={`${id}sail`} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#6fd3ff" />
-          <stop offset="1" stopColor="#ffffff" />
+        <linearGradient id={`${id}cy`} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#3fb4ff" />
+          <stop offset="1" stopColor="#d9f3ff" />
+        </linearGradient>
+        <linearGradient id={`${id}au`} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#f0a531" />
+          <stop offset="1" stopColor="#ffd98a" />
         </linearGradient>
       </defs>
-      <rect width="48" height="48" rx="14" fill={`url(#${id}bg)`} />
-      <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="13.25" fill="none" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="1.5" />
-      <path d="M13 34.5C16.5 23.5 24.5 14.5 36 10.5 31.6 18 30 26 31 34.5Z" fill={`url(#${id}sail)`} />
-      <path d="M21.5 34.5C22.8 28.5 25.6 23 29.6 18.6" fill="none" stroke="#07152a" strokeOpacity="0.35" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M9.5 38.5C18.5 35.8 29 35.8 39 33" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="36" cy="10.5" r="2.6" fill="#f5b64a" />
+      <rect width="48" height="48" rx="13" fill={`url(#${id}bg)`} />
+      <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="12.25" fill="none" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1.5" />
+      <g fill="none" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 37 24 28 36 37" stroke={`url(#${id}cy)`} strokeOpacity="0.55" />
+        <path d="M12 29 24 20 36 29" stroke={`url(#${id}cy)`} />
+        <path d="M15.5 18.5 24 12 32.5 18.5" stroke={`url(#${id}au)`} />
+      </g>
     </svg>
   );
 }

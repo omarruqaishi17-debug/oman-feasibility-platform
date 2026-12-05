@@ -1,6 +1,6 @@
 # Omani economic database
 
-Files: `src/data/datapoints.json` (97 datapoints), `src/data/sources.json` (61 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.05`.
+Files: `src/data/datapoints.json` (144 datapoints), `src/data/sources.json` (70 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (13 engineered archetypes). Database version `2026.12.05c`.
 
 ## Data classes
 
@@ -64,6 +64,17 @@ Searchable by the assistant offline (for example "salary", "work permit", "land 
 | Land | Duqm commercial/warehouse OMR 1.0/m²/yr, tourism 0.75, prime 2.0 (SEZAD 2019); PEIE estates from 0.25 (2013, old) | SEZAD; MEED |
 
 Not added because no credible source was found: salaries by job title (PayScale pages for Oman are built on a handful of profiles and give implausible ranges), land rents for Sohar Freezone, Salalah Free Zone and KOM (operators quote them per project), and office/warehouse rents.
+
+## Audit of 5 Dec 2026 (sources, corrections, world prices)
+
+- **Correction: CBO repo rate 4.50 %** (raised from 4.25 % on 17 Sep 2026). Cost of equity is now 13.58 %, so every project's WACC rises slightly.
+- **Correction: Omani social insurance stops at a salary of OMR 3,000 a month** (ISSA country profile). The model and the Excel export now apply the ceiling.
+- **Official sources added next to the advisers:** Invest Oman (Ministry of Commerce) for 15 % CIT, 5 % VAT and 100 % foreign ownership; ISSA (the international social security body) for Social Protection Fund rates; the CBO announcement for the repo rate; Omanoil and Al Maha (via Oman Observer) for the December 2026 diesel card price.
+- **New: Jan–Aug 2026 inflation 2.9 %** (NCSI, August 3.4 %). This is above the 2.6 % projection, and the sensitivity already tests +2 points.
+- **New: 44 world commodity prices** (World Bank Pink Sheet, September 2026 averages): crude oil, gas and LNG, coal, fertilisers, metals, precious metals, grains, oils, meat, fishmeal, cotton, rubber, timber. Shown on the Market page with OMR equivalents and a "Use as my price" button.
+- **Checked by an independent test (`tests/verify.test.ts`):** NPV from cash flows, IRR, WACC/CAPM, tax = rate × taxable income, holiday years, payback and net profit, for the showcase and all 13 archetypes.
+
+Still sourced from advisers or news because the official page could not be read from here: tax law details (taxoman.gov.om has no rate table that can be fetched), the Social Protection Fund site, the CBO annual report, and NCSI tables (quoted via Oman Observer). No free official benchmark exists for polymers, ammonia, cement or steel, so the price table leaves them out.
 
 ## Known conflicts
 

@@ -378,7 +378,7 @@ const STOP = new Set(['the', 'a', 'an', 'of', 'in', 'for', 'to', 'and', 'is', 'w
 
 const SYNONYMS: Record<string, string[]> = {
   salary: ['wage', 'income', 'labour'], wage: ['salary', 'labour'], pay: ['wage', 'salary'], worker: ['labour', 'wage', 'permit'], staff: ['labour', 'wage'],
-  land: ['rent', 'lease'], price: ['rent', 'tariff', 'fee'], cost: ['fee', 'tariff', 'rent'], plot: ['land'], lease: ['land', 'rent'],
+  land: ['rent', 'lease'], price: ['rent', 'tariff', 'fee', 'commodity'], cost: ['fee', 'tariff', 'rent'], plot: ['land'], lease: ['land', 'rent'],
   tax: ['vat', 'excise', 'cit'], taxes: ['tax'], incentive: ['holiday', 'exemption', 'zone'], incentives: ['holiday', 'exemption'],
   visa: ['permit'], permit: ['visa', 'licence'], expat: ['expatriate', 'non-omani', 'permit'], foreigner: ['expat', 'foreign'], foreign: ['ownership', 'expat'],
   ownership: ['foreign', 'invest'], company: ['registration', 'capital', 'llc'], register: ['registration'], setup: ['registration', 'capital'],

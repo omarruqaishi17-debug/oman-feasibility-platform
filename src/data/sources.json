@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.05b",
+ "dbVersion": "2026.12.05c",
  "sources": [
   {
    "id": "deloitte2026",
@@ -644,6 +644,70 @@
    "retrieved": "2026-12-05",
    "kind": "official",
    "retrievedInBuild": true
+  },
+  {
+   "retrieved": "2026-12-05",
+   "retrievedInBuild": true,
+   "id": "wb_pink_2026_10",
+   "title": "World Bank Commodity Price Data (The Pink Sheet), October 2026 edition – September 2026 monthly averages",
+   "publisher": "World Bank",
+   "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf",
+   "published": "2026-10-02",
+   "kind": "international_agency",
+   "notes": "Latest edition on the World Bank page when retrieved; prices are nominal US dollars, September 2026 averages."
+  },
+  {
+   "retrieved": "2026-12-05",
+   "retrievedInBuild": true,
+   "id": "observer_cbo_repo_2026",
+   "title": "CBO raises repo rate to 4.5% in first increase since July 2023",
+   "publisher": "Oman Observer (Central Bank of Oman announcement)",
+   "url": "https://www.omanobserver.om/article/1196345/business/markets/cbo-raises-repo-rate-to-45-in-first-increase-since-july-2023",
+   "published": "2026-09-17",
+   "kind": "news_of_official",
+   "notes": "Repo rate 4.5% effective 17 Sep 2026 (4.25% since 11 Dec 2025). Oman CPI 3.4% y/y in August 2026; Jan–Aug 2026 average 2.9% (NCSI)."
+  },
+  {
+   "retrieved": "2026-12-05",
+   "retrievedInBuild": true,
+   "id": "investoman_why",
+   "title": "Why Oman – investment incentives",
+   "publisher": "Invest Oman (Ministry of Commerce, Industry and Investment Promotion)",
+   "url": "https://investoman.om/why-oman",
+   "kind": "official",
+   "notes": "100% foreign ownership nationwide; 15% corporate tax; 5% VAT; no personal income tax (before 2028); plant machinery and raw materials exempt from customs for five years from start of production; free repatriation of capital and profits; 11 industrial estates, 4 free zones."
+  },
+  {
+   "retrieved": "2026-12-05",
+   "retrievedInBuild": true,
+   "id": "issa_oman_2024",
+   "title": "Social Security Country Profile – Oman (policies as of 1 January 2024)",
+   "publisher": "International Social Security Association (ISSA)",
+   "url": "https://www.issa.int/sites/default/files/documents/2025-10/Oman.pdf",
+   "published": "2025-10-01",
+   "kind": "international_agency",
+   "notes": "Pension: employee 7.5%, employer 11% (contribution ceiling OMR 3,000/month); sickness & maternity employer 1%; work injury employer 1%; job security employee 0.5%, employer 0.5%."
+  },
+  {
+   "retrieved": "2026-12-05",
+   "retrievedInBuild": true,
+   "id": "observer_diesel_card_2026",
+   "title": "Diesel pricing system to change from December 1",
+   "publisher": "Oman Observer (Omanoil, Al Maha Petroleum)",
+   "url": "https://www.omanobserver.om/article/1200318/oman/community/diesel-pricing-system-to-change-from-december-1",
+   "published": "2026-11-28",
+   "kind": "news_of_official",
+   "notes": "Subsidised diesel 258 baisa/L from 1 Dec 2026 for vehicles with the National Diesel Subsidy Card."
+  },
+  {
+   "retrieved": "2026-12-05",
+   "retrievedInBuild": true,
+   "id": "yalla_fuel_dec2026",
+   "title": "Fuel Prices in Oman – December 2026 Update",
+   "publisher": "YallaMotor",
+   "url": "https://www.yallamotor.com/news/fuel-prices-oman-december-2026-en-55975",
+   "published": "2026-11-30",
+   "kind": "market_aggregator"
   }
  ]
 }

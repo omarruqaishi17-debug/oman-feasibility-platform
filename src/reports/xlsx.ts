@@ -1,3 +1,4 @@
+import { SOCIAL_CEILING_OMR, staffCost } from '../engine/model';
 // Excel workbook with live formulas: Inputs → CAPEX → OPEX → CashFlow → NPV/IRR.
 // Change any blue input cell and the workbook recalculates. A check cell compares the workbook NPV
 // with the platform engine NPV.
@@ -244,8 +245,8 @@ export async function renderXlsx(spec: ProjectSpec, a: FullAnalysis): Promise<Bl
     setIn(ox.getCell(orow, 2), l.count);
     setIn(ox.getCell(orow, 3), l.monthlySalary);
     setIn(ox.getCell(orow, 4), l.omani ? 1 : 0);
-    const res = l.count * l.monthlySalary * 12 * (1 + (l.omani ? i.socialOmani : i.socialExpat + i.expatOverhead));
-    ox.getCell(orow, 6).value = { formula: `B${orow}*C${orow}*12*(1+IF(D${orow}=1,${R('socialOmani')},${R('socialExpat')}+${R('expatOverhead')}))`, result: res };
+    const res = staffCost(l, i);
+    ox.getCell(orow, 6).value = { formula: `B${orow}*12*(C${orow}+IF(D${orow}=1,${R('socialOmani')}*MIN(C${orow},${SOCIAL_CEILING_OMR}),(${R('socialExpat')}+${R('expatOverhead')})*C${orow}))`, result: res };
     orow++;
   }
   const labEnd = orow - 1;
