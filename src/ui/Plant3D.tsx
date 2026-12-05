@@ -1,71 +1,77 @@
-// 3D "blueprint" model of the green ammonia plant, assembled piece by piece and free to orbit 360°.
-// Equipment, tags and connections follow the project's Aspen HYSYS flowsheet (X-100 ASU, Electro-100,
-// K-100/101/102 with intercoolers, CRV-100/101/102 converters, X-102 separator, TEE-100 purge, RCY-1 recycle).
-// The arrangement is illustrative (not to scale); refrigerated storage is a plant addition outside the HYSYS model.
-import { useEffect, useRef, useState } from 'react';
+// 3D "blueprint" model built from the project's process flow diagram: every PFD symbol becomes a piece of
+// equipment, every stream a pipe. Equipment flies in column by column, pipes draw in, flow animates, and
+// the plant can be orbited 360°. It follows the diagram live, so edits on the PFD page appear here too.
+// The arrangement mirrors the PFD layout; it is illustrative and not to scale (not a plot plan).
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { DEdge, DNode } from '../lib/diagramExport';
 
-type Area = 'n2' | 'h2' | 'comp' | 'loop' | 'sep';
+type Kind = 'column' | 'coldbox' | 'hx' | 'compressor' | 'converter' | 'vessel' | 'mixer' | 'electrolyser' | 'tank' | 'stack' | 'tee' | 'pump'
+  | 'drum' | 'silo' | 'aircooler' | 'furnace' | 'skid' | 'rotary' | 'machine' | 'building' | 'solar' | 'pylon' | 'greenhouse' | 'terminal' | 'truck';
 interface Equip {
+  id: string;
   tag: string;
   name: string;
-  area: Area;
-  kind: 'column' | 'coldbox' | 'hx' | 'compressor' | 'converter' | 'vessel' | 'mixer' | 'electrolyser' | 'tank' | 'stack' | 'tee' | 'pump';
+  kind: Kind;
   at: [number, number]; // x, z on plot (m)
   size?: number[];
+  col: number;
+  terminal?: 'in' | 'out' | 'waste' | 'utility';
 }
 
-export const AREAS: { key: Area; label: string; step: string }[] = [
-  { key: 'n2', label: 'Air separation → N₂', step: 'Air is separated in X-100; nitrogen is cooled in E-100.' },
-  { key: 'h2', label: 'Electrolysis → H₂', step: 'Electro-100 splits demineralised water; X-101 dries the hydrogen, E-101 cools it.' },
-  { key: 'comp', label: 'Syngas compression', step: 'MIX-100 blends N₂ + 3 H₂; K-100/101/102 compress it with intercoolers E-102/106/107.' },
-  { key: 'loop', label: 'Haber–Bosch loop', step: 'Three converters CRV-100/101/102 with inter-bed coolers E-104/105; recycle via RCY-1 and E-108.' },
-  { key: 'sep', label: 'Separation & storage', step: 'X-102 condenses ammonia, E-109 chills the product, TEE-100 purges inerts; NH₃ goes to storage.' },
-];
+/** PFD symbol → 3D equipment type and default size. */
+const SYMBOL_3D: Record<string, { kind: Kind; size?: number[]; terminal?: Equip['terminal'] }> = {
+  column: { kind: 'column', size: [1.6, 18] },
+  reactor: { kind: 'converter', size: [1.5, 10] },
+  separator: { kind: 'drum', size: [1.3, 6] },
+  tank: { kind: 'tank', size: [4, 8] },
+  storage: { kind: 'building', size: [10, 6, 8] },
+  silo: { kind: 'silo', size: [2.4, 10] },
+  pump: { kind: 'pump' },
+  compressor: { kind: 'compressor' },
+  hx: { kind: 'hx' },
+  cooler: { kind: 'aircooler' },
+  furnace: { kind: 'furnace' },
+  filter: { kind: 'skid' },
+  membrane: { kind: 'skid' },
+  dryer: { kind: 'rotary' },
+  mixer: { kind: 'vessel', size: [1.6, 4] },
+  extruder: { kind: 'machine', size: [8, 2.4, 2] },
+  conveyor: { kind: 'machine', size: [9, 1.2, 1.2] },
+  press: { kind: 'machine', size: [3, 4, 3] },
+  crusher: { kind: 'machine', size: [3.5, 4.5, 3.5] },
+  package: { kind: 'machine', size: [6, 2.6, 3] },
+  process: { kind: 'building', size: [8, 5, 7] },
+  electrolyser: { kind: 'electrolyser' },
+  pv: { kind: 'solar' },
+  inverter: { kind: 'machine', size: [2.4, 2.4, 1.6] },
+  grid: { kind: 'pylon' },
+  greenhouse: { kind: 'greenhouse' },
+  feed: { kind: 'terminal', terminal: 'in' },
+  product: { kind: 'terminal', terminal: 'out' },
+  customer: { kind: 'terminal', terminal: 'out' },
+  waste: { kind: 'stack', size: [0.35, 14], terminal: 'waste' },
+  utility: { kind: 'terminal', terminal: 'utility' },
+  truck: { kind: 'truck' },
+};
 
-const EQUIP: Equip[] = [
-  { tag: 'X-100', name: 'Air separation unit (column)', area: 'n2', kind: 'column', at: [-34, -16], size: [1.8, 24] },
-  { tag: 'X-100', name: 'ASU cold box', area: 'n2', kind: 'coldbox', at: [-28.5, -16], size: [4, 12, 4] },
-  { tag: 'E-100', name: 'Nitrogen cooler', area: 'n2', kind: 'hx', at: [-22, -16] },
-  { tag: 'Electro-100', name: 'Alkaline electrolyser stacks', area: 'h2', kind: 'electrolyser', at: [-22, 16] },
-  { tag: 'E-103', name: 'Feed-water heater', area: 'h2', kind: 'hx', at: [-6, 20] },
-  { tag: 'X-101', name: 'H₂ / water separator', area: 'h2', kind: 'vessel', at: [-4, 12], size: [1.1, 6] },
-  { tag: 'E-101', name: 'Hydrogen cooler', area: 'h2', kind: 'hx', at: [-14, 8] },
-  { tag: 'MIX-100', name: 'Syngas mixer (N₂ + H₂)', area: 'comp', kind: 'mixer', at: [-27, 0] },
-  { tag: 'K-100', name: 'Syngas compressor, stage 1', area: 'comp', kind: 'compressor', at: [-21, 0] },
-  { tag: 'E-102', name: 'Intercooler 1', area: 'comp', kind: 'hx', at: [-16, 0] },
-  { tag: 'K-101', name: 'Syngas compressor, stage 2', area: 'comp', kind: 'compressor', at: [-11, 0] },
-  { tag: 'E-106', name: 'Intercooler 2', area: 'comp', kind: 'hx', at: [-6, 0] },
-  { tag: 'K-102', name: 'Syngas compressor, stage 3', area: 'comp', kind: 'compressor', at: [-1, 0] },
-  { tag: 'E-107', name: 'Loop feed cooler', area: 'comp', kind: 'hx', at: [4, 0] },
-  { tag: 'MIX-101', name: 'Loop mixer (fresh + recycle)', area: 'loop', kind: 'mixer', at: [8.5, 0] },
-  { tag: 'CRV-100', name: 'Ammonia converter, bed 1', area: 'loop', kind: 'converter', at: [12.5, 0], size: [1.5, 11] },
-  { tag: 'E-104', name: 'Inter-bed cooler 1', area: 'loop', kind: 'hx', at: [16.5, 0] },
-  { tag: 'CRV-101', name: 'Ammonia converter, bed 2', area: 'loop', kind: 'converter', at: [20.5, 0], size: [1.5, 11] },
-  { tag: 'E-105', name: 'Inter-bed cooler 2', area: 'loop', kind: 'hx', at: [24.5, 0] },
-  { tag: 'CRV-102', name: 'Ammonia converter, bed 3', area: 'loop', kind: 'converter', at: [28.5, 0], size: [1.5, 11] },
-  { tag: 'E-108', name: 'Recycle cooler', area: 'loop', kind: 'hx', at: [18, -10] },
-  { tag: 'RCY-1', name: 'Recycle compressor (loop circulator)', area: 'loop', kind: 'pump', at: [24, -10] },
-  { tag: 'X-102', name: 'Ammonia separator', area: 'sep', kind: 'vessel', at: [34, 0], size: [1.4, 9] },
-  { tag: 'E-109', name: 'Product chiller', area: 'sep', kind: 'hx', at: [34, 7] },
-  { tag: 'TEE-100', name: 'Purge split', area: 'sep', kind: 'tee', at: [33, -10] },
-  { tag: 'PURGE', name: 'Purge vent stack', area: 'sep', kind: 'stack', at: [37, -14], size: [0.35, 20] },
-  { tag: 'TK-401', name: 'Refrigerated NH₃ storage (plant addition)', area: 'sep', kind: 'tank', at: [42, 12], size: [4.5, 9] },
-  { tag: 'TK-402', name: 'Refrigerated NH₃ storage (plant addition)', area: 'sep', kind: 'tank', at: [42, 24], size: [4.5, 9] },
-];
-
-// Process connections (tag → tag), drawn as orthogonal pipe runs via the rack height.
-const LINES: [string, string, Area][] = [
-  ['X-100', 'E-100', 'n2'], ['E-100', 'MIX-100', 'n2'],
-  ['Electro-100', 'X-101', 'h2'], ['E-103', 'Electro-100', 'h2'], ['X-101', 'E-101', 'h2'], ['E-101', 'MIX-100', 'h2'],
-  ['MIX-100', 'K-100', 'comp'], ['K-100', 'E-102', 'comp'], ['E-102', 'K-101', 'comp'], ['K-101', 'E-106', 'comp'], ['E-106', 'K-102', 'comp'], ['K-102', 'E-107', 'comp'], ['E-107', 'MIX-101', 'comp'],
-  ['MIX-101', 'CRV-100', 'loop'], ['CRV-100', 'E-104', 'loop'], ['E-104', 'CRV-101', 'loop'], ['CRV-101', 'E-105', 'loop'], ['E-105', 'CRV-102', 'loop'], ['CRV-102', 'X-102', 'loop'],
-  ['X-102', 'TEE-100', 'sep'], ['TEE-100', 'RCY-1', 'loop'], ['RCY-1', 'E-108', 'loop'], ['E-108', 'MIX-101', 'loop'], ['TEE-100', 'PURGE', 'sep'],
-  ['X-102', 'E-109', 'sep'], ['E-109', 'TK-401', 'sep'], ['E-109', 'TK-402', 'sep'],
-];
-
-const AREA_ORDER: Area[] = ['n2', 'h2', 'comp', 'loop', 'sep'];
+/** Maps the 2D diagram (pixel positions) onto a 3D plot. */
+export function layoutFromDiagram(nodes: DNode[]): { equip: Equip[]; width: number; depth: number } {
+  if (!nodes.length) return { equip: [], width: 40, depth: 30 };
+  const xs = nodes.map((n) => n.x);
+  const ys = nodes.map((n) => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  // Typical PFD column pitch is ~190 px; give each column ~13 m and each row ~14 m of plot.
+  const sx = 13 / 190, sz = 14 / 170;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const colPitch = 150;
+  const equip = nodes.map<Equip>((n) => {
+    const m = SYMBOL_3D[n.symbol] ?? { kind: 'machine' as Kind, size: [4, 3, 3] };
+    return { id: n.id, tag: n.tag || n.label, name: n.label, kind: m.kind, size: m.size, terminal: m.terminal, at: [(n.x - cx) * sx, (n.y - cy) * sz], col: Math.round((n.x - minX) / colPitch) };
+  });
+  return { equip, width: (maxX - minX) * sx + 30, depth: (maxY - minY) * sz + 26 };
+}
 
 function palette() {
   const dark = document.documentElement.getAttribute('data-theme') !== 'light';
@@ -184,6 +190,101 @@ function buildEquip(e: Equip, P: ReturnType<typeof palette>): { g: THREE.Group; 
       }
       break;
     }
+    case 'drum': {
+      const [r, len] = e.size!;
+      h = r * 2 + 1.2;
+      add(cyl(r, len, 14), [0, r + 1.2, 0], [0, 0, Math.PI / 2]);
+      for (const sx of [1, -1]) add(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), [(sx * len) / 2, r + 1.2, 0], [0, 0, -sx * Math.PI / 2]);
+      for (const x of [-len / 3, len / 3]) add(new THREE.BoxGeometry(0.4, 1.2, r * 1.6), [x, 0.6, 0], undefined, 30);
+      add(cyl(0.2, 0.8, 8), [len / 4, r * 2 + 1.5, 0]);
+      break;
+    }
+    case 'silo': {
+      const [r, hh] = e.size!;
+      h = hh + 3;
+      add(cyl(r, hh, 16), [0, hh / 2 + 3, 0]);
+      add(new THREE.ConeGeometry(r, 2.4, 16, 1, true), [0, 1.8 + 0.6, 0], [Math.PI, 0, 0]);
+      add(new THREE.ConeGeometry(r, 1, 16, 1, true), [0, hh + 3.5, 0]);
+      for (const a of [0.8, 2.4, 4, 5.6]) add(new THREE.BoxGeometry(0.15, 3, 0.15), [Math.cos(a) * r * 0.9, 1.5, Math.sin(a) * r * 0.9], undefined, 30);
+      break;
+    }
+    case 'aircooler': {
+      h = 4;
+      add(new THREE.BoxGeometry(7, 0.8, 3.2, 3, 1, 1), [0, 3.4, 0]);
+      for (const x of [-2.3, 0, 2.3]) add(new THREE.TorusGeometry(0.9, 0.05, 3, 18), [x, 3.85, 0], [Math.PI / 2, 0, 0], 30);
+      for (const x of [-3.3, 3.3]) for (const z of [-1.4, 1.4]) add(new THREE.BoxGeometry(0.15, 3, 0.15), [x, 1.5, z], undefined, 30);
+      break;
+    }
+    case 'furnace': {
+      h = 12;
+      add(new THREE.BoxGeometry(5, 5, 4, 1, 2, 1), [0, 2.5, 0]);
+      add(new THREE.CylinderGeometry(0.5, 1.4, 2, 8, 1, true), [0, 6, 0]);
+      add(cyl(0.5, 6, 8), [0, 10, 0]);
+      break;
+    }
+    case 'skid': {
+      h = 3.2;
+      add(new THREE.BoxGeometry(5, 0.3, 2.6), [0, 0.15, 0], undefined, 30);
+      for (const x of [-1.6, -0.5, 0.6, 1.7]) add(cyl(0.4, 2.6, 10), [x, 1.6, 0]);
+      add(cyl(0.12, 4.4, 6), [0, 2.9, 0.6], [0, 0, Math.PI / 2]);
+      break;
+    }
+    case 'rotary': {
+      h = 3.4;
+      add(cyl(1.2, 10, 14), [0, 2, 0], [0, 0, Math.PI / 2 - 0.05]);
+      for (const x of [-3, 3]) add(new THREE.TorusGeometry(1.35, 0.12, 4, 18), [x, 2, 0], [0, Math.PI / 2, 0], 30);
+      for (const x of [-3, 3]) add(new THREE.BoxGeometry(0.6, 1, 2.6), [x, 0.5, 0], undefined, 30);
+      break;
+    }
+    case 'machine': {
+      const [w, hh, d] = e.size ?? [4, 3, 3];
+      h = hh;
+      add(new THREE.BoxGeometry(w, hh, d, Math.max(1, Math.round(w / 3)), 1, 1), [0, hh / 2, 0]);
+      add(new THREE.BoxGeometry(w * 0.3, hh * 0.35, d * 0.6), [w * 0.25, hh + hh * 0.17, 0], undefined, 30);
+      break;
+    }
+    case 'building': {
+      const [w, hh, d] = e.size ?? [8, 5, 7];
+      h = hh;
+      add(new THREE.BoxGeometry(w, hh, d, 3, 1, 2), [0, hh / 2, 0]);
+      const roof = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-w / 2, hh, 0), new THREE.Vector3(w / 2, hh, 0)]);
+      g.add(new THREE.LineSegments(roof, lineMat));
+      break;
+    }
+    case 'solar': {
+      h = 2.4;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) add(new THREE.BoxGeometry(5, 0.08, 2, 4, 1, 2), [c * 5.6 - 2.8, 1.4, r * 3 - 4.5], [-0.35, 0, 0], 30);
+      break;
+    }
+    case 'pylon': {
+      h = 12;
+      add(new THREE.CylinderGeometry(0.3, 1.6, 12, 4, 3, true), [0, 6, 0]);
+      add(new THREE.BoxGeometry(5, 0.2, 0.2), [0, 10.5, 0], undefined, 30);
+      break;
+    }
+    case 'greenhouse': {
+      h = 5;
+      for (let k = 0; k < 3; k++) {
+        const arch = new THREE.CylinderGeometry(2.4, 2.4, 14, 12, 4, true, -Math.PI / 2, Math.PI);
+        add(arch, [k * 4.8 - 4.8, 2.4, 0], [Math.PI / 2, 0, 0]);
+      }
+      break;
+    }
+    case 'truck': {
+      h = 3;
+      add(new THREE.BoxGeometry(6, 2.6, 2.4), [-0.8, 1.7, 0]);
+      add(new THREE.BoxGeometry(1.8, 2, 2.3), [3.2, 1.4, 0], undefined, 30);
+      for (const x of [-2.6, 0.4, 3]) for (const z of [-1.2, 1.2]) add(new THREE.TorusGeometry(0.45, 0.08, 4, 12), [x, 0.45, z], undefined, 30);
+      break;
+    }
+    case 'terminal': {
+      h = 1.5;
+      add(new THREE.CylinderGeometry(1.8, 1.8, 0.2, 20, 1, true), [0, 0.1, 0]);
+      const dir = e.terminal === 'in' ? 1 : -1;
+      add(new THREE.ConeGeometry(0.7, 1.4, 4, 1, true), [dir * 0.2, 1.2, 0], [0, 0, -dir * Math.PI / 2], 30);
+      add(cyl(0.35, 2.2, 8), [-dir * 1.3, 1.2, 0], [0, 0, Math.PI / 2]);
+      break;
+    }
   }
   return { g, h };
 }
@@ -220,13 +321,47 @@ function makeLabel(text: string, color: string, accent = false): THREE.Sprite {
 
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 
-export default function Plant3D() {
+
+const PIPE_STYLE: Record<string, { elev: number; color: number | null; dashed?: boolean }> = {
+  material: { elev: 4.6, color: null },
+  utility: { elev: 6.6, color: 0x6ee7b7, dashed: true },
+  waste: { elev: 3.4, color: 0xff9f7a },
+  energy: { elev: 7.4, color: 0xffd166 },
+  info: { elev: 2.6, color: 0x9fb4d0, dashed: true },
+};
+
+export interface Plant3DProps {
+  nodes: DNode[];
+  edges: DEdge[];
+  title: string;
+  subtitle?: string;
+  /** Equipment highlighted in both views (PFD node id). */
+  selectedId?: string | null;
+  onSelect?: (id: string | null) => void;
+  /** Hide the equipment list (used side by side with the 2D diagram). */
+  compact?: boolean;
+}
+
+export default function Plant3D({ nodes, edges, title, subtitle, selectedId = null, onSelect, compact = false }: Plant3DProps) {
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<{ replay: () => void; setSpin: (on: boolean) => void; focus: (a: Area | null) => void } | null>(null);
-  const [stage, setStage] = useState(0);
+  const api = useRef<{ replay: () => void; setSpin: (on: boolean) => void; focus: (id: string | null) => void } | null>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const [stage, setStage] = useState<{ s: number; k: number }>({ s: 0, k: 0 });
   const [spin, setSpin] = useState(true);
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState<{ tag: string; name: string; x: number; y: number } | null>(null);
+
+  // Rebuild only when the drawing itself changes (not on every selection or re-render).
+  const sig = useMemo(
+    () => JSON.stringify([nodes.map((n) => [n.id, n.symbol, n.tag ?? '', n.label, Math.round(n.x / 10), Math.round(n.y / 10)]), edges.map((e) => [e.from, e.to, e.kind ?? ''])]),
+    [nodes, edges],
+  );
+  const layout = useMemo(() => layoutFromDiagram(nodes), [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  const edgesRef = useRef(edges);
+  edgesRef.current = edges;
+  const selRef = useRef(selectedId);
+  selRef.current = selectedId;
 
   useEffect(() => {
     const el = host.current;
@@ -238,74 +373,74 @@ export default function Plant3D() {
       setFailed(true);
       return;
     }
+    const { equip, width, depth } = layout;
     const P = palette();
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setClearColor(P.bg, 1);
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(P.bg, 90, 190);
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 400);
-    camera.position.set(57, 45, 63);
+    const R = Math.max(36, width * 0.92, depth * 1.3);
+    scene.fog = new THREE.Fog(P.bg, R * 1.1, R * 2.4);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.5, R * 6);
+    camera.position.set(R * 0.5, R * 0.4, R * 0.56);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(4, 3, 2);
+    controls.target.set(0, 2.5, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.autoRotate = !reduce;
     controls.autoRotateSpeed = 0.6;
-    controls.minDistance = 35;
-    controls.maxDistance = 150;
+    controls.minDistance = R * 0.3;
+    controls.maxDistance = R * 1.8;
     controls.maxPolarAngle = Math.PI * 0.47;
     controls.enablePan = false;
 
-    // ground: blueprint grid + plot boundary + area pads
-    const grid = new THREE.GridHelper(140, 70, P.grid, P.gridMinor);
+    // ground: blueprint grid + dashed plot boundary
+    const gsize = Math.ceil((R * 1.5) / 10) * 10;
+    const grid = new THREE.GridHelper(gsize, gsize / 2, P.grid, P.gridMinor);
     (grid.material as THREE.Material).transparent = true;
     (grid.material as THREE.Material).opacity = 0.55;
     scene.add(grid);
-    const boundary = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(100, 0.01, 64)), new THREE.LineDashedMaterial({ color: P.line, dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0.6 }));
+    const boundary = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width, 0.01, depth)), new THREE.LineDashedMaterial({ color: P.line, dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0.6 }));
     boundary.computeLineDistances();
-    boundary.position.set(4, 0.02, 4);
+    boundary.position.y = 0.02;
     scene.add(boundary);
 
-    // pipe rack along z = -5
-    const rack = new THREE.Group();
-    const rackMat = new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.5 });
-    const rp: THREE.Vector3[] = [];
-    for (let x = -30; x <= 36; x += 6) {
-      rp.push(new THREE.Vector3(x, 0, -5.5), new THREE.Vector3(x, 6, -5.5), new THREE.Vector3(x, 0, -3.5), new THREE.Vector3(x, 6, -3.5), new THREE.Vector3(x, 6, -5.5), new THREE.Vector3(x, 6, -3.5), new THREE.Vector3(x, 4.5, -5.5), new THREE.Vector3(x, 4.5, -3.5));
-    }
-    for (const y of [4.5, 6]) for (const z of [-5.5, -3.5]) rp.push(new THREE.Vector3(-30, y, z), new THREE.Vector3(36, y, z));
-    rack.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rp), rackMat));
-    scene.add(rack);
+    // selection ring
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.6, 40), new THREE.MeshBasicMaterial({ color: P.accent, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+    scene.add(ring);
 
-    // equipment
+    // equipment, assembled column by column (process order)
     const items: { e: Equip; g: THREE.Group; label: THREE.Sprite; h: number; start: number; from: THREE.Vector3 }[] = [];
-    const byTag = new Map<string, { x: number; z: number; h: number }>();
-    const order = [...EQUIP].sort((a, b) => AREA_ORDER.indexOf(a.area) - AREA_ORDER.indexOf(b.area));
+    const byId = new Map<string, { x: number; z: number; h: number }>();
+    const order = [...equip].sort((a, b) => a.col - b.col || a.at[1] - b.at[1]);
+    const step = Math.min(0.16, 4 / Math.max(1, order.length));
     order.forEach((e, k) => {
       const { g, h } = buildEquip(e, P);
       g.position.set(e.at[0], 0, e.at[1]);
-      g.userData = { tag: e.tag, name: e.name };
+      g.userData = { id: e.id, tag: e.tag, name: e.name };
       scene.add(g);
-      const label = makeLabel(e.tag, P.label, e.kind === 'tank' || e.tag.startsWith('CRV'));
+      const label = makeLabel(e.tag.length > 22 ? e.tag.slice(0, 21) + '…' : e.tag, P.label, e.kind === 'tank' || e.kind === 'converter');
+      label.scale.multiplyScalar(Math.max(1, R / 75));
       label.position.set(e.at[0], h + 2.2, e.at[1]);
       scene.add(label);
       const ang = k * 2.39996;
-      items.push({ e, g, label, h, start: reduce ? -1 : 0.25 + k * 0.16, from: new THREE.Vector3(Math.cos(ang) * 30, 26 + (k % 5) * 4, Math.sin(ang) * 30) });
-      if (!byTag.has(e.tag)) byTag.set(e.tag, { x: e.at[0], z: e.at[1], h });
+      items.push({ e, g, label, h, start: reduce ? -1 : 0.25 + k * step, from: new THREE.Vector3(Math.cos(ang) * R * 0.3, R * 0.25 + (k % 5) * 4, Math.sin(ang) * R * 0.3) });
+      byId.set(e.id, { x: e.at[0], z: e.at[1], h });
     });
 
-    // pipes: orthogonal runs at an elevation per area, drawn progressively
-    const pipeMat = new THREE.LineBasicMaterial({ color: P.pipe, transparent: true, opacity: 1 });
-    const flowMat = new THREE.PointsMaterial({ color: P.accent, size: 0.95, transparent: true, opacity: 0.95 });
-    const elev: Record<Area, number> = { n2: 5.2, h2: 4.6, comp: 3, loop: 6, sep: 5 };
-    const pipes: { line: THREE.Line; count: number; start: number; curve: THREE.CurvePath<THREE.Vector3> }[] = [];
-    const tAssembled = reduce ? 0 : 0.25 + order.length * 0.16 + 0.8;
-    LINES.forEach(([a, b, area], k) => {
-      const A = byTag.get(a)!;
-      const B = byTag.get(b)!;
-      const y = elev[area] + (k % 3) * 0.35;
+    // pipes: orthogonal runs, elevation and colour by stream type, drawn progressively
+    const pipes: { line: THREE.Line; count: number; start: number; curve: THREE.CurvePath<THREE.Vector3>; from: string; to: string }[] = [];
+    const tAssembled = reduce ? 0 : 0.25 + order.length * step + 0.8;
+    const pstep = Math.min(0.07, 2.5 / Math.max(1, edgesRef.current.length));
+    edgesRef.current.forEach((ed, k) => {
+      const A = byId.get(ed.from);
+      const B = byId.get(ed.to);
+      if (!A || !B) return;
+      const st = PIPE_STYLE[ed.kind ?? 'material'] ?? PIPE_STYLE.material;
+      const y = st.elev + (k % 3) * 0.35;
       const pts = [
         new THREE.Vector3(A.x, Math.min(A.h, 2.2), A.z),
         new THREE.Vector3(A.x, y, A.z),
@@ -315,30 +450,33 @@ export default function Plant3D() {
       ];
       const curve = new THREE.CurvePath<THREE.Vector3>();
       for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > 1e-3) curve.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
+      if (!curve.curves.length) return;
       const sampled = curve.getSpacedPoints(60);
       const geo = new THREE.BufferGeometry().setFromPoints(sampled);
       geo.setDrawRange(0, reduce ? sampled.length : 0);
-      const line = new THREE.Line(geo, pipeMat);
+      const color = st.color ?? P.pipe;
+      const mat = st.dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.8, gapSize: 0.5, transparent: true, opacity: 1 }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 });
+      const line = new THREE.Line(geo, mat);
+      if (st.dashed) line.computeLineDistances();
       scene.add(line);
-      pipes.push({ line, count: sampled.length, start: reduce ? -1 : tAssembled + k * 0.07, curve });
+      pipes.push({ line, count: sampled.length, start: reduce ? -1 : tAssembled + k * pstep, curve, from: ed.from, to: ed.to });
     });
     // flowing "molecules" along the pipes once assembled
+    const flowMat = new THREE.PointsMaterial({ color: P.accent, size: 0.95, transparent: true, opacity: 0.95 });
     const flowN = pipes.length * 2;
     const flowGeo = new THREE.BufferGeometry();
-    const flowPos = new Float32Array(flowN * 3);
+    const flowPos = new Float32Array(Math.max(1, flowN) * 3);
     flowGeo.setAttribute('position', new THREE.BufferAttribute(flowPos, 3));
     const flow = new THREE.Points(flowGeo, flowMat);
     flow.visible = false;
     scene.add(flow);
-    let tFlowNow = reduce ? 0 : tAssembled + pipes.length * 0.07 + 0.6;
+    let tFlowNow = reduce ? 0 : tAssembled + pipes.length * pstep + 0.6;
 
-    // sizing
     const resize = () => {
       const w = el.clientWidth;
       const h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // keep the whole plot in frame on narrow screens: hold ~66° horizontal view
       camera.fov = Math.min(68, Math.max(38, (2 * Math.atan(Math.tan((33 * Math.PI) / 180) / camera.aspect) * 180) / Math.PI));
       camera.updateProjectionMatrix();
     };
@@ -346,73 +484,97 @@ export default function Plant3D() {
     const ro = new ResizeObserver(resize);
     ro.observe(el);
 
-    // hover
+    // hover + click (a click selects the same equipment on the PFD)
     const ray = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
-    const onMove = (ev: PointerEvent) => {
+    const pick = (ev: PointerEvent) => {
       const r = renderer.domElement.getBoundingClientRect();
       mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(mouse, camera);
       const hit = ray.intersectObjects(items.map((i) => i.g), true).find((h) => h.object instanceof THREE.Mesh);
       let o: THREE.Object3D | null = hit?.object ?? null;
-      while (o && !o.userData.tag) o = o.parent;
+      while (o && !o.userData.id) o = o.parent;
+      return { o, r };
+    };
+    const onMove = (ev: PointerEvent) => {
+      const { o, r } = pick(ev);
+      renderer.domElement.style.cursor = o ? 'pointer' : 'grab';
       setHover(o ? { tag: o.userData.tag, name: o.userData.name, x: ev.clientX - r.left, y: ev.clientY - r.top } : null);
+    };
+    let down: { x: number; y: number } | null = null;
+    const onDown = (ev: PointerEvent) => (down = { x: ev.clientX, y: ev.clientY });
+    const onUp = (ev: PointerEvent) => {
+      if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 5) return;
+      const { o } = pick(ev);
+      const id = (o?.userData.id as string | undefined) ?? null;
+      onSelectRef.current?.(id === selRef.current ? null : id);
     };
     const onLeave = () => setHover(null);
     renderer.domElement.addEventListener('pointermove', onMove);
+    renderer.domElement.addEventListener('pointerdown', onDown);
+    renderer.domElement.addEventListener('pointerup', onUp);
     renderer.domElement.addEventListener('pointerleave', onLeave);
 
-    // animation loop (paused when off-screen or tab hidden)
     let t0 = performance.now();
     let visible = true;
     let raf = 0;
-    let focus: Area | null = null;
+    let focus: string | null = selRef.current;
     const io = new IntersectionObserver(([en]) => {
       visible = en.isIntersecting;
       if (visible && !raf) raf = requestAnimationFrame(tick);
     });
     io.observe(el);
-    let lastStage = -1;
+    let lastStage = '';
     function tick(now: number) {
       raf = 0;
       if (!visible || document.hidden) return;
       const t = (now - t0) / 1000;
+      let placed = 0;
       for (const it of items) {
         const p = it.start < 0 ? 1 : ease((t - it.start) / 0.9);
+        if (p > 0) placed++;
         it.g.position.set(it.e.at[0] + it.from.x * (1 - p), it.from.y * (1 - p), it.e.at[1] + it.from.z * (1 - p));
         it.g.rotation.y = (1 - p) * 1.6;
-        const dim = focus && it.e.area !== focus ? 0.25 : 1;
+        const on = !focus || it.e.id === focus;
+        const dim = on ? 1 : 0.22;
         it.g.traverse((o) => {
-          const m = (o as THREE.Mesh).material as THREE.Material | undefined;
-          if (m) m.opacity = (o instanceof THREE.LineSegments ? 0.95 : P.faceOp) * Math.min(1, p * 1.4) * dim + (o instanceof THREE.LineSegments ? 0 : 0);
+          const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+          if (!m) return;
+          m.opacity = (o instanceof THREE.LineSegments ? 0.95 : P.faceOp * (focus && on ? 2.6 : 1)) * Math.min(1, p * 1.4) * dim;
+          if (o instanceof THREE.LineSegments) m.color.setHex(focus && on ? P.accent : P.line);
         });
-        (it.label.material as THREE.SpriteMaterial).opacity = (it.start < 0 ? 1 : ease((t - it.start - 0.7) / 0.5)) * (focus && it.e.area !== focus ? 0.15 : 1);
+        (it.label.material as THREE.SpriteMaterial).opacity = (it.start < 0 ? 1 : ease((t - it.start - 0.7) / 0.5)) * (on ? 1 : 0.15);
       }
       let drawn = 0;
       for (const pp of pipes) {
         const p = pp.start < 0 ? 1 : ease((t - pp.start) / 0.8);
         pp.line.geometry.setDrawRange(0, Math.floor(p * pp.count));
+        (pp.line.material as THREE.LineBasicMaterial).opacity = !focus || pp.from === focus || pp.to === focus ? 1 : 0.25;
         if (p >= 1) drawn++;
       }
-      if (t > tFlowNow) {
+      if (t > tFlowNow && flowN) {
         flow.visible = true;
         for (let i = 0; i < flowN; i++) {
           const pp = pipes[i % pipes.length];
-          const u = (t * 0.18 + i * 0.37) % 1;
-          const v = pp.curve.getPointAt(u);
+          const v = pp.curve.getPointAt((t * 0.18 + i * 0.37) % 1);
           flowPos[i * 3] = v.x;
           flowPos[i * 3 + 1] = v.y;
           flowPos[i * 3 + 2] = v.z;
         }
         flowGeo.attributes.position.needsUpdate = true;
       }
-      // narrative stage = area currently assembling
-      let s = 0;
-      for (const it of items) if (it.start < 0 || t > it.start) s = Math.max(s, AREA_ORDER.indexOf(it.e.area));
-      if (drawn === pipes.length) s = 5;
-      if (s !== lastStage) {
-        lastStage = s;
-        setStage(s);
+      const sel = focus ? byId.get(focus) : undefined;
+      const rm = ring.material as THREE.MeshBasicMaterial;
+      if (sel) {
+        ring.position.set(sel.x, 0.05, sel.z);
+        ring.scale.setScalar(1 + 0.08 * Math.sin(t * 4));
+        rm.opacity = 0.85;
+      } else rm.opacity = 0;
+      const s = drawn === pipes.length && placed === items.length ? 2 : placed === items.length ? 1 : 0;
+      const key = `${s}:${placed}`;
+      if (key !== lastStage) {
+        lastStage = key;
+        setStage({ s, k: placed });
       }
       controls.update();
       renderer.render(scene, camera);
@@ -427,14 +589,19 @@ export default function Plant3D() {
     api.current = {
       replay: () => {
         t0 = performance.now();
-        const tA = 0.25 + items.length * 0.16 + 0.8;
-        items.forEach((it, k) => (it.start = 0.25 + k * 0.16));
-        pipes.forEach((pp, k) => (pp.start = tA + k * 0.07));
-        tFlowNow = tA + pipes.length * 0.07 + 0.6;
+        const tA = 0.25 + items.length * step + 0.8;
+        items.forEach((it, k) => (it.start = 0.25 + k * step));
+        pipes.forEach((pp, k) => (pp.start = tA + k * pstep));
+        tFlowNow = tA + pipes.length * pstep + 0.6;
         flow.visible = false;
       },
       setSpin: (on) => (controls.autoRotate = on),
-      focus: (a) => (focus = a),
+      focus: (id) => {
+        focus = id;
+        const p = id ? byId.get(id) : undefined;
+        if (p) controls.target.set(p.x * 0.6, 2.5, p.z * 0.6);
+        else controls.target.set(0, 2.5, 0);
+      },
     };
 
     return () => {
@@ -443,6 +610,8 @@ export default function Plant3D() {
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       renderer.domElement.removeEventListener('pointermove', onMove);
+      renderer.domElement.removeEventListener('pointerdown', onDown);
+      renderer.domElement.removeEventListener('pointerup', onUp);
       renderer.domElement.removeEventListener('pointerleave', onLeave);
       controls.dispose();
       scene.traverse((o) => {
@@ -457,23 +626,30 @@ export default function Plant3D() {
       });
       renderer.dispose();
       renderer.domElement.remove();
+      api.current = null;
     };
-  }, []);
+  }, [layout]);
 
-  const [focusArea, setFocusArea] = useState<Area | null>(null);
-  const current = AREAS[Math.min(stage, AREAS.length - 1)];
+  // Selection from the PFD (or the list) highlights the same equipment here.
+  useEffect(() => {
+    api.current?.focus(selectedId);
+  }, [selectedId, layout]);
+
+  const equipment = layout.equip.filter((e) => !e.terminal);
+  const n = layout.equip.length;
+  const selected = layout.equip.find((e) => e.id === selectedId);
   return (
-    <div className="plant3d">
-      <div className="plant3d-stage" ref={host} aria-label="Interactive 3D model of the green ammonia plant. Drag to rotate, scroll or pinch to zoom." role="img">
-        {failed && <div className="plant3d-fallback">3D view needs WebGL, which this browser has turned off. The process flow diagram page shows the same plant in 2D.</div>}
+    <div className={`plant3d${compact ? ' compact' : ''}`}>
+      <div className="plant3d-stage" ref={host} aria-label={`Interactive 3D model of the ${title}, built from the process flow diagram. Drag to rotate, scroll or pinch to zoom, click equipment to select it on the diagram.`} role="img">
+        {failed && <div className="plant3d-fallback">3D view needs WebGL, which this browser has turned off. The 2D diagram above shows the same plant.</div>}
         <div className="plant3d-caption">
-          <span className="plant3d-step">{stage >= 5 ? 'Plant assembled' : `Step ${stage + 1} of 5`}</span>
-          <b>{stage >= 5 ? 'Green ammonia plant · 400 kt/yr concept' : current.label}</b>
-          <span>{stage >= 5 ? 'Drag to rotate 360°, scroll or pinch to zoom. Hover any item for its tag.' : current.step}</span>
+          <span className="plant3d-step">{stage.s === 2 ? 'Plant assembled' : stage.s === 1 ? 'Connecting streams' : `Placing equipment · ${stage.k} of ${n}`}</span>
+          <b>{selected ? `${selected.tag !== selected.name ? selected.tag + ' · ' : ''}${selected.name}` : title}</b>
+          <span>{selected ? 'Selected on the diagram and in 3D. Click it again, or empty space, to clear.' : subtitle ?? 'Drag to rotate 360°, scroll or pinch to zoom. Click equipment to find it on the diagram.'}</span>
         </div>
         {hover && (
           <div className="plant3d-tip" style={{ left: hover.x + 14, top: hover.y + 14 }}>
-            <b>{hover.tag}</b> {hover.name}
+            <b>{hover.tag}</b> {hover.tag !== hover.name ? hover.name : ''}
           </div>
         )}
         <div className="plant3d-controls">
@@ -491,26 +667,19 @@ export default function Plant3D() {
           </button>
         </div>
       </div>
-      <div className="plant3d-legend">
-        {AREAS.map((a, k) => (
-          <button
-            key={a.key}
-            className={`plant3d-area${focusArea === a.key ? ' on' : ''}${stage >= k ? ' done' : ''}`}
-            onClick={() => {
-              const f = focusArea === a.key ? null : a.key;
-              setFocusArea(f);
-              api.current?.focus(f);
-            }}
-          >
+      {!compact && <div className="plant3d-legend">
+        <div className="plant3d-legend-head small muted">{equipment.length} equipment items · {edges.length} streams</div>
+        {equipment.map((e, k) => (
+          <button key={e.id} className={`plant3d-area${selectedId === e.id ? ' on' : ''}${stage.k > k || stage.s > 0 ? ' done' : ''}`} onClick={() => onSelect?.(selectedId === e.id ? null : e.id)}>
             <span className="plant3d-n">{k + 1}</span>
             <span>
-              <b>{a.label}</b>
-              <small>{EQUIP.filter((e) => e.area === a.key).map((e) => e.tag).filter((v, i, arr) => arr.indexOf(v) === i).join(' · ')}</small>
+              <b>{e.name}</b>
+              <small>{e.tag !== e.name ? e.tag : ' '}</small>
             </span>
           </button>
         ))}
-        <p className="tiny muted">Equipment and tags follow the project's Aspen HYSYS green ammonia flowsheet. Arrangement is illustrative and not to scale; the refrigerated storage tanks are a plant addition outside the simulation.</p>
-      </div>
+        <p className="tiny muted">Built live from the process flow diagram: each symbol becomes equipment and each stream a pipe (green dashed = utility, orange = waste, yellow = energy). Layout follows the diagram; illustrative, not to scale.</p>
+      </div>}
     </div>
   );
 }

@@ -970,3 +970,14 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .myp-field input, .myp-field select { width: 100%; min-width: 0; }
 .myp-in { display: flex; align-items: center; gap: 6px; }
 .myp-in em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.pfd-3d { display: grid; gap: 14px; margin: 6px 0 18px; }
+.pfd-3d .plant3d-head h2 { margin: 2px 0 0; }
+.plant3d-legend { max-height: 560px; overflow-y: auto; }
+.plant3d-legend-head { padding: 2px 4px 6px; }
+.pfd-duo { display: grid; gap: 18px; margin-bottom: 18px; }
+.pfd-duo.side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.pfd-duo.side .pfd-wrap { height: 600px; }
+.pfd-duo.side .pfd-3d { margin: 0; }
+.pfd-duo.side .plant3d-stage { height: 600px; }
+.plant3d.compact { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1100px) { .pfd-duo.side { grid-template-columns: minmax(0, 1fr); } .pfd-duo.side .pfd-wrap, .pfd-duo.side .plant3d-stage { height: 480px; } }

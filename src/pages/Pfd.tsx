@@ -1,10 +1,12 @@
 import { addEdge, Background, BackgroundVariant, Controls, Panel as FlowPanel, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { currentDiagram, defaultDiagram } from '../lib/diagram';
 import { exportDiagram, type DEdge, type DNode } from '../lib/diagramExport';
 import { useProject } from '../state';
 import { Note, PageHead, Panel } from '../ui/components';
 import { SYMBOL_LABEL, SymbolIcon } from '../ui/symbols';
+
+const Plant3D = lazy(() => import('../ui/Plant3D'));
 
 type PNodeData = { label: string; symbol: string; tag?: string };
 const EDGE_STYLE: Record<string, { stroke: string; dash?: string }> = {
@@ -48,6 +50,7 @@ export default function Pfd() {
   const [edgeKind, setEdgeKind] = useState('material');
   const [newSym, setNewSym] = useState('process');
   const [msg, setMsg] = useState('');
+  const [duo, setDuo] = useState<'side' | 'stack'>(() => (typeof window !== 'undefined' && window.innerWidth >= 1500 ? 'side' : 'stack'));
 
   const asDiagram = useCallback((): { nodes: DNode[]; edges: DEdge[] } => ({
     nodes: nodes.map((n) => ({ id: n.id, label: n.data.label, symbol: n.data.symbol, tag: n.data.tag, x: n.position.x, y: n.position.y })),
@@ -66,6 +69,17 @@ export default function Pfd() {
 
   const onConnect = useCallback((c: Connection) => setEdges((es) => addEdge(edgeOf({ id: `e${Date.now()}`, from: c.source!, to: c.target!, kind: edgeKind, stream: es.reduce((m, x) => Math.max(m, (x.data as { stream?: number })?.stream ?? 0), 0) + 1 }), es)), [edgeKind, setEdges]);
   const selNode = nodes.find((n) => n.id === sel);
+  // The 3D model follows the live diagram (debounced so dragging stays smooth).
+  const [diagram3d, setDiagram3d] = useState(() => asDiagram());
+  useEffect(() => {
+    const h = window.setTimeout(() => setDiagram3d(asDiagram()), 400);
+    return () => window.clearTimeout(h);
+  }, [asDiagram]);
+  const selectFrom3d = useCallback((id: string | null) => {
+    setNodes((ns) => ns.map((n) => (n.selected === (n.id === id) ? n : { ...n, selected: n.id === id })));
+    setEdges((es) => es.map((e) => (e.selected ? { ...e, selected: false } : e)));
+    setSel(id);
+  }, [setNodes, setEdges]);
   const selEdge = edges.find((e) => e.id === sel);
 
   const doExport = async (k: 'svg' | 'png' | 'pdf' | 'drawio') => {
@@ -81,6 +95,10 @@ export default function Pfd() {
         desc={`${tpl.pfd.diagramType === 'PFD' ? 'Process flow diagram' : 'Operational workflow diagram'} generated from the ${tpl.name} archetype. Drag to rearrange, connect handles to add streams, select an item to rename or delete it. Symbols are simplified after ISO 10628.`}
         actions={
           <>
+            <span className="seg" role="group" aria-label="2D and 3D arrangement">
+              <button className={duo === 'side' ? 'on' : ''} onClick={() => setDuo('side')}>2D | 3D side by side</button>
+              <button className={duo === 'stack' ? 'on' : ''} onClick={() => setDuo('stack')}>Stacked</button>
+            </span>
             <button className="btn sm" onClick={() => doExport('svg')}>SVG</button>
             <button className="btn sm" onClick={() => doExport('png')}>PNG</button>
             <button className="btn sm" onClick={() => doExport('pdf')}>PDF</button>
@@ -89,7 +107,7 @@ export default function Pfd() {
         }
       />
       {msg && <Note tone="warn">{msg}</Note>}
-      <div className="pfd-grid">
+      <div className={`pfd-duo ${duo}`}>
         <div className="pfd-wrap">
           <ReactFlow
             nodes={nodes}
@@ -117,6 +135,22 @@ export default function Pfd() {
             <Controls showInteractive={false} />
           </ReactFlow>
         </div>
+        <section className="pfd-3d" aria-labelledby="pfd3d-title">
+          {duo === 'stack' && (
+          <div className="plant3d-head">
+            <div>
+              <span className="eyebrow">Same diagram, in 3D</span>
+              <h2 id="pfd3d-title">Your plant, assembled from this diagram</h2>
+            </div>
+            <p className="muted">Every symbol above becomes equipment and every stream a pipe. Edit the diagram and the 3D model rebuilds. Click equipment in either view to highlight it in both.</p>
+          </div>
+          )}
+          <Suspense fallback={<div className="plant3d-stage plant3d-loading">Loading the 3D model…</div>}>
+            <Plant3D nodes={diagram3d.nodes} edges={diagram3d.edges} title={`${spec.name}`} subtitle={`${analysis.result.inputs.capacity.toLocaleString('en')} ${analysis.result.inputs.unit}/yr · ${analysis.built.location.name}. Drag to rotate 360°, scroll or pinch to zoom; click equipment to find it on the diagram.`} selectedId={selNode?.id ?? null} onSelect={selectFrom3d} compact={duo === 'side'} />
+          </Suspense>
+        </section>
+      </div>
+      <div className="pfd-grid">
         <div className="stack">
           <Panel title="Edit">
             <div className="stack">
