@@ -2,11 +2,11 @@ import { esc } from './format';
 import { saveFile } from './storage';
 import { SYMBOL_LABEL, symbolSvg } from '../ui/symbols';
 
-export interface DNode { id: string; label: string; symbol: string; x: number; y: number }
-export interface DEdge { id: string; from: string; to: string; label?: string; kind?: string }
+export interface DNode { id: string; label: string; symbol: string; x: number; y: number; tag?: string }
+export interface DEdge { id: string; from: string; to: string; label?: string; kind?: string; stream?: number }
 
-const NODE_W = 120;
-const NODE_H = 86;
+const NODE_W = 130;
+const NODE_H = 104;
 const EDGE_COLOR: Record<string, string> = { material: '#1c2430', utility: '#0f5c8c', waste: '#b3362d', energy: '#c47a12', info: '#6b7686' };
 
 /** Standalone SVG drawing of the diagram (used for SVG/PNG/PDF export and in reports). */
@@ -27,18 +27,21 @@ export function diagramSvg(nodes: DNode[], edges: DEdge[], title: string): { svg
     const b = byId.get(e.to);
     if (!a || !b) continue;
     const ax = a.x + NODE_W;
-    const ay = a.y + 30;
+    const ay = a.y + 42;
     const bx = b.x;
-    const by = b.y + 30;
+    const by = b.y + 42;
     const back = bx < ax - 10;
     const mx = (ax + bx) / 2;
     const d = back ? `M${a.x + NODE_W / 2} ${a.y + NODE_H} V${Math.max(a.y, b.y) + NODE_H + 24} H${b.x + NODE_W / 2} V${b.y + NODE_H}` : `M${ax} ${ay} H${mx} V${by} H${bx}`;
     const c = EDGE_COLOR[e.kind ?? 'material'] ?? EDGE_COLOR.material;
     parts.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" ${e.kind === 'utility' ? 'stroke-dasharray="6 4"' : e.kind === 'info' ? 'stroke-dasharray="2 3"' : ''} marker-end="url(#ah-${e.kind ?? 'material'})"/>`);
-    if (e.label) parts.push(`<text x="${back ? (a.x + b.x + NODE_W) / 2 : mx + 4}" y="${back ? Math.max(a.y, b.y) + NODE_H + 20 : (ay + by) / 2 - 4}" font-size="10" fill="#4a5566" font-family="Arial, sans-serif">${esc(e.label)}</text>`);
+    const lx = back ? (a.x + b.x + NODE_W) / 2 : mx;
+    const ly = back ? Math.max(a.y, b.y) + NODE_H + 24 : (ay + by) / 2;
+    if (e.stream) parts.push(`<g transform="translate(${lx} ${ly})"><path d="M0 -8 L9 0 L0 8 L-9 0 Z" fill="#ffffff" stroke="${c}" stroke-width="1.2"/><text y="3.5" font-size="9" font-weight="700" text-anchor="middle" fill="#1c2430" font-family="Arial, sans-serif">${e.stream}</text></g>`);
+    if (e.label) parts.push(`<text x="${lx + 12}" y="${ly - 6}" font-size="10" fill="#4a5566" font-family="Arial, sans-serif">${esc(e.label)}</text>`);
   }
   for (const n of nodes) {
-    parts.push(`<g transform="translate(${n.x} ${n.y})"><rect width="${NODE_W}" height="${NODE_H}" rx="6" fill="#ffffff" stroke="#c5ccd5"/><g transform="translate(${(NODE_W - 60) / 2} 4)">${symbolSvg(n.symbol, '#1c2430')}</g><text x="${NODE_W / 2}" y="${NODE_H - 22}" font-size="10.5" text-anchor="middle" fill="#1c2430" font-family="Arial, sans-serif">${wrap(n.label)
+    parts.push(`<g transform="translate(${n.x} ${n.y})">${n.tag ? `<text x="${NODE_W / 2}" y="10" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0b2236" font-family="Arial, sans-serif">${esc(n.tag)}</text>` : ''}<g transform="translate(${(NODE_W - 78) / 2} 14) scale(1.3)">${symbolSvg(n.symbol, '#1c2430', '#ffffff')}</g><text x="${NODE_W / 2}" y="${NODE_H - 22}" font-size="10.5" text-anchor="middle" fill="#1c2430" font-family="Arial, sans-serif">${wrap(n.label)
       .map((l, k) => `<tspan x="${NODE_W / 2}" dy="${k ? 12 : 0}">${esc(l)}</tspan>`)
       .join('')}</text></g>`);
   }

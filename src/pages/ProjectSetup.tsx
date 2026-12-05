@@ -10,6 +10,9 @@ import { labourAnnual } from '../engine/model';
 import type { LabourLine, Provenance } from '../engine/types';
 import { full, omr, pct, price as fmtPrice, yrs } from '../lib/format';
 import { useProject } from '../state';
+import { classifyIdea, classifyOffline } from '../ai/agents';
+import { TEMPLATES, findTemplate } from '../data/templates';
+import type { Template } from '../data/templates';
 import { decisionTone } from './Dashboard';
 import { NumInput, Note, ProvBadge } from '../ui/components';
 
@@ -66,7 +69,24 @@ function Step({ n, title, sub, open, children }: { n: number; title: string; sub
 }
 
 export default function ProjectSetup() {
-  const { spec, analysis, update, setOverride, clearOverride, go, stale } = useProject();
+  const { spec, analysis, update, setOverride, clearOverride, go, stale, ai } = useProject();
+  const [prodBusy, setProdBusy] = useState('');
+  const match = spec.customTemplate ? null : classifyOffline(`${spec.idea} ${spec.description ?? ''}`);
+  const weakMatch = !spec.customTemplate && (!match || match.templateId !== spec.templateId || match.confidence === 'low' || match.by === 'default');
+  const aiOn = !!ai && ai.mode !== 'offline';
+  /** Switch the product type: every product-specific value (price, equipment, materials, energy, staff, PFD) is rebuilt for it. */
+  const switchProduct = (templateId: string, customTemplate?: Template) =>
+    update((s) => ({ ...s, templateId, customTemplate, capacity: null, overrides: {}, labourEdit: undefined, pfdEdit: undefined, layoutEdit: undefined, aiLog: [...s.aiLog, { at: new Date().toISOString(), task: 'product', summary: `Product type set to ${customTemplate?.name ?? findTemplate(templateId)?.name ?? templateId}; product-specific values rebuilt.` }] }));
+  const estimateWithAi = async () => {
+    setProdBusy('Claude is estimating your product: price, equipment, materials, energy and staff…');
+    try {
+      const r = await classifyIdea(spec.idea, spec.description ?? '');
+      switchProduct(r.templateId, r.customTemplate);
+      setProdBusy('');
+    } catch (e) {
+      setProdBusy(`Could not estimate: ${(e as Error).message}`);
+    }
+  };
   const b = analysis.built;
   const i = b.inputs;
   const r = analysis.result;
@@ -124,6 +144,32 @@ export default function ProjectSetup() {
         </Note>
 
         <Step n={1} title="Product & market" sub="what you sell, at what price, to whom" open>
+          <div className={`product-match${weakMatch ? ' weak' : ''}`}>
+            <div className="product-match-text">
+              <b>{weakMatch ? 'Check the product type' : 'Product type'}</b>
+              <span className="small">
+                {spec.customTemplate
+                  ? `“${spec.customTemplate.name}” was built by AI for your product – its prices and costs are AI estimates, labelled “AI”.`
+                  : weakMatch
+                    ? `Your idea is not one of the ${TEMPLATES.length} built-in industries, so prices, equipment, materials and staff below come from the closest one. ${aiOn ? 'Let Claude estimate your exact product from world-market data,' : 'Choose a closer industry,'} or type your own selling price, equipment cost and materials.`
+                    : 'All product-specific values (price, equipment, materials, energy, staff) come from this industry. Change it and they are rebuilt.'}
+              </span>
+            </div>
+            <div className="row">
+              <select aria-label="Product type" value={spec.customTemplate ? spec.templateId : spec.templateId} onChange={(e) => e.target.value !== spec.templateId && switchProduct(e.target.value)}>
+                {spec.customTemplate && <option value={spec.templateId}>{spec.customTemplate.name} (AI)</option>}
+                {TEMPLATES.map((tp) => (
+                  <option key={tp.id} value={tp.id}>{tp.name}</option>
+                ))}
+              </select>
+              {aiOn && (
+                <button className="btn primary" disabled={!!prodBusy && !prodBusy.startsWith('Could')} onClick={estimateWithAi}>
+                  Estimate my product with AI
+                </button>
+              )}
+            </div>
+            {prodBusy && <div className="small muted">{prodBusy}</div>}
+          </div>
           <div className="small muted" style={{ marginBottom: 8 }}>
             Product: <b>{i.productName}</b> ({t.sector}). Market: {t.market === 'export' ? 'export through an Omani port' : t.market === 'domestic' ? 'Omani domestic market' : 'local customers'}. Price basis: {t.priceKind}.
           </div>

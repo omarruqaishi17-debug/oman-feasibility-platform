@@ -34,3 +34,17 @@ test('7 course cases reproduce their documented verdicts', () => {
   }
   if (process.env.CASES_OUT) writeFileSync(process.env.CASES_OUT, rows.map((r) => `| ${r} |`).join('\n') + '\n');
 });
+
+test('showcase: 400 kt/yr green ammonia in Duqm is feasible with its two cited customer choices', async () => {
+  const { showcaseAmmonia } = await import('../src/data/showcase');
+  const s = showcaseAmmonia();
+  const a = analyse(s, 300);
+  expect(s.capacity).toBe(400000);
+  expect(s.locationId).toBe('duqm');
+  expect(Object.keys(s.overrides).sort()).toEqual(['equipmentCost', 'price']);
+  expect(a.result.kpis.npv).toBeGreaterThan(0);
+  expect(['Feasible', 'Highly feasible']).toContain(a.decision.cls);
+  // Without the two choices the same plant is not feasible – the assumptions carry the result.
+  const plain = analyse({ ...s, overrides: {} }, 300);
+  expect(plain.result.kpis.npv).toBeLessThan(0);
+});

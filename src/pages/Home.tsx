@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { classifyIdea, type Classification } from '../ai/agents';
 import { DB_VERSION, LOCATIONS, SOURCES, allDatapoints } from '../data/db';
 import HeroScene from '../ui/HeroScene';
+import { SHOWCASE_ID, showcaseAmmonia } from '../data/showcase';
 import { Icon } from '../ui/icons';
 import { TEMPLATES, findTemplate } from '../data/templates';
 import { newSpec, type ProjectSpec } from '../engine/builder';
@@ -168,7 +169,17 @@ export default function Home() {
             </Note>
           )}
           <div>
-            <div className="small muted" style={{ marginBottom: 6 }}>
+            <div className="showcase-card">
+              <div>
+                <div className="small muted">Saved showcase project</div>
+                <b>Green ammonia 400,000 t/yr – Duqm (feasible case)</b>
+                <div className="small muted">Database defaults plus two cited customer choices: a green-premium offtake price and Chinese alkaline electrolysers.</div>
+              </div>
+              <button className="btn primary" disabled={!!busy} onClick={() => { const existing = projects.find((p) => p.id === SHOWCASE_ID); setSpec(existing ?? showcaseAmmonia()); go('dashboard'); }}>
+                Open the case →
+              </button>
+            </div>
+            <div className="small muted" style={{ marginBottom: 6, marginTop: 14 }}>
               Course test cases (one click):
             </div>
             <div className="row">

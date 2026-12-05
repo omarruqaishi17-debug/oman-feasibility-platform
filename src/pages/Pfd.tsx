@@ -1,4 +1,4 @@
-import { addEdge, Background, Controls, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
+import { addEdge, Background, BackgroundVariant, Controls, Panel as FlowPanel, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { currentDiagram, defaultDiagram } from '../lib/diagram';
 import { exportDiagram, type DEdge, type DNode } from '../lib/diagramExport';
@@ -6,7 +6,7 @@ import { useProject } from '../state';
 import { Note, PageHead, Panel } from '../ui/components';
 import { SYMBOL_LABEL, SymbolIcon } from '../ui/symbols';
 
-type PNodeData = { label: string; symbol: string };
+type PNodeData = { label: string; symbol: string; tag?: string };
 const EDGE_STYLE: Record<string, { stroke: string; dash?: string }> = {
   material: { stroke: 'var(--text)' },
   utility: { stroke: 'var(--chart-1)', dash: '6 4' },
@@ -17,23 +17,25 @@ const EDGE_STYLE: Record<string, { stroke: string; dash?: string }> = {
 
 function PfdNode({ data, selected }: NodeProps<Node<PNodeData>>) {
   return (
-    <div style={{ width: 120, padding: '4px 4px 6px', background: 'var(--panel)', border: `1px solid ${selected ? 'var(--accent)' : 'var(--border-strong)'}`, borderRadius: 6, textAlign: 'center', color: 'var(--text)', fontSize: 10.5, lineHeight: 1.2 }}>
-      <Handle type="target" position={Position.Left} />
-      <SymbolIcon kind={data.symbol} />
-      <div>{data.label}</div>
-      <Handle type="source" position={Position.Right} />
+    <div className={`pfd-node${selected ? ' sel' : ''}`}>
+      <Handle type="target" position={Position.Left} style={{ top: 50 }} />
+      <div className="pfd-tag">{data.tag ?? '\u00a0'}</div>
+      <SymbolIcon kind={data.symbol} size={80} />
+      <div className="pfd-label">{data.label}</div>
+      <Handle type="source" position={Position.Right} style={{ top: 50 }} />
     </div>
   );
 }
 const nodeTypes = { pfd: PfdNode };
 
 const toFlow = (d: { nodes: DNode[]; edges: DEdge[] }) => ({
-  nodes: d.nodes.map<Node<PNodeData>>((n) => ({ id: n.id, type: 'pfd', position: { x: n.x, y: n.y }, data: { label: n.label, symbol: n.symbol } })),
+  nodes: d.nodes.map<Node<PNodeData>>((n) => ({ id: n.id, type: 'pfd', position: { x: n.x, y: n.y }, data: { label: n.label, symbol: n.symbol, tag: n.tag } })),
   edges: d.edges.map<Edge>((e) => edgeOf(e)),
 });
 function edgeOf(e: DEdge): Edge {
   const st = EDGE_STYLE[e.kind ?? 'material'] ?? EDGE_STYLE.material;
-  return { id: e.id, source: e.from, target: e.to, label: e.label, type: 'smoothstep', data: { kind: e.kind ?? 'material' }, style: { stroke: st.stroke, strokeWidth: 1.6, strokeDasharray: st.dash }, markerEnd: { type: MarkerType.ArrowClosed, color: st.stroke }, labelStyle: { fontSize: 10, fill: 'var(--text-2)' }, labelBgStyle: { fill: 'var(--panel)' } };
+  const text = [e.stream ? `⟨${e.stream}⟩` : '', e.label ?? ''].filter(Boolean).join(' ');
+  return { id: e.id, source: e.from, target: e.to, label: text || undefined, type: 'step', data: { kind: e.kind ?? 'material', label: e.label, stream: e.stream }, style: { stroke: st.stroke, strokeWidth: 1.8, strokeDasharray: st.dash }, markerEnd: { type: MarkerType.ArrowClosed, color: st.stroke, width: 16, height: 16 }, labelStyle: { fontSize: 11, fontWeight: 600, fill: 'var(--text)' }, labelBgStyle: { fill: 'var(--panel)' }, labelBgPadding: [4, 2], labelBgBorderRadius: 4 };
 }
 
 export default function Pfd() {
@@ -48,8 +50,8 @@ export default function Pfd() {
   const [msg, setMsg] = useState('');
 
   const asDiagram = useCallback((): { nodes: DNode[]; edges: DEdge[] } => ({
-    nodes: nodes.map((n) => ({ id: n.id, label: n.data.label, symbol: n.data.symbol, x: n.position.x, y: n.position.y })),
-    edges: edges.map((e) => ({ id: e.id, from: e.source, to: e.target, label: typeof e.label === 'string' ? e.label : undefined, kind: (e.data as { kind?: string })?.kind ?? 'material' })),
+    nodes: nodes.map((n) => ({ id: n.id, label: n.data.label, symbol: n.data.symbol, tag: n.data.tag, x: n.position.x, y: n.position.y })),
+    edges: edges.map((e) => ({ id: e.id, from: e.source, to: e.target, label: (e.data as { label?: string })?.label, kind: (e.data as { kind?: string })?.kind ?? 'material', stream: (e.data as { stream?: number })?.stream })),
   }), [nodes, edges]);
 
   // Persist edits (debounced through the project autosave).
@@ -62,7 +64,7 @@ export default function Pfd() {
     return () => window.clearTimeout(h);
   }, [nodes, edges]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onConnect = useCallback((c: Connection) => setEdges((es) => addEdge(edgeOf({ id: `e${Date.now()}`, from: c.source!, to: c.target!, kind: edgeKind }), es)), [edgeKind, setEdges]);
+  const onConnect = useCallback((c: Connection) => setEdges((es) => addEdge(edgeOf({ id: `e${Date.now()}`, from: c.source!, to: c.target!, kind: edgeKind, stream: es.reduce((m, x) => Math.max(m, (x.data as { stream?: number })?.stream ?? 0), 0) + 1 }), es)), [edgeKind, setEdges]);
   const selNode = nodes.find((n) => n.id === sel);
   const selEdge = edges.find((e) => e.id === sel);
 
@@ -87,7 +89,7 @@ export default function Pfd() {
         }
       />
       {msg && <Note tone="warn">{msg}</Note>}
-      <div className="grid g-21">
+      <div className="pfd-grid">
         <div className="pfd-wrap">
           <ReactFlow
             nodes={nodes}
@@ -98,12 +100,20 @@ export default function Pfd() {
             onConnect={onConnect}
             onSelectionChange={({ nodes: ns, edges: es }) => setSel(ns[0]?.id ?? es[0]?.id ?? null)}
             fitView
+            fitViewOptions={{ padding: 0.06 }}
+            minZoom={0.2}
             snapToGrid
             snapGrid={[10, 10]}
             deleteKeyCode={['Delete', 'Backspace']}
             proOptions={{ hideAttribution: true }}
           >
-            <Background gap={20} color="var(--chart-grid)" />
+            <Background variant={BackgroundVariant.Lines} gap={40} color="var(--chart-grid)" />
+            <FlowPanel position="bottom-right" className="title-block">
+              <div><span>Drawing</span><b>{tpl.pfd.diagramType === 'PFD' ? 'PFD-001' : 'WF-001'}</b></div>
+              <div><span>Project</span><b>{spec.name}</b></div>
+              <div><span>Basis</span><b>{analysis.result.inputs.capacity.toLocaleString('en')} {analysis.result.inputs.unit}/yr · {analysis.built.location.name}</b></div>
+              <div><span>Status</span><b>Preliminary · Rev A</b></div>
+            </FlowPanel>
             <Controls showInteractive={false} />
           </ReactFlow>
         </div>
@@ -131,11 +141,11 @@ export default function Pfd() {
                 <>
                   <div className="field">
                     <label>Stream label</label>
-                    <input type="text" value={typeof selEdge.label === 'string' ? selEdge.label : ''} onChange={(e) => setEdges((es) => es.map((x) => (x.id === selEdge.id ? edgeOf({ id: x.id, from: x.source, to: x.target, label: e.target.value, kind: (x.data as { kind?: string })?.kind }) : x)))} />
+                    <input type="text" value={(selEdge.data as { label?: string })?.label ?? ''} onChange={(e) => setEdges((es) => es.map((x) => (x.id === selEdge.id ? edgeOf({ id: x.id, from: x.source, to: x.target, label: e.target.value, kind: (x.data as { kind?: string })?.kind, stream: (x.data as { stream?: number })?.stream }) : x)))} />
                   </div>
                   <div className="field">
                     <label>Stream type</label>
-                    <select value={(selEdge.data as { kind?: string })?.kind ?? 'material'} onChange={(e) => setEdges((es) => es.map((x) => (x.id === selEdge.id ? edgeOf({ id: x.id, from: x.source, to: x.target, label: typeof x.label === 'string' ? x.label : undefined, kind: e.target.value }) : x)))}>
+                    <select value={(selEdge.data as { kind?: string })?.kind ?? 'material'} onChange={(e) => setEdges((es) => es.map((x) => (x.id === selEdge.id ? edgeOf({ id: x.id, from: x.source, to: x.target, label: (x.data as { label?: string })?.label, kind: e.target.value, stream: (x.data as { stream?: number })?.stream }) : x)))}>
                       {Object.keys(EDGE_STYLE).map((k) => <option key={k}>{k}</option>)}
                     </select>
                   </div>

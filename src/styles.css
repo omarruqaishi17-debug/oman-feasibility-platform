@@ -567,3 +567,92 @@ details.calc .calc-body { padding: 4px 14px 13px; font-size: 13.5px; }
   .chat-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); padding: 10px 14px; }
   .chat-panel { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); height: min(560px, calc(100vh - 200px)); }
 }
+
+/* ---- PFD drawing (ISO 10628-style symbols, tags, stream numbers, title block) */
+.pfd-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+@media (max-width: 1100px) { .pfd-grid { grid-template-columns: minmax(0, 1fr); } }
+.pfd-wrap { height: 660px; background: var(--panel); }
+.pfd-node { width: 130px; padding: 2px 4px 4px; text-align: center; color: var(--text); background: transparent; border: 1px dashed transparent; border-radius: 8px; }
+.pfd-node.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent-2) 50%, transparent); }
+.pfd-node svg { display: block; margin: 0 auto; }
+.pfd-node svg path, .pfd-node svg rect, .pfd-node svg circle, .pfd-node svg ellipse { fill: var(--panel); }
+.pfd-node svg path[stroke-width="1.2"] { fill: none; }
+.pfd-tag { font-size: 11px; font-weight: 750; letter-spacing: 0.03em; color: var(--accent); font-variant-numeric: tabular-nums; min-height: 15px; }
+.pfd-label { font-size: 11px; line-height: 1.25; font-weight: 500; margin-top: 2px; }
+.react-flow__handle { width: 7px; height: 7px; background: var(--panel); border: 1.5px solid var(--text-2); }
+.title-block { display: grid; grid-template-columns: auto; min-width: 250px; max-width: 320px; background: var(--panel); border: 1.5px solid var(--text); font-size: 11px; box-shadow: none; }
+.title-block div { display: grid; grid-template-columns: 62px 1fr; border-top: 1px solid var(--border-strong); }
+.title-block div:first-child { border-top: 0; }
+.title-block span { padding: 3px 6px; color: var(--muted); border-inline-end: 1px solid var(--border-strong); }
+.title-block b { padding: 3px 6px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .title-block { display: none; } .pfd-wrap { height: 480px; } }
+
+/* =====================================================================
+   Round 3 – signature identity: "Dhow & Ledger"
+   Editorial serif headlines (Fraunces), an engineering-ledger rhythm (hairline rules, square-ish
+   sheets with a navy head rule), and a geometric lattice drawn from Omani carved-wood screens.
+   ===================================================================== */
+:root {
+  --display: 'Fraunces Variable', 'Fraunces', Georgia, 'IBM Plex Sans Arabic', serif;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M28 4 L36 20 L52 28 L36 36 L28 52 L20 36 L4 28 L20 20 Z'/%3E%3Cpath d='M12 12 H44 V44 H12 Z' transform='rotate(45 28 28)' stroke-opacity='.045'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+h1, .page-head h1, .hero h1, .decision .cls, .brand-name, .kpi-value, .hero-stats dt { font-family: var(--display); font-optical-sizing: auto; }
+h1, .page-head h1 { font-weight: 560; letter-spacing: -0.02em; }
+.page-head h1 { font-size: 40px; line-height: 1.08; }
+.hero h1 { font-weight: 520; font-size: 52px; letter-spacing: -0.025em; }
+.hero.compact h1 { font-size: 38px; }
+.brand-name { font-weight: 600; font-size: 16.5px; letter-spacing: -0.01em; }
+.decision .cls { font-weight: 600; font-size: 32px; letter-spacing: -0.02em; }
+.kpi-value { font-weight: 560; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums; }
+[dir='rtl'] h1, [dir='rtl'] .brand-name, [dir='rtl'] .decision .cls { font-family: 'IBM Plex Sans Arabic', var(--font); font-weight: 650; }
+
+/* lattice texture on the navy surfaces */
+.sidebar { background-image: var(--lattice), radial-gradient(120% 40% at 0% 0%, rgba(242, 169, 59, 0.12), transparent 60%), linear-gradient(180deg, var(--side-bg-2) 0%, var(--side-bg) 260px); background-size: 56px 56px, auto, auto; }
+.hero { background-image: var(--lattice), radial-gradient(90% 120% at 75% 30%, #145a8a 0%, transparent 60%), linear-gradient(160deg, var(--hero-2), var(--hero-1) 70%); background-size: 56px 56px, auto, auto; border-radius: 10px; }
+
+/* ledger sheets: hairline frame, navy head rule, no floating shadows */
+.panel, .kpi, .setup-step, .setup-side, .decision, .plain-item, .journey { box-shadow: none; }
+.panel { border-top: 2px solid var(--text); }
+.panel-head h3 { font-size: 16.5px; font-weight: 650; }
+.kpis { gap: 0; border: 1px solid var(--border); border-top: 2px solid var(--text); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.kpi { border: 0; border-radius: 0; background: transparent; border-inline-end: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0 -1px -1px 0; }
+.kpi-label { font-size: 12.5px; text-transform: none; color: var(--muted); }
+.kpi-value { font-size: 28px; }
+.decision { border-radius: var(--radius); border-top: 2px solid var(--text); }
+.decision::before { width: 0; }
+.decision.good { background: var(--good-bg); border-color: color-mix(in srgb, var(--good) 30%, var(--border)); border-top-color: var(--good); }
+.decision.warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 30%, var(--border)); border-top-color: var(--warn); }
+.decision.bad { background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 30%, var(--border)); border-top-color: var(--bad); }
+.decision.info { background: var(--info-bg); border-top-color: var(--info); }
+.plain-item { border-radius: var(--radius-sm); }
+.plain-item::before { width: 3px; }
+.setup-step { border-radius: var(--radius); }
+.setup-side { border-top: 2px solid var(--accent); }
+.journey { border-radius: var(--radius); }
+.journey button { border-radius: 6px; }
+.btn { border-radius: 6px; }
+.btn.primary { background: var(--side-bg); border-color: var(--side-bg); color: #fff; box-shadow: inset 0 -2px 0 var(--sun); }
+.btn.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme='dark'] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); } }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.09em; font-size: 11.5px; font-weight: 700; }
+.eyebrow-hint { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.eyebrow-icon { border-radius: 50%; }
+table.t th { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; background: transparent; border-bottom: 1.5px solid var(--text); color: var(--text-2); }
+table.t tr.total td { border-top: 1.5px solid var(--text); background: transparent; }
+.chat-fab { border-radius: 6px; background: var(--side-bg); border-color: var(--side-bg); box-shadow: inset 0 -2px 0 var(--sun), 0 10px 24px rgba(11, 34, 54, 0.3); }
+
+/* product-type check (Home, step 1) */
+.product-match { display: grid; gap: 10px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid var(--border); border-inline-start: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--panel-2); }
+.product-match.weak { border-inline-start-color: var(--warn); background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 30%, var(--border)); }
+.product-match-text { display: grid; gap: 3px; }
+.product-match .row select { flex: 1; min-width: 220px; width: auto; }
+.showcase-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; border: 1px solid var(--border); border-top: 2px solid var(--good); border-radius: var(--radius); background: linear-gradient(90deg, var(--good-bg), var(--panel) 70%); }
+.showcase-card b { font-family: var(--display); font-size: 19px; font-weight: 600; display: block; margin: 2px 0; }
+
+/* PFD gets the full width; tools sit underneath */
+.pfd-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.pfd-grid > .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.pfd-wrap { height: 540px; }

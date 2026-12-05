@@ -5,6 +5,7 @@ import { newSpec, type ProjectSpec, type ValueOverride } from './engine/builder'
 import { analyse, type FullAnalysis } from './engine/engineering';
 import { setLang as setI18nLang, type Lang } from './lib/i18n';
 import { getPref, setPref, store, type StorageMode } from './lib/storage';
+import { SHOWCASE_ID, showcaseAmmonia } from './data/showcase';
 
 export type PageId =
   | 'home' | 'guide' | 'assistant' | 'dashboard' | 'market' | 'technical' | 'pfd' | 'layout' | 'locations' | 'renewable'
@@ -95,10 +96,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     aiStatus().then(setAi);
     store.ready.then(() => setStorageMode(store.mode));
-    refreshProjects().then(() => {
-      const last = getPref<string | null>('currentProject', null);
-      if (last) store.list().then((l) => setSpecState(l.find((p) => p.id === last) ?? null));
-    });
+    // Seed the showcase project once per browser so it is always available under Saved projects.
+    store.ready
+      .then(async () => {
+        if (getPref<boolean>('showcaseSeeded', false)) return;
+        const list = await store.list();
+        if (!list.some((p) => p.id === SHOWCASE_ID)) await store.save(showcaseAmmonia());
+        setPref('showcaseSeeded', true);
+      })
+      .catch(() => {})
+      .then(() => refreshProjects())
+      .then(() => {
+        const last = getPref<string | null>('currentProject', null);
+        if (last) store.list().then((l) => setSpecState(l.find((p) => p.id === last) ?? null));
+      });
   }, [refreshProjects]);
 
   const persist = useCallback(

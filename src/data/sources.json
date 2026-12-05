@@ -442,6 +442,26 @@
    "kind": "academic_dataset",
    "retrievedInBuild": true,
    "notes": "Oman: Moody's Baa3, default spread 1.87%, country risk premium 2.85%, total equity risk premium 7.08% (mature-market ERP 4.23% + CRP)."
+  },
+  {
+   "id": "h2global_2024",
+   "title": "H2Global pilot auction: Fertiglobe wins first German green ammonia import tender at EUR 1,000/t delivered",
+   "publisher": "BMWK (German Federal Ministry for Economic Affairs) / S&P Global",
+   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/EN/Pressemitteilungen/2024/07/20240711-h2global.html",
+   "published": "2024-07-11",
+   "retrieved": "2026-12-05",
+   "kind": "government_foreign",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "iea_cn_electrolysers",
+   "title": "What explains the cost advantage of Chinese electrolysers? (alkaline CAPEX USD 500–1,100/kW in China vs USD 1,900–2,500/kW elsewhere, 2025)",
+   "publisher": "IEA",
+   "url": "https://www.iea.org/commentaries/what-explains-the-cost-advantage-of-chinese-electrolysers",
+   "published": "2026",
+   "retrieved": "2026-12-05",
+   "kind": "international_agency",
+   "retrievedInBuild": true
   }
  ]
 }
