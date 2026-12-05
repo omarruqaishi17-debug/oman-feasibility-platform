@@ -34,6 +34,7 @@ export interface AiStatus {
   mode: AiMode;
   research: boolean;
   detail: string;
+  provider?: 'claude' | 'gemini';
 }
 
 let statusPromise: Promise<AiStatus> | null = null;
@@ -51,11 +52,15 @@ async function detect(): Promise<AiStatus> {
     return { mode: 'artifact', research: false, detail: 'Claude via the Artifact viewer (your Claude account). Live web research is not available in this mode.' };
   }
   try {
-    const r = await fetch(API + 'api/health', { signal: AbortSignal.timeout(2000) });
+    // A free hosted server sleeps when idle and needs up to a minute to wake.
+    const r = await fetch(API + 'api/health', { signal: AbortSignal.timeout(RAW_API ? 75_000 : 2000) });
     if (r.ok) {
       const j = await r.json();
-      if (j.ai) return { mode: 'server', research: Boolean(j.research), detail: `Claude API via the project server (${j.model}). Live web research ${j.research ? 'enabled' : 'disabled'}.` };
-      return { mode: 'offline', research: false, detail: 'Server running without Anthropic credentials – AI features use deterministic fallbacks.' };
+      if (j.ai) {
+        const provider = j.provider === 'gemini' ? 'gemini' : 'claude';
+        return { mode: 'server', provider, research: Boolean(j.research), detail: `${provider === 'gemini' ? 'Google Gemini (free tier)' : 'Claude API'} via the project server (${j.model}). Live web search ${j.research ? 'enabled – trusted sites only' : 'not available with this key'}.` };
+      }
+      return { mode: 'offline', research: false, detail: 'Server running without an AI key – AI features use deterministic fallbacks.' };
     }
   } catch {
     /* no server */

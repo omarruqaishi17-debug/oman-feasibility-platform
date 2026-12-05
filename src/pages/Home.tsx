@@ -45,7 +45,7 @@ export default function Home() {
     }
     setErr('');
     try {
-      setBusy(ai?.mode === 'offline' || archetype ? 'Classifying the idea…' : 'Claude is classifying the idea…');
+      setBusy(ai?.mode === 'offline' || archetype ? 'Classifying the idea…' : 'The AI is classifying the idea…');
       let cls: Classification;
       if (archetype && !ex) cls = { templateId: archetype, confidence: 'high', reasoning: 'Archetype chosen by the customer.', by: 'default', alternatives: [] };
       else cls = await classifyIdea(theIdea, ex ? '' : desc);

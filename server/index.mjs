@@ -12,6 +12,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
+import { callGemini, searchGemini, geminiKey, GEMINI_MODEL, GEMINI_SEARCH_MODEL } from './gemini.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -24,8 +25,12 @@ const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 // Credentials: `ant auth login` (picked up by the zero-arg client) or ANTHROPIC_API_KEY in the
 // environment. Never sent to the browser. OFP_AI=off forces offline mode.
+// Provider: Google Gemini (free tier, GEMINI_API_KEY) or Claude (ANTHROPIC_API_KEY / ant auth login).
+// OFP_PROVIDER=claude|gemini forces one; by default a Gemini key selects Gemini.
+const PROVIDER = process.env.OFP_AI === 'off' ? 'off' : process.env.OFP_PROVIDER || (geminiKey() ? 'gemini' : 'claude');
+let searchOk = true; // flips to false if the key's tier does not allow web search
 let client = null;
-if (process.env.OFP_AI !== 'off') {
+if (PROVIDER === 'claude') {
   try {
     client = new Anthropic();
   } catch (e) {
@@ -43,7 +48,9 @@ if (client) {
     } else console.warn('Could not verify Anthropic credentials at startup (network?):', e.message);
   }
 }
-let hasKey = Boolean(client);
+const aiReady = () => (PROVIDER === 'gemini' ? Boolean(geminiKey()) : Boolean(client));
+const callAI = (args) => (PROVIDER === 'gemini' ? callGemini(args) : callClaude(args));
+const MODEL_SHOWN = PROVIDER === 'gemini' ? GEMINI_MODEL : MODEL;
 
 await fs.mkdir(PROJ_DIR, { recursive: true });
 
@@ -111,7 +118,7 @@ async function callClaude({ system, messages, tools, maxTokens = 8000 }) {
 // ---- /api/ai: generic proxy. Client-side tools are executed by the page (the page runs the
 // deterministic engine), so the server only relays content blocks. ----
 async function handleAi(req, res) {
-  if (!client) return send(res, 503, { error: 'AI unavailable: ANTHROPIC_API_KEY is not set on the server.' });
+  if (!aiReady()) return send(res, 503, { error: 'AI unavailable: no GEMINI_API_KEY or ANTHROPIC_API_KEY on the server.' });
   if (limited(req)) return send(res, 429, { error: 'rate limited' });
   const body = await readBody(req);
   const messages = Array.isArray(body.messages) ? body.messages : [{ role: 'user', content: String(body.prompt ?? '') }];
@@ -120,7 +127,7 @@ async function handleAi(req, res) {
         .filter((t) => t && typeof t.name === 'string')
         .map((t) => ({ name: t.name, description: String(t.description ?? ''), input_schema: t.input_schema ?? { type: 'object', properties: {} } }))
     : undefined;
-  const msg = await callClaude({ system: String(body.system ?? ''), messages, tools, maxTokens: body.maxTokens });
+  const msg = await callAI({ system: String(body.system ?? ''), messages, tools, maxTokens: body.maxTokens });
   if (msg.stop_reason === 'refusal') return send(res, 200, { refused: true, text: '', content: [], stop_reason: 'refusal' });
   send(res, 200, { text: textOf(msg), content: msg.content, stop_reason: msg.stop_reason, model: msg.model });
 }
@@ -181,13 +188,14 @@ function safeFindings(arr, citedUrls) {
 }
 
 async function handleResearch(req, res) {
-  if (!client) return send(res, 503, { error: 'Live research unavailable: ANTHROPIC_API_KEY is not set on the server.' });
+  if (!aiReady()) return send(res, 503, { error: 'Live research unavailable: no AI key on the server.' });
   if (limited(req, 10)) return send(res, 429, { error: 'rate limited' });
   const body = await readBody(req);
   const query = String(body.query ?? '').slice(0, 500);
   const context = String(body.context ?? '').slice(0, 2000);
   if (!query) return send(res, 400, { error: 'query required' });
   const answerMode = body.mode === 'answer';
+  if (PROVIDER === 'gemini') return researchWithGemini(res, { query, context, answerMode });
   let messages = [{ role: 'user', content: answerMode ? `Question: ${query}\nContext: ${context}\nToday: ${new Date().toISOString().slice(0, 10)}` : `Parameter to research: ${query}\nProject context: ${context}\nToday: ${new Date().toISOString().slice(0, 10)}` }];
   let msg;
   for (let i = 0; i < 4; i++) {
@@ -229,6 +237,48 @@ async function handleResearch(req, res) {
     retrieved: new Date().toISOString(),
     model: msg.model,
   });
+}
+
+// Gemini path: Google Search grounding cannot be limited to domains, so the prompt asks for the trusted
+// list and the server keeps only citations from trusted domains (the rest are counted, not shown).
+const isTrusted = (host) => TRUSTED_DOMAINS.some((d) => host === d || host.endsWith('.' + d));
+const hostOf = (s) => {
+  try {
+    return new URL(/^https?:/.test(s) ? s : `https://${s}`).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+async function researchWithGemini(res, { query, context, answerMode }) {
+  if (!searchOk) return send(res, 503, { error: 'Live web search is not available with this server\'s free AI key; the assistant answers from the cited Omani database.' });
+  const today = new Date().toISOString().slice(0, 10);
+  const trusted = `Search and cite only these trusted sites (and their subdomains): ${TRUSTED_DOMAINS.join(', ')}. Ignore results from any other site.`;
+  const prompt = answerMode ? `${trusted}\nQuestion: ${query}\nContext: ${context}\nToday: ${today}` : `${trusted}\nParameter to research: ${query}\nProject context: ${context}\nToday: ${today}`;
+  let r;
+  try {
+    r = await searchGemini({ system: answerMode ? ANSWER_SYSTEM : RESEARCH_SYSTEM, prompt, maxTokens: answerMode ? 4000 : 8000 });
+  } catch (e) {
+    if ([400, 403, 404].includes(e.status)) searchOk = false;
+    throw e;
+  }
+  if (!r.grounded) return send(res, 200, answerMode ? { answer: 'No trusted web source was found for this question.', sources: [], retrieved: today } : { summary: 'No web source was retrieved.', findings: [], searchedUrls: [], retrieved: new Date().toISOString(), model: r.model });
+  const good = r.sources.filter((s) => isTrusted(hostOf(s.title)) || isTrusted(hostOf(s.url)));
+  const skipped = r.sources.length - good.length;
+  if (answerMode) {
+    const note = skipped ? `\n\n(${skipped} result(s) from sites outside the trusted list were not used as sources.)` : '';
+    return send(res, 200, { answer: (good.length ? r.text : 'Google Search found no page on the trusted Omani and international sites for this question, so no web answer is given.').slice(0, 4000) + (good.length ? note : ''), sources: good.slice(0, 10), retrieved: today });
+  }
+  const goodHosts = new Set(good.map((s) => hostOf(s.title) || hostOf(s.url)));
+  let parsed = null;
+  try {
+    parsed = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
+  } catch {
+    /* no JSON */
+  }
+  const findings = safeFindings(parsed?.findings, new Set())
+    .filter((f) => isTrusted(hostOf(f.url)))
+    .map((f) => ({ ...f, urlVerified: goodHosts.has(hostOf(f.url)) }));
+  send(res, 200, { summary: String(parsed?.summary ?? r.text).slice(0, 2000), findings, searchedUrls: good.map((s) => s.title || s.url).slice(0, 30), retrieved: new Date().toISOString(), model: r.model });
 }
 
 // ---- project store ----
@@ -312,7 +362,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   }
   try {
-    if (p === '/api/health') return send(res, 200, { ok: true, ai: Boolean(client), research: Boolean(client), storage: !cross, model: MODEL });
+    if (p === '/api/health') return send(res, 200, { ok: true, ai: aiReady(), research: aiReady() && searchOk, provider: PROVIDER, storage: !cross, model: MODEL_SHOWN });
     if ((p === '/api/ai' || p === '/api/research') && req.method === 'POST' && overDailyLimit()) return send(res, 429, { error: 'daily AI limit reached – try again tomorrow' });
     if (cross && p.startsWith('/api/projects')) return send(res, 403, { error: 'projects are stored in your browser' });
     if (p === '/api/ai' && req.method === 'POST') return await handleAi(req, res);
@@ -328,5 +378,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Oman Feasibility Platform server on http://localhost:${PORT}  (AI ${client ? 'enabled, model ' + MODEL : 'disabled: run ant auth login or set ANTHROPIC_API_KEY'})`);
+  console.log(`Oman Feasibility Platform server on http://localhost:${PORT}  (AI ${aiReady() ? `enabled: ${PROVIDER}, model ${MODEL_SHOWN}${PROVIDER === 'gemini' ? `, search model ${GEMINI_SEARCH_MODEL}` : ''}` : 'disabled: set GEMINI_API_KEY (free) or ANTHROPIC_API_KEY'})`);
 });

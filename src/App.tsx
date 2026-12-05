@@ -121,7 +121,7 @@ export default function App() {
           <div className="spacer" />
           {ai && (
             <span className={`pill ${ai.mode === 'offline' ? 'warn' : 'good'} hide-mobile`} title={ai.detail}>
-              AI: {ai.mode === 'artifact' ? 'Claude (viewer)' : ai.mode === 'server' ? 'Claude API' : 'offline'}
+              AI: {ai.mode === 'artifact' ? 'Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'Gemini (live)' : 'Claude API') : 'offline'}
             </span>
           )}
           <Seg value={lang} onChange={setLang} options={[{ v: 'en', label: 'EN' }, { v: 'ar', label: 'ع' }]} />

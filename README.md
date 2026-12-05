@@ -27,7 +27,7 @@ SQU CHPE5412 Plant & Process Design – semester project, Fall 2026.
 
 **https://omarruqaishi17-debug.github.io/oman-feasibility-platform/** – built and deployed from `main` by `.github/workflows/pages.yml` (the workflow publishes `dist/` to the `gh-pages` branch, which GitHub Pages serves). It runs fully in the visitor's browser: every calculation, page and report works, and projects are saved in that browser. AI features (classification by Claude, assistant web search) need the Node server or the claude.ai Artifact viewer, so on the public site they use the deterministic offline fallbacks.
 
-**Turning AI on for the public site (optional, paid API usage).** Deploy `server/` with an Anthropic API key (for example with the included `render.yaml` blueprint), then set the repository variable `OFP_API_BASE` to the server URL and re-run the Pages workflow. The server only answers the origins in `OFP_ALLOWED_ORIGINS`, rate-limits each visitor, caps total AI calls per day (`OFP_DAILY_LIMIT`) and never offers saved projects cross-origin; the key never reaches the browser.
+**Turning AI on for the public site.** Deploy `server/` on Render's free plan with the included `render.yaml` blueprint and a free Google AI Studio key in `GEMINI_API_KEY` (or a paid `ANTHROPIC_API_KEY` with `OFP_PROVIDER=claude`), then set the repository variable `OFP_API_BASE` to the server URL and re-run the Pages workflow. The server only answers the origins in `OFP_ALLOWED_ORIGINS`, rate-limits each visitor, caps total AI calls per day (`OFP_DAILY_LIMIT`) and never offers saved projects cross-origin; the key never reaches the browser.
 
 ## Run it
 
@@ -49,7 +49,7 @@ ant auth login       # or: export ANTHROPIC_API_KEY=...
 npm run build && npm run server   # http://localhost:8787
 ```
 
-`/api/health` reports whether AI and live research are available. The server checks credentials at start-up and falls back to offline mode if none are found. Environment variables: `PORT` (8787), `OFP_MODEL` (default `claude-opus-5-5`, with server-side model fallbacks enabled), `OFP_DATA_DIR`, `OFP_AI=off`.
+`/api/health` reports whether AI and live research are available. The server checks credentials at start-up and falls back to offline mode if none are found. Environment variables: `GEMINI_API_KEY` (free Google Gemini provider; `OFP_GEMINI_MODEL`, default `gemini-3.8-flash`; `OFP_GEMINI_SEARCH_MODEL` for Google Search grounding, default `gemini-2.5-flash`), `OFP_PROVIDER` (`gemini`|`claude`), `PORT` (8787), `OFP_MODEL` (default `claude-opus-5-5`, with server-side model fallbacks enabled), `OFP_DATA_DIR`, `OFP_AI=off`.
 
 Without credentials every feature still works: classification uses a keyword classifier, narratives are generated deterministically from the results, and AI-only features (live web research, chat assistant) say they are unavailable.
 

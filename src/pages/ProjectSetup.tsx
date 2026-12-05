@@ -78,7 +78,7 @@ export default function ProjectSetup() {
   const switchProduct = (templateId: string, customTemplate?: Template) =>
     update((s) => ({ ...s, templateId, customTemplate, capacity: null, overrides: {}, labourEdit: undefined, pfdEdit: undefined, layoutEdit: undefined, aiLog: [...s.aiLog, { at: new Date().toISOString(), task: 'product', summary: `Product type set to ${customTemplate?.name ?? findTemplate(templateId)?.name ?? templateId}; product-specific values rebuilt.` }] }));
   const estimateWithAi = async () => {
-    setProdBusy('Claude is estimating your product: price, equipment, materials, energy and staff…');
+    setProdBusy('The AI is estimating your product: price, equipment, materials, energy and staff…');
     try {
       const r = await classifyIdea(spec.idea, spec.description ?? '');
       switchProduct(r.templateId, r.customTemplate);

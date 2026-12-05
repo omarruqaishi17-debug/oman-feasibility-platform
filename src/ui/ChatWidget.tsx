@@ -159,7 +159,7 @@ export default function ChatWidget() {
                 </button>
               )}
             </form>
-            <div className="tiny muted">AI answers can contain mistakes – check the cited source before relying on a value.</div>
+            <div className="tiny muted">AI answers can contain mistakes – check the cited source before relying on a value.{ai?.provider === 'gemini' && ' Answered by Google Gemini (free tier): Google may use questions to improve its products, so do not type confidential information.'}</div>
           </footer>
         </div>
       )}
