@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06b",
+ "dbVersion": "2026.12.06c",
  "sources": [
   {
    "id": "deloitte2026",
@@ -965,6 +965,94 @@
    "kind": "news_of_official",
    "retrievedInBuild": true,
    "notes": "Three-line 15,150 t/d sulphuric acid plant with two 75 MW heat-recovery power plants; total contract value ≈ USD 764 million (EPC contract value, not total project cost)."
+  },
+  {
+   "id": "eiri_wdg_6500",
+   "title": "Detailed Project Report on Sulphur 80% WDG and Sulphur 90% WDG powder (code 3539) – cost estimation",
+   "publisher": "EIRI Project Consultants (Engineers India Research Institute), New Delhi",
+   "url": "https://www.eiriindia.org/detailed-project-report-on-sulphur-wdg-powder-and-sulphur-wdg-powder",
+   "published": "2026-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true,
+   "notes": "6,500 t/yr: land & building (1 acre) Rs 2.57 Cr; plant & machinery Rs 4 Cr; working capital (2 months) Rs 2.78 Cr; total capital investment Rs 9.61 Cr; rate of return 32%; break-even 57%. Process: homogenise with water, Dyno-mill, ageing, atomisation with co-current hot air, integrated fluid-bed dryer. Undated sales listing of a paid report."
+  },
+  {
+   "id": "eiri_wdg_100tpd",
+   "title": "Detailed Project Report on Sulphur 80% WDG powder – production rate 100 MT/day (EIRI/EDPR/4752)",
+   "publisher": "EIRI Project Consultants (via Slideshare)",
+   "url": "https://www.slideshare.net/slideshow/detailed-project-report-on-sulphur-wdg-powder-production-rate-100-mt-day/283788862",
+   "published": "2026-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true,
+   "notes": "100 t/day: land & building (10,000 m²) Rs 4.60 Cr; plant & machinery Rs 10.00 Cr; working capital 2 months Rs 12.58 Cr; TCI Rs 28.64 Cr; RoR 22%; break-even 71%. Other EIRI listings: 10 t/d P&M Rs 0.43 Cr; 15 t/d P&M Rs 2.43 Cr; 28 t/d P&M US$ 12.31 lakh."
+  },
+  {
+   "id": "aksh_wdg_plant",
+   "title": "Sulphur WDG plant – turnkey (250 to 3,000+ kg/h)",
+   "publisher": "AKSH Engineering, Ahmedabad (equipment supplier)",
+   "url": "https://www.akshengineering.com/product/sulphur-wdg",
+   "published": "2026-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true,
+   "notes": "\"Starting From ₹65,00,000\", ex-works Ahmedabad, GST extra, configuration-based. Process: dosing & premix → horizontal bead mill (2–5 µm) → spray-drying granulation tower → vibrating fluid-bed cooler & screens (fines/oversize recycled). SS304/316, flame-proof motors, explosion relief, optional N₂ blanketing. Suspensibility ≥ 80%."
+  },
+  {
+   "id": "dailystar_aci_2008",
+   "title": "ACI Formulations builds sulphur plant by June",
+   "publisher": "The Daily Star (Bangladesh)",
+   "url": "https://www.thedailystar.net/news-detail-67174",
+   "published": "2008-12-14",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "Sulphur 80 WDG plant 4,000 t/yr, project cost Tk 135 million, payback slightly over 3 years, turnover Tk 292 million/yr, PAT Tk 54 million. Composition: 80% sulphur, rest sodium (lignosulphonate), China clay, wetting and dispersing agents. Imported sulphur powder from Dubai."
+  },
+  {
+   "id": "kisanshop_thionutri",
+   "title": "Syngenta Thionutri fungicide – Sulphur 80% WG, 5 kg",
+   "publisher": "KisanShop (India agri-input retailer)",
+   "url": "https://www.kisanshop.in/product/syngenta-thionutri-fungicide",
+   "published": "2026-05-02",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true,
+   "notes": "₹1,144 per 5 kg (list ₹1,329) retail incl. GST. BigHaat lists the 500 g pack at ₹144 (list ₹210)."
+  },
+  {
+   "id": "armuro_thiovit",
+   "title": "Syngenta Thiovit Jet 80 WG, 1 kg",
+   "publisher": "Armuro (EU agri-input web shop)",
+   "url": "https://on.armuro.com/eu/syngenta-fungicide-thiovit-jet-80-wg-1-kg.html",
+   "published": "2026-12-06",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true,
+   "notes": "€5.34 per 1 kg; 800 g/kg sulphur; dose 3–5 kg/ha (vines 3 kg/ha). Microthiol Special WDG 1 kg €5.20."
+  },
+  {
+   "id": "gov_om_pesticide_reg",
+   "title": "Register a pesticide (product registration certificate)",
+   "publisher": "Ministry of Agricultural Wealth, Fisheries and Water Resources (gov.om)",
+   "url": "https://gov.om/w/register-pesticide-",
+   "published": "2026-11-23",
+   "retrieved": "2026-12-06",
+   "kind": "official",
+   "retrievedInBuild": true,
+   "notes": "Fees OMR: preliminary registration 100; testing & analysis 50; certificate 5; registration per crop category/target pest 500. Processing 65 days. Requires trading licence, origin registration, composition, toxicity, efficacy, residue and safety documents."
+  },
+  {
+   "id": "customs_pesticide_permit",
+   "title": "Permit to import pesticides",
+   "publisher": "Royal Oman Police – Directorate General of Customs (Bayan)",
+   "url": "https://customs.gov.om/en/business-services/permit/permit-to-import-pesticides",
+   "published": "2026-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "official",
+   "retrievedInBuild": true,
+   "notes": "Issued by the MAFWR Department of Plant Protection; OMR 3 per shipment; valid 6 months; Arabic/English label, MSDS, GLP purity certificate required."
   }
  ]
 }

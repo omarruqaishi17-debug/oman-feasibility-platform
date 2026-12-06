@@ -150,3 +150,18 @@ The industrial electricity figures of 12/24 baisa on the SEZAD Duqm page date fr
 | Acid plant EPC, Ma'aden 15,150 t/d + 150 MW | USD 764 M (≈ USD 50 k per t/d) | Market (contract value, 2014) | Digital Refining |
 
 Not found: an Omani LPG industrial price, a Middle East sulphuric acid FOB assessment, and a recent Gulf acid-plant cost.
+
+
+## Sulphur 80% WDG fungicide formulation (DB 2026.12.06c)
+
+| Item | Value | Status | Source |
+|---|---|---|---|
+| Plant & machinery, 6,500 t/yr (India) | Rs 4 Cr (TCI Rs 9.61 Cr, RoR 32 %, BEP 57 %) | Market (consultant report listing) | EIRI |
+| Plant & machinery, 100 t/day (India) | Rs 10 Cr (TCI Rs 28.64 Cr) | Market | EIRI via Slideshare |
+| Turnkey WDG line, 250 kg/h start size | from ₹65 lakh ex-works | Market (supplier) | AKSH Engineering |
+| Real plant, 4,000 t/yr (Bangladesh 2008) | Tk 135 M, payback ~3 yr, turnover Tk 292 M | Market (news of company) | The Daily Star |
+| Retail Sulphur 80% WG, India | ₹229/kg (5 kg pack) | Market | KisanShop (Syngenta Thionutri) |
+| Retail Sulphur 80% WG, EU | €5.34/kg | Market | Armuro (Thiovit Jet) |
+| Oman pesticide registration | OMR 655 per product & crop category, 65 days; import permit OMR 3 | Official | gov.om, Customs |
+
+Estimates: ex-factory price (trade margin and INR/USD), dispersant/wetter/kaolin prices, spray-dryer gas (≈ 4.3 MMBtu/t). Not found: an Oman or GCC wholesale price for sulphur WG and Oman fungicide market size.

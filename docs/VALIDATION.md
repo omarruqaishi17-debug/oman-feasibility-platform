@@ -114,3 +114,7 @@ Base case for each new archetype with database defaults and the platform's own l
 ## Sulphuric acid case (6 Dec 2026)
 
 Sohar Freezone, 1,500 t/d (495 kt/yr), sulphur-burning DCDA: FCI ≈ OMR 28.1 M (USD 73 M) and TCI ≈ OMR 31.8 M. The installed cost per t/d is checked against two published projects (Coromandel ≈ USD 31 k, Ma'aden ≈ USD 50 k per t/d) in `tests/sulphur-gas.test.ts`. At 2026 prices (sulphur USD 765/t, acid USD 310/t) NPV ≈ OMR 13.9 M, IRR 13.3 % vs WACC 8.7 %, margin ≈ 6 % per tonne – feasible only with the free-zone tax holiday and thin against sulphur price swings. Build period 2 years (40/60).
+
+## Sulphur 80% WDG case (6 Dec 2026)
+
+Sohar Freezone, 5,000 t/yr: TCI ≈ OMR 0.82 M (USD 2.1 M) vs ACI Bangladesh USD 2 M for 4,000 t/yr (2008). Unit cost ≈ OMR 529/t vs price 634/t (≈ 17 % margin); IRR ≈ 33 %, payback ≈ 3.8 yr, break-even ≈ 37 % of capacity – in line with EIRI's 32 % rate of return and ACI's ~3-year payback. The result depends mostly on the product price and the share of output that can be sold, since the Omani market is small.

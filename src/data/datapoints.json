@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06b",
+ "dbVersion": "2026.12.06c",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -2557,6 +2557,104 @@
    "verified": "2026-12-06",
    "effective": "2014-02-04",
    "category": "investment"
+  },
+  {
+   "id": "product.sulphur_wg_retail_in",
+   "label": "Sulphur 80% WG retail price, India (Syngenta Thionutri 5 kg)",
+   "value": 229,
+   "unit": "INR/kg",
+   "low": 229,
+   "high": 266,
+   "cls": "market",
+   "sources": [
+    "kisanshop_thionutri"
+   ],
+   "method": "₹1,144 / 5 kg sale price (list ₹1,329 → 266/kg), incl. 18% GST and dealer margin.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2026-05-02",
+   "category": "commodity"
+  },
+  {
+   "id": "product.sulphur_wg_retail_eu",
+   "label": "Sulphur 80% WG retail price, EU (Syngenta Thiovit Jet 1 kg)",
+   "value": 5.34,
+   "unit": "EUR/kg",
+   "low": 5.2,
+   "high": 5.34,
+   "cls": "market",
+   "sources": [
+    "armuro_thiovit"
+   ],
+   "method": "Web-shop retail price incl. VAT; Microthiol Special WDG €5.20/kg.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2026-12-06",
+   "category": "commodity"
+  },
+  {
+   "id": "capex.wdg_eiri_6500",
+   "label": "Sulphur 80% WDG plant 6,500 t/yr – plant & machinery (India)",
+   "value": 4.0,
+   "unit": "INR crore",
+   "low": 0.43,
+   "high": 10.0,
+   "cls": "market",
+   "sources": [
+    "eiri_wdg_6500",
+    "eiri_wdg_100tpd"
+   ],
+   "method": "EIRI: P&M Rs 4 Cr for 6,500 t/yr (TCI Rs 9.61 Cr incl. land/building and 2 months WC). Range across EIRI listings: Rs 0.43 Cr (10 t/d) to Rs 10 Cr (100 t/d). Indian ex-works machinery prices.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "category": "investment"
+  },
+  {
+   "id": "capex.wdg_aci_2008",
+   "label": "Sulphur 80 WDG plant 4,000 t/yr – total project cost (Bangladesh, 2008)",
+   "value": 135,
+   "unit": "BDT million",
+   "cls": "market",
+   "sources": [
+    "dailystar_aci_2008"
+   ],
+   "method": "ACI Formulations: Tk 135 M (≈ USD 2 M at ~69 Tk/USD in 2008) incl. building; turnover Tk 292 M/yr ≈ Tk 73/kg ex-factory; payback ~3 years.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2008-12-14",
+   "category": "investment"
+  },
+  {
+   "id": "capex.wdg_aksh",
+   "label": "Turnkey Sulphur WDG plant (250 kg/h start size), supplier list price",
+   "value": 65,
+   "unit": "INR lakh",
+   "cls": "market",
+   "sources": [
+    "aksh_wdg_plant"
+   ],
+   "method": "\"Starting from ₹65,00,000\" ex-works Ahmedabad, GST extra; 250–3,000+ kg/h; price depends on configuration.",
+   "confidence": "low",
+   "verified": "2026-12-06",
+   "category": "investment"
+  },
+  {
+   "id": "permits.pesticide_registration",
+   "label": "Oman pesticide product registration fees",
+   "value": 655,
+   "unit": "OMR per product & crop category",
+   "low": 155,
+   "high": 655,
+   "cls": "official",
+   "sources": [
+    "gov_om_pesticide_reg",
+    "customs_pesticide_permit"
+   ],
+   "method": "Preliminary registration 100 + testing 50 + certificate 5 + registration per crop category/pest 500 = OMR 655; 65 working days. Import permit OMR 3 per shipment.",
+   "confidence": "high",
+   "verified": "2026-12-06",
+   "effective": "2026-11-23",
+   "category": "permits"
   }
  ]
 }

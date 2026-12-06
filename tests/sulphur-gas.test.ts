@@ -39,6 +39,29 @@ describe('sulphuric acid from sulphur', () => {
   });
 });
 
+describe('sulphur 80% WDG fungicide formulation', () => {
+  test.each([['Sulphur 80% WDG fungicide formulation plant'], ['wettable sulphur granules factory'], ['مصنع مبيد كبريت زراعي']])('“%s” is recognised', (idea) => {
+    expect(classifyByKeywords(idea)[0]?.template.id).toBe('sulphur_wdg');
+  });
+  test('80% active: sulphur dose and cited sulphur price', () => {
+    const t = findTemplate('sulphur_wdg')!;
+    expect(t.rawMaterials[0].qtyPerUnit).toBeGreaterThanOrEqual(0.8);
+    expect(t.rawMaterials[0].price).toBeCloseTo(val('commodity.sulphur_me') * val('fx.usd_omr'), 1);
+    expect(t.rawMaterials.reduce((s, r) => s + r.qtyPerUnit, 0)).toBeCloseTo(1.01, 2);
+  });
+  test('investment is in line with the ACI (USD 2 M, 4,000 t/yr) and EIRI references', () => {
+    const a = run('sulphur_wdg');
+    const tciUsd = a.result.kpis.tci / val('fx.usd_omr');
+    expect(tciUsd).toBeGreaterThan(1.0e6);
+    expect(tciUsd).toBeLessThan(3.5e6);
+  });
+  test('spray dryer gas use is shown as a raw material', () => {
+    const a = run('sulphur_wdg');
+    expect(a.result.inputs.gasMMBtuPerUnit).toBeGreaterThan(3);
+    expect(a.result.opex.variable.find((v) => v.key === 'gas')!.annual).toBeGreaterThan(0);
+  });
+});
+
 describe('natural gas as a raw material', () => {
   test('LPG price converts the Aramco CP to USD/MMBtu', () => {
     const p = gasPriceFor('lpg');
