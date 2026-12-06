@@ -27,6 +27,13 @@ export const BY_MARKETS: ByMarket[] = [
     buyers: 'Steel plants, refineries, wastewater treatment, aquaculture; medical oxygen after purification.',
     conditions: 'Needs a buyer within reach: a pipeline or liquid-oxygen trucking up to about 200–300 km. Air separation units compete at very low cost, so a long-term offtake contract is needed before counting it.',
   },
+  {
+    match: /electricity|power export/i,
+    dpId: 'elec.crt',
+    toOmr: (v) => v * 1000,
+    buyers: 'A neighbouring plant under a private supply agreement (it avoids buying grid power), or the grid through OPWP/Nama with an APSR licence.',
+    conditions: 'Valued here at the industrial grid tariff a neighbour would otherwise pay. Selling to the grid needs a licence and a power purchase agreement; prices are not public.',
+  },
   { match: /date pit/i, buyers: 'Animal-feed mills, date-pit coffee and oil producers.', conditions: 'Dry and store; collected by local feed traders.' },
   { match: /fish/i, buyers: 'Fishmeal and fish-oil plants (Duqm, Al Wusta, Dhofar).', conditions: 'Must be chilled and delivered daily to a licensed fishmeal plant.' },
   { match: /cap|label|pp|pe\b|plastic/i, buyers: 'Plastic recyclers and regrind traders.', conditions: 'Sort, bale and keep clean.' },

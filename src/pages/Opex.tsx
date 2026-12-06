@@ -3,6 +3,7 @@ import { full, omr, pct, price } from '../lib/format';
 import { useProject } from '../state';
 import { HBarChart } from '../ui/charts';
 import { Calc, Eq, Kpi, PageHead, Panel, ProvBadge } from '../ui/components';
+import GasPanel from '../ui/GasPanel';
 
 export default function Opex() {
   const { analysis } = useProject();
@@ -47,6 +48,7 @@ export default function Opex() {
           </table>
         </Panel>
       </div>
+      <GasPanel />
       <div className="grid g2">
         <Panel title="Largest cost items"><HBarChart data={all} /></Panel>
         <Panel title="Staffing" flush>

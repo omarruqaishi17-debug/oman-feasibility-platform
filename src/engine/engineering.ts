@@ -260,7 +260,7 @@ export function decide(r: ModelResult, prov: Record<string, { cls: string }>, mc
   const half = r.inputs.lifetime / 2;
   const criteria: Decision['criteria'] = [
     { label: 'Base-case NPV', value: fmtM(k.npv), pass: k.npv > 0, rule: 'NPV > 0 at the discount rate' },
-    { label: 'IRR vs discount rate', value: k.irr === null ? 'n/a' : `${(k.irr * 100).toFixed(1)}% vs ${(k.discountRate * 100).toFixed(1)}%`, pass: k.irr !== null && k.irr > k.discountRate, rule: 'IRR > discount rate (WACC)' },
+    { label: 'Project return (IRR) vs minimum required return (WACC)', value: k.irr === null ? 'n/a' : `${(k.irr * 100).toFixed(1)}% vs ${(k.discountRate * 100).toFixed(1)}%`, pass: k.irr !== null && k.irr > k.discountRate, rule: 'IRR > discount rate (WACC)' },
     { label: 'Pessimistic-scenario NPV', value: fmtM(pessimisticNpv), pass: pessimisticNpv > 0, rule: 'NPV > 0 under the pessimistic scenario' },
     { label: 'Probability NPV > 0 (Monte Carlo)', value: `${(mcProbPositive * 100).toFixed(0)}%`, pass: mcProbPositive >= 0.7, rule: '≥ 70% of simulations positive' },
     { label: 'Discounted payback', value: k.paybackDiscounted === null ? 'not reached' : `${k.paybackDiscounted.toFixed(1)} yr`, pass: k.paybackDiscounted !== null && k.paybackDiscounted <= half, rule: `≤ half of project life (${half} yr)` },

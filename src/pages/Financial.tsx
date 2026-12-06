@@ -4,7 +4,7 @@ import { wacc } from '../engine/model';
 import { full, omr, pct, price, yrs } from '../lib/format';
 import { useProject } from '../state';
 import { BreakEvenChart, CashFlowChart, LinesChart } from '../ui/charts';
-import { Calc, Eq, Kpi, PageHead, Panel, Seg } from '../ui/components';
+import { Calc, Eq, Kpi, NumInput, PageHead, Panel, Seg } from '../ui/components';
 
 const COLS: { key: string; label: string; set: 'pl' | 'cf' | 'debt' }[] = [
   { key: 'production', label: 'Production', set: 'pl' },
@@ -35,7 +35,7 @@ const COLS: { key: string; label: string; set: 'pl' | 'cf' | 'debt' }[] = [
 ];
 
 export default function Financial() {
-  const { analysis } = useProject();
+  const { analysis, spec, setOverride } = useProject();
   const r = analysis.result;
   const k = r.kpis;
   const i = r.inputs;
@@ -48,7 +48,7 @@ export default function Financial() {
       <PageHead title="Financial analysis" desc={`Nominal end-of-year cash flows, ${i.constructionYears} construction year(s) + ${i.lifetime} operating years. Project cash flow (FCFF) is discounted at the WACC; equity cash flow (FCFE) at the cost of equity.`} />
       <div className="kpis">
         <Kpi label="Net present value" value={omr(k.npv)} tone={k.npv >= 0 ? 'good' : 'bad'} sub={`@ ${pct(k.discountRate)}`} />
-        <Kpi label="Internal rate of return" value={pct(k.irr)} sub="project, after tax" />
+        <Kpi label="Project return (IRR)" value={pct(k.irr)} tone={k.irr !== null && k.irr > k.discountRate ? "good" : "bad"} sub={`after tax · minimum required ${pct(k.discountRate)} (WACC)`} />
         <Kpi label="Equity NPV / IRR" value={omr(k.equityNpv)} sub={`IRR ${pct(k.equityIrr)} @ Ke ${pct(i.costOfEquity)}`} />
         <Kpi label="Return on investment" value={pct(k.roi)} />
         <Kpi label="Payback (simple)" value={yrs(k.paybackSimple)} />
@@ -66,6 +66,34 @@ export default function Financial() {
           <BreakEvenChart data={breakEvenCurve(r)} current={i.utilisation * i.salesFraction} />
         </Panel>
       </div>
+      {(() => {
+        const build = r.rows.filter((x) => x.phase === 'construction');
+        const tot = build.reduce((t, x) => t + x.capex, 0) || 1;
+        return (
+          <Panel
+            title={`Construction schedule – ${build.length} year${build.length === 1 ? '' : 's'} to build`}
+            sub="Capital is spent gradually while the plant is engineered and built (S-curve: slow start, peak during construction, tail at commissioning). Revenue starts after construction."
+            actions={
+              <span className="row" style={{ gap: 6, alignItems: 'center' }}>
+                <span className="small muted">Build years</span>
+                <NumInput width={64} ariaLabel="Construction years" value={i.constructionYears} min={1} max={6} step={1} overridden={spec.overrides.constructionYears?.by === 'user'} onCommit={(v) => setOverride('constructionYears', Math.round(v), 'user', { note: 'Customer-provided construction period' })} />
+              </span>
+            }
+            flush
+          >
+            <div className="table-wrap">
+              <table className="t compact">
+                <thead><tr><th>Year</th>{build.map((x) => <th key={x.year} className="num">{x.year}</th>)}<th className="num">Total</th></tr></thead>
+                <tbody>
+                  <tr><td>Capital spent (OMR)</td>{build.map((x) => <td key={x.year} className="num">{omr(x.capex)}</td>)}<td className="num">{omr(tot)}</td></tr>
+                  <tr><td>Share of investment</td>{build.map((x) => <td key={x.year} className="num">{pct(x.capex / tot, 0)}</td>)}<td className="num">100%</td></tr>
+                  <tr><td>Cumulative cash position</td>{build.map((x) => <td key={x.year} className="num neg">{omr(x.cumulativeFcff)}</td>)}<td /></tr>
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        );
+      })()}
       <Panel title="Revenue, operating cost and net profit">
         <LinesChart data={op.map((x) => ({ year: x.year, revenue: x.revenue + x.byProductRevenue, opex: x.opex, netProfit: x.netProfit }))} xKey="year" series={[{ key: 'revenue', label: 'Revenue' }, { key: 'opex', label: 'Operating cost' }, { key: 'netProfit', label: 'Net profit' }]} />
       </Panel>

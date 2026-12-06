@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06",
+ "dbVersion": "2026.12.06b",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -2425,6 +2425,138 @@
    "confidence": "medium",
    "verified": "2026-12-06",
    "notes": "Two 2025 market comparisons quote OMR 1.8–2.2/m²/yr for serviced plots (possibly one shared origin). Khazaen (Asyad) advertises land for lease without a published rate."
+  },
+  {
+   "id": "fuel.lpg_propane_cp",
+   "label": "LPG – Saudi Aramco propane contract price (December 2026)",
+   "value": 730,
+   "unit": "USD/t",
+   "low": 720,
+   "high": 790,
+   "cls": "market",
+   "sources": [
+    "argaam_lpg_dec2026",
+    "wisevoter_lpg_dec2026"
+   ],
+   "method": "Aramco CP for December 2026; low = November (730 − 10), high = butane CP 790. FOB Ras Tanura; freight and local distribution not included.",
+   "confidence": "high",
+   "verified": "2026-12-06",
+   "effective": "2026-12-01",
+   "category": "fuel"
+  },
+  {
+   "id": "fuel.ncv_natural_gas",
+   "label": "Net calorific value (LHV) – natural gas",
+   "value": 48.0,
+   "unit": "GJ/t",
+   "low": 46.5,
+   "high": 50.4,
+   "cls": "reference",
+   "sources": [
+    "ipcc_2006_v2_ch1"
+   ],
+   "method": "IPCC 2006 default NCV 48.0 TJ/Gg (95% CI 46.5–50.4).",
+   "confidence": "high",
+   "verified": "2026-12-06",
+   "category": "environment"
+  },
+  {
+   "id": "fuel.ncv_lpg",
+   "label": "Net calorific value (LHV) – LPG",
+   "value": 47.3,
+   "unit": "GJ/t",
+   "low": 44.8,
+   "high": 52.2,
+   "cls": "reference",
+   "sources": [
+    "ipcc_2006_v2_ch1"
+   ],
+   "method": "IPCC 2006 default NCV 47.3 TJ/Gg (95% CI 44.8–52.2).",
+   "confidence": "high",
+   "verified": "2026-12-06",
+   "category": "environment"
+  },
+  {
+   "id": "fuel.gcv_ncv_gas",
+   "label": "Gross / net calorific value ratio – natural gas (HHV/LHV)",
+   "value": 1.11,
+   "unit": "ratio",
+   "low": 1.1,
+   "high": 1.12,
+   "cls": "reference",
+   "sources": [
+    "ipcc_2006_v2_ch1"
+   ],
+   "method": "IPCC: NCV is about 10% less than GCV for natural gas → GCV/NCV ≈ 1/0.9 = 1.11. Oman gas contracts (IGC) are priced on GCV (HHV).",
+   "confidence": "high",
+   "verified": "2026-12-06",
+   "category": "environment"
+  },
+  {
+   "id": "commodity.sulphur_me",
+   "label": "Sulphur, Middle East spot FOB (mid-October 2026)",
+   "value": 765,
+   "unit": "USD/t",
+   "low": 740,
+   "high": 890,
+   "cls": "market",
+   "sources": [
+    "vinachem_sulphur_2026_11",
+    "cru_sulphur_426"
+   ],
+   "method": "Kpler Middle East spot USD 740–790/t by mid-October 2026 (centre 765); high = Adnoc October OSP USD 890/t. Late-August ME spot was 865–900 (CRU). Pre-2026 levels ≈ USD 500/t – prices are very volatile.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2026-10-15",
+   "category": "commodity"
+  },
+  {
+   "id": "commodity.h2so4",
+   "label": "Sulphuric acid, export FOB (Europe / Japan-Korea, late August 2026)",
+   "value": 310,
+   "unit": "USD/t",
+   "low": 215,
+   "high": 380,
+   "cls": "market",
+   "sources": [
+    "cru_sulphur_426",
+    "vinachem_sulphur_2026_11"
+   ],
+   "method": "CRU late-Aug 2026: European FOB 300–320, Japan/Korea FOB 310–320 → 310. Low = CRU forecast for Chile delivered (USD 215); high = India/Chile CFR (370–390). No Middle East FOB assessment is published openly.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2026-08-31",
+   "category": "commodity"
+  },
+  {
+   "id": "capex.h2so4_india",
+   "label": "Sulphuric acid plant cost – Coromandel, India (1,650 t/d, sulphur burning)",
+   "value": 400,
+   "unit": "INR crore",
+   "cls": "market",
+   "sources": [
+    "icn_coromandel_2023"
+   ],
+   "method": "Rs 400 crore ≈ USD 48–54 M (at 74–83 INR/USD, 2021–2023) → ≈ USD 31 k per t/d of capacity. Indian construction costs; scope of steam-turbine/desalination not stated.",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2023-10-21",
+   "category": "investment"
+  },
+  {
+   "id": "capex.h2so4_maaden",
+   "label": "Sulphuric acid plant EPC contract – Ma'aden Waad Al Shamal (3 × 5,050 t/d + 150 MW power)",
+   "value": 764,
+   "unit": "USD million",
+   "cls": "market",
+   "sources": [
+    "digitalrefining_maaden_2014"
+   ],
+   "method": "USD 764 M / 15,150 t/d ≈ USD 50 k per t/d (2014, includes 2 × 75 MW heat-recovery power plants; EPC contract value only).",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "effective": "2014-02-04",
+   "category": "investment"
   }
  ]
 }

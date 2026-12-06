@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06",
+ "dbVersion": "2026.12.06b",
  "sources": [
   {
    "id": "deloitte2026",
@@ -888,6 +888,83 @@
    "retrieved": "2026-12-06",
    "kind": "official",
    "retrievedInBuild": true
+  },
+  {
+   "id": "argaam_lpg_dec2026",
+   "title": "Aramco sets propane, butane prices for December 2026",
+   "publisher": "Argaam",
+   "url": "https://www.argaam.com/en/reports/propane-butane-prices/63647",
+   "published": "2026-11-30",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "\"The oil giant raised propane contract prices by $10 month-on-month (MoM) to $730 per ton.\" Butane behind paywall."
+  },
+  {
+   "id": "wisevoter_lpg_dec2026",
+   "title": "Saudi Aramco raises December LPG prices",
+   "publisher": "Wisevoter (citing Oil & Gas Middle East)",
+   "url": "https://wisevoter.com/world/2026/12/03/saudi-aramco-raises-december-lpg-prices",
+   "published": "2026-12-03",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "Propane OSP USD 730/t, butane USD 790/t for December 2026 (+USD 10/t each)."
+  },
+  {
+   "id": "ipcc_2006_v2_ch1",
+   "title": "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 2 Energy, Ch. 1 Introduction (Table 1.2 default net calorific values)",
+   "publisher": "IPCC / IGES",
+   "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf",
+   "published": "2006-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "international_agency",
+   "retrievedInBuild": true,
+   "notes": "Table 1.2: Natural gas NCV 48.0 TJ/Gg (46.5–50.4); LPG 47.3 (44.8–52.2). Section 1.4.1.2: for natural gas the NCV is about 10% less than the GCV. Read via an automated text extract; table values match the published defaults."
+  },
+  {
+   "id": "vinachem_sulphur_2026_11",
+   "title": "Sulfur prices retreat from record highs, but supply chains remain disrupted",
+   "publisher": "Vinachem (Vietnam National Chemical Group), citing Kpler, Adnoc, CRU",
+   "url": "https://www.vinachem.com.vn/articles/market-and-product-vnc/sulfur-prices-retreat-from-record-highs-but-supply-chains-remain-disrupted.html",
+   "published": "2026-11-27",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true,
+   "notes": "\"Adnoc cut its October selling price by USD 70 to USD 890 per tonne.\" \"spot prices in the Middle East fell to USD 740-790 per tonne by mid-October\" (Kpler). CRU forecasts acid delivered to Chile could fall to USD 215/t from this year's record USD 451/t. Pre-conflict sulphur ≈ USD 500/t."
+  },
+  {
+   "id": "cru_sulphur_426",
+   "title": "Sulphur magazine No. 426 (Sept–Oct 2026) – sulphur and sulphuric acid price trends, late August 2026",
+   "publisher": "CRU / BCInsight",
+   "url": "https://www.bcinsight.crugroup.com/wp-content/uploads/sites/7/2026/09/Sulphur_426.pdf",
+   "published": "2026-09-30",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true,
+   "notes": "Middle East sulphur $865–900/t FOB (late Aug). Acid: European FOB $300–320/t; Japan/Korea FOB $310–320/t; North Africa CFR $330–350; India CFR $370–380; Chile CFR $370–390; Saudi Maaden purchase $340–350 CFR (unconfirmed)."
+  },
+  {
+   "id": "icn_coromandel_2023",
+   "title": "Coromandel commissions Rs 400 crore sulphuric acid plant in Visakhapatnam",
+   "publisher": "Indian Chemical News",
+   "url": "https://www.indianchemicalnews.com/chemical/coromandel-commissions-rs-400-crore-sulphuric-acid-plant-in-visakhapatnam-19270",
+   "published": "2023-10-21",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "1,650 t/d sulphur-burning acid plant (MECS / TKIS technology), Rs 400 crore; steam used for captive power generation. Announcement: Telangana Today, 16 Nov 2021."
+  },
+  {
+   "id": "digitalrefining_maaden_2014",
+   "title": "SNC-Lavalin contract for large-scale sulphuric acid plant in Saudi Arabia (Ma'aden Waad Al Shamal)",
+   "publisher": "Digital Refining",
+   "url": "https://digitalrefining.com/news/1002718/snc-lavalin-contract-for-large-scale-sulphuric-acid-plant-in-saudi-arabia",
+   "published": "2014-02-04",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "Three-line 15,150 t/d sulphuric acid plant with two 75 MW heat-recovery power plants; total contract value ≈ USD 764 million (EPC contract value, not total project cost)."
   }
  ]
 }

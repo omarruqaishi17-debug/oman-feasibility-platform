@@ -92,10 +92,11 @@ export function opexBreakdown(i: ModelInputs, fci: number): OpexBreakdown {
     variable.push({ key: `rm:${rm.name}`, label: `${rm.name} (${rm.qtyPerUnit} ${rm.unit}/${i.unit})`, perUnit: per, annual: per * prod });
   }
   const usd = 1 / 0.3845; // USD per OMR at the Central Bank of Oman peg (fixed since 1986); gas is priced in USD/MMBtu
+  const gasName = i.gasSupply === 'lpg' ? 'LPG (propane)' : i.gasSupply === 'lng' ? 'Natural gas – imported LNG' : i.gasSupply === 'diesel' ? 'Diesel instead of gas (no gas network)' : 'Natural gas – pipeline';
   const util = [
+    { key: 'gas', label: `${gasName} feed & fuel (${i.gasMMBtuPerUnit} MMBtu/${i.unit} @ USD ${i.gasPriceUsd.toFixed(2)}/MMBtu)`, perUnit: (i.gasMMBtuPerUnit * i.gasPriceUsd * vatUp) / usd },
     { key: 'electricity', label: `Electricity (${i.electricityKwhPerUnit} kWh/${i.unit})`, perUnit: i.electricityKwhPerUnit * i.electricityPrice * vatUp },
     { key: 'water', label: `Water (${i.waterM3PerUnit} m³/${i.unit})`, perUnit: i.waterM3PerUnit * i.waterPrice * vatUp },
-    { key: 'gas', label: `Natural gas (${i.gasMMBtuPerUnit} MMBtu/${i.unit})`, perUnit: (i.gasMMBtuPerUnit * i.gasPriceUsd * vatUp) / usd },
     { key: 'fuel', label: `Fuel (${i.fuelLPerUnit} L/${i.unit})`, perUnit: i.fuelLPerUnit * i.fuelPrice * vatUp },
     { key: 'consumables', label: 'Consumables & chemicals', perUnit: i.consumablesPerUnit * vatUp },
     { key: 'packaging', label: 'Packaging', perUnit: i.packagingPerUnit * vatUp },

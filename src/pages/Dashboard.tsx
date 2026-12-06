@@ -80,7 +80,7 @@ export default function Dashboard() {
       <div className="kpis">
         <Kpi label="Total capital investment" value={omr(k.tci)} sub={`FCI ${omr(k.fci)}`} prov={built.prov.equipmentCost} />
         <Kpi label="Net present value" value={omr(k.npv)} tone={k.npv >= 0 ? 'good' : 'bad'} sub={`at ${pct(k.discountRate)} WACC`} />
-        <Kpi label="Internal rate of return" value={pct(k.irr)} tone={k.irr !== null && k.irr > k.discountRate ? 'good' : 'bad'} sub={`Equity IRR ${pct(k.equityIrr)}`} />
+        <Kpi label="Project return (IRR)" value={pct(k.irr)} tone={k.irr !== null && k.irr > k.discountRate ? 'good' : 'bad'} sub={`must beat ${pct(k.discountRate)} minimum required (WACC) · equity ${pct(k.equityIrr)}`} />
         <Kpi label="Payback (simple)" value={yrs(k.paybackSimple)} sub="from start of operation" />
         <Kpi label="Payback (discounted)" value={yrs(k.paybackDiscounted)} />
         <Kpi label="Return on investment" value={pct(k.roi)} sub="avg net profit / TCI" />
@@ -88,7 +88,7 @@ export default function Dashboard() {
         <Kpi label="Net profit" value={omr(k.netProfit)} tone={k.netProfit >= 0 ? 'good' : 'bad'} sub={`avg ${omr(k.avgNetProfit)}/yr`} />
         <Kpi label="Fixed OPEX" value={omr(k.fixedOpex)} sub="per year" />
         <Kpi label="Variable OPEX" value={omr(k.variableOpex)} sub="per year" />
-        <Kpi label="Unit production cost" value={price(k.unitCost)} sub={`OMR/${i.unit} (cash ${price(k.cashUnitCost)})`} />
+        <Kpi label={`Profit margin per ${i.unit}`} value={i.price > 0 ? pct((i.price - k.unitCost) / i.price, 0) : '—'} tone={i.price - k.unitCost >= 0 ? 'good' : 'bad'} sub={`sell ${price(i.price)} − cost ${price(k.unitCost)} = ${price(i.price - k.unitCost)} OMR/${i.unit}`} />
         <Kpi label="Minimum selling price" value={k.msp === null ? '—' : price(k.msp)} sub={`OMR/${i.unit} vs ${price(i.price)}`} />
         <Kpi label="Break-even capacity" value={pct(k.breakEvenUtilisation, 0)} sub={k.breakEvenUnits === null ? '' : `${omr(k.breakEvenUnits)} ${i.unit}/yr`} />
         <Kpi label="Min DSCR" value={k.minDscr === null ? 'no debt' : k.minDscr.toFixed(2)} sub={`${pct(i.debtFraction, 0)} debt`} />

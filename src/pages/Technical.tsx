@@ -4,6 +4,7 @@ import { full, omr, pct, qty } from '../lib/format';
 import { useProject } from '../state';
 import { Calc, Eq, Kpi, Note, PageHead, Panel, Tabs } from '../ui/components';
 import SimulationLink from './SimulationLink';
+import GasPanel from '../ui/GasPanel';
 
 export default function Technical() {
   const { analysis } = useProject();
@@ -108,6 +109,7 @@ export default function Technical() {
           )}
           {tab === 'energy' && (
             <div className="stack">
+              <GasPanel />
               <table className="t compact">
                 <thead>
                   <tr>
@@ -134,7 +136,7 @@ export default function Technical() {
                     <td className="num">{omr(u.waterM3 * i.waterPrice)}</td>
                   </tr>
                   <tr>
-                    <td>Natural gas / heat</td>
+                    <td>{i.gasSupply === 'lpg' ? 'LPG (propane)' : i.gasSupply === 'lng' ? 'Natural gas (LNG)' : i.gasSupply === 'diesel' ? 'Heat (diesel – no gas network)' : 'Natural gas (pipeline)'}</td>
                     <td className="num">{i.gasMMBtuPerUnit} MMBtu/{i.unit}</td>
                     <td className="num">{qty(u.gasMMBtu)} MMBtu</td>
                     <td className="num">{i.gasPriceUsd.toFixed(2)} USD/MMBtu</td>

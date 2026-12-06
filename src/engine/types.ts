@@ -118,7 +118,8 @@ export interface ModelInputs {
   waterM3PerUnit: number;
   waterPrice: number; // OMR/m3
   gasMMBtuPerUnit: number;
-  gasPriceUsd: number; // USD/MMBtu
+  gasPriceUsd: number; // USD/MMBtu (HHV/GCV basis)
+  gasSupply?: 'pipeline' | 'lng' | 'lpg' | 'diesel'; // how the gas reaches the plant
   fuelLPerUnit: number;
   fuelPrice: number; // OMR/L
   consumablesPerUnit: number; // OMR/unit

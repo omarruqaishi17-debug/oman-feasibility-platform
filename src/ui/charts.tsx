@@ -1,6 +1,6 @@
 // Chart wrappers. Colours come from CSS tokens (validated for CVD separation in light and dark),
 // marks are thin, one y-axis per chart, legends for ≥2 series, hover tooltips everywhere.
-import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TornadoBar } from '../engine/analysis';
 import type { YearRow } from '../engine/types';
 import { omr } from '../lib/format';
@@ -8,17 +8,30 @@ import { omr } from '../lib/format';
 export const C = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
 const axis = { stroke: 'var(--muted)', fontSize: 11, tickLine: false } as const;
 const tip = { contentStyle: { background: 'var(--panel)', border: '1px solid var(--border-strong)', borderRadius: 6, fontSize: 12, color: 'var(--text)' }, labelStyle: { color: 'var(--text)', fontWeight: 600 }, itemStyle: { color: 'var(--text)' } };
-const money = (v: number) => omr(v);
+const money = (v: number) => {
+  const a = Math.abs(v);
+  if (v === 0) return '0';
+  if (a >= 1e9) return `${(v / 1e9).toFixed(a >= 1e10 ? 0 : 1)} B`;
+  if (a >= 1e6) return `${(v / 1e6).toFixed(a >= 1e7 ? 0 : 1)} M`;
+  if (a >= 1e3) return `${(v / 1e3).toFixed(0)} k`;
+  return omr(v);
+};
 
 export function CashFlowChart({ rows, height = 280, discounted }: { rows: YearRow[]; height?: number; discounted?: boolean }) {
-  const data = rows.map((r) => ({ year: r.year, annual: discounted ? r.discountedFcff : r.fcffUnlevered, cumulative: discounted ? r.cumulativeDiscountedFcff : r.cumulativeFcff }));
+  const data = rows.map((r) => ({ year: r.year, phase: r.phase, annual: discounted ? r.discountedFcff : r.fcffUnlevered, cumulative: discounted ? r.cumulativeDiscountedFcff : r.cumulativeFcff }));
+  const build = data.filter((d) => d.phase === 'construction');
+  const first = build[0]?.year;
+  const last = build[build.length - 1]?.year;
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
+      <ComposedChart data={data} margin={{ top: 22, right: 12, bottom: 0, left: 4 }}>
         <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+        {first !== undefined && (
+          <ReferenceArea x1={first} x2={last} fill="var(--chart-5)" fillOpacity={0.12} stroke="none" label={{ value: `Build ${build.length} yr`, position: 'top', fontSize: 11, fill: 'var(--text-2)' }} />
+        )}
         <XAxis dataKey="year" {...axis} />
-        <YAxis {...axis} tickFormatter={money} width={58} />
-        <Tooltip {...tip} formatter={(v: number) => `${omr(v, 0)} OMR`} />
+        <YAxis {...axis} tickFormatter={money} width={72} />
+        <Tooltip {...tip} formatter={(v: number) => `${omr(v, 0)} OMR`} labelFormatter={(y: number) => `${y}${build.some((b) => b.year === y) ? ' – construction' : ' – operation'}`} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         <ReferenceLine y={0} stroke="var(--border-strong)" />
         <Bar isAnimationActive={false} dataKey="annual" name={discounted ? 'Discounted annual cash flow' : 'Annual project cash flow (FCFF)'} maxBarSize={22} radius={[3, 3, 0, 0]} fill={C[0]}>
@@ -26,7 +39,7 @@ export function CashFlowChart({ rows, height = 280, discounted }: { rows: YearRo
             <Cell key={k} fill={d.annual >= 0 ? C[0] : C[4]} />
           ))}
         </Bar>
-        <Line isAnimationActive={false} dataKey="cumulative" name="Cumulative" stroke={C[1]} strokeWidth={2} dot={{ r: 3 }} type="monotone" />
+        <Line isAnimationActive={false} dataKey="cumulative" name="Cumulative cash position" stroke={C[1]} strokeWidth={2} dot={{ r: 3 }} type="linear" />
       </ComposedChart>
     </ResponsiveContainer>
   );

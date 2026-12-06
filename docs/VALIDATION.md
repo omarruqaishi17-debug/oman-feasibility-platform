@@ -109,3 +109,8 @@ Base case for each new archetype with database defaults and the platform's own l
 - Oil: the minimum selling price of OMR 8.11/bbl (≈ USD 21/bbl) is above PDO's 2024 unit operating cost of USD 7.4/bbl, as it must be once capital and tax are added. The result assumes a flat plateau with no reservoir decline and taxes profit at 55 % as a proxy for the EPSA, so it overstates value for a real field. Run the sensitivity page on price and life.
 - LNG: the minimum selling price of OMR 205/t is ≈ USD 10.3/MMBtu. That covers feed gas at the 2026 Omani contract price (≈ USD 5.4 × 57.8 MMBtu/t), plus liquefaction ≈ USD 4/MMBtu. That liquefaction cost is above GECF's Middle East median of 2.05 USD/MMBtu because a 1 Mtpa greenfield train is small and does not share an existing site.
 - Food: dairy, poultry and flour show thin or negative base-case margins. This matches the low ex-factory prices and imported feed and grain. The verdicts stay *conditional* because the optimistic scenarios are positive.
+
+
+## Sulphuric acid case (6 Dec 2026)
+
+Sohar Freezone, 1,500 t/d (495 kt/yr), sulphur-burning DCDA: FCI ≈ OMR 28.1 M (USD 73 M) and TCI ≈ OMR 31.8 M. The installed cost per t/d is checked against two published projects (Coromandel ≈ USD 31 k, Ma'aden ≈ USD 50 k per t/d) in `tests/sulphur-gas.test.ts`. At 2026 prices (sulphur USD 765/t, acid USD 310/t) NPV ≈ OMR 13.9 M, IRR 13.3 % vs WACC 8.7 %, margin ≈ 6 % per tonne – feasible only with the free-zone tax holiday and thin against sulphur price swings. Build period 2 years (40/60).

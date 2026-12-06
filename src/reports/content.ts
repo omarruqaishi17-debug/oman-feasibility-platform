@@ -5,6 +5,7 @@ import { CLASS_LABEL, DB_VERSION, source } from '../data/db';
 import type { ProjectSpec } from '../engine/builder';
 import { compareLocations, materialBalance, utilities, type FullAnalysis } from '../engine/engineering';
 import type { Provenance } from '../engine/types';
+import { gasDetails } from '../engine/gas';
 import { full, omr, pct, price, qty, yrs } from '../lib/format';
 
 export interface RTable { head: string[]; rows: (string | number)[][]; widths?: number[]; numeric?: boolean[] }
@@ -62,6 +63,7 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
             ['Annual revenue (steady)', `${full(k.revenue)} OMR`, 'Simple payback', yrs(k.paybackSimple)],
             ['Net profit (steady)', `${full(k.netProfit)} OMR`, 'Discounted payback', yrs(k.paybackDiscounted)],
             ['Unit production cost', `${price(k.unitCost)} OMR/${i.unit}`, 'Break-even capacity', pct(k.breakEvenUtilisation, 0)],
+            ['Profit margin per unit', `${price(i.price - k.unitCost)} OMR/${i.unit} (${i.price > 0 ? pct((i.price - k.unitCost) / i.price, 0) : '—'} of price)`, 'Project return vs minimum required', `IRR ${pct(k.irr)} vs WACC ${pct(k.discountRate)}`],
             ['Minimum selling price', k.msp === null ? '—' : `${price(k.msp)} OMR/${i.unit}`, 'P(NPV > 0), Monte Carlo', pct(a.mc.probPositive, 0)],
             ['Discount rate (WACC)', pct(k.discountRate), 'Data quality index', `${(a.decision.dataQuality.score * 100).toFixed(0)}/100`],
           ],
@@ -103,7 +105,16 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
       title: 'Technical & engineering',
       paras: [`Selected technology: ${tpl.technologies.find((x) => x.selected)?.name ?? tpl.technologies[0]?.name ?? '—'}. ${tpl.materialBalanceNote}`, tpl.energyNote, `Utilities at steady state: electricity ${qty(u.electricityMWh)} MWh/yr (${qty(u.averageLoadKW)} kW average), water ${qty(u.waterM3)} m³/yr, gas ${qty(u.gasMMBtu)} MMBtu/yr. CO₂: ${qty(u.co2Total)} t/yr (Scope 1 ${qty(u.co2Scope1)}, Scope 2 ${qty(u.co2Scope2)}).`],
       bullets: [...tpl.safety.map((s) => `Safety: ${s}`), ...tpl.wastes.map((s) => `Waste: ${s}`)],
-      tables: [{ head: ['Stream', 'In/Out', `Per ${i.unit}`, 'Unit', 'Per year'], rows: mb.rows.map((x) => [x.stream, x.direction, Number(x.perUnit.toPrecision(4)), x.unit, qty(x.perYear)]) }, { head: ['Major equipment'], rows: tpl.equipmentList.map((e) => [e]) }],
+      tables: [
+        { head: ['Stream', 'In/Out', `Per ${i.unit}`, 'Unit', 'Per year'], rows: mb.rows.map((x) => [x.stream, x.direction, Number(x.perUnit.toPrecision(4)), x.unit, qty(x.perYear)]) },
+        ...(i.gasMMBtuPerUnit > 0
+          ? [(() => {
+              const g = gasDetails(i);
+              return { head: ['Natural gas (feedstock & fuel)', 'Value'], rows: [['Supply route', g.label], ['Price', `USD ${g.priceUsd.toFixed(2)}/MMBtu (HHV) = ${full(g.priceOmrPerT)} OMR/t`], ['Lower heating value (LHV)', `${g.lhvMJperKg.toFixed(1)} MJ/kg (IPCC 2006)`], [`Gas per ${i.unit}`, `${i.gasMMBtuPerUnit} MMBtu = ${qty(g.kgPerUnit)} kg`], ['Gas per year', `${qty(g.mmbtuYear)} MMBtu = ${qty(g.tonnesYear)} t = ${qty(g.gjLhvYear)} GJ (LHV)`], ...(g.sm3PerDay !== null ? [['Flow (≈ 0.75 kg/Sm³)', `${qty(g.sm3PerDay)} Sm³/day (${g.mmscfd!.toFixed(2)} MMSCFD)`]] : []), ['Gas cost per year', `${full(g.costOmrYear)} OMR`]] };
+            })()]
+          : []),
+        { head: ['Major equipment'], rows: tpl.equipmentList.map((e) => [e]) },
+      ],
     });
   }
   if (on('pfd')) S.push({ title: tpl.pfd.diagramType === 'PFD' ? 'Process flow diagram' : 'Operational workflow', paras: ['Conceptual diagram generated from the archetype (simplified ISO 10628 symbols). Not for construction.'], tables: [], image: 'pfd' });
@@ -142,7 +153,14 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
       title: 'Financial analysis',
       paras: [`Nominal cash flows with ${pct(i.priceEscalation)} price and ${pct(i.costEscalation)} cost escalation (Omani salaries ${pct(i.labourEscalation)}/yr, the mandatory annual increment under MR 317/2025); project free cash flow discounted at WACC ${pct(k.discountRate)}. NPV ${full(k.npv)} OMR, IRR ${pct(k.irr)}, equity IRR ${pct(k.equityIrr)}, profitability index ${k.profitabilityIndex.toFixed(2)}, minimum DSCR ${k.minDscr?.toFixed(2) ?? 'n/a'}.`],
       image: 'cashflow',
-      tables: [{ head: ['Year', 'Revenue', 'OPEX', 'EBITDA', 'Tax', 'Net profit', 'CAPEX', 'FCFF', 'Cumulative'], rows: r.rows.map((x) => [x.year, full(x.revenue + x.byProductRevenue), full(x.opex), full(x.ebitda), full(x.tax), full(x.netProfit), full(x.capex), full(x.fcffUnlevered), full(x.cumulativeFcff)]) }],
+      tables: [
+        (() => {
+          const build = r.rows.filter((x) => x.phase === 'construction');
+          const tot = build.reduce((t, x) => t + x.capex, 0) || 1;
+          return { head: [`Construction schedule (${build.length} yr)`, 'Capital spent (OMR)', 'Share', 'Cumulative'], rows: build.map((x, n) => [x.year, full(x.capex), pct(x.capex / tot, 0), pct(build.slice(0, n + 1).reduce((t, y) => t + y.capex, 0) / tot, 0)]) };
+        })(),
+        { head: ['Year', 'Revenue', 'OPEX', 'EBITDA', 'Tax', 'Net profit', 'CAPEX', 'FCFF', 'Cumulative'], rows: r.rows.map((x) => [x.year, full(x.revenue + x.byProductRevenue), full(x.opex), full(x.ebitda), full(x.tax), full(x.netProfit), full(x.capex), full(x.fcffUnlevered), full(x.cumulativeFcff)]) },
+      ],
     });
   }
   if (on('tax')) S.push({ title: 'Taxation & regulations', paras: [`CIT ${pct(i.citRate, 0)}; tax holiday ${i.taxHolidayYears} years; losses carried forward ${i.lossCarryForwardYears} years; tax depreciation buildings ${pct(i.depBuildingRate, 0)} SL, machinery ${pct(i.depMachineryRate, 0)} DB; VAT ${i.vatMode}; customs ${i.customsExempt ? 'exempt' : pct(i.customsRate, 0)}.`], bullets: b.notes, tables: [] });

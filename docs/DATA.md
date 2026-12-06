@@ -133,3 +133,20 @@ The report goes to the Action summary and `data-check-report.json`. It does **no
 | Commercial rent, Muscat | OMR 60/m²/yr (36–108) | **Estimate**, cross-checked against KOM office rents of OMR 7–9/m² | Cavendish Maxwell 2025 |
 
 The industrial electricity figures of 12/24 baisa on the SEZAD Duqm page date from 2019 and have been replaced by the 2025 APSR tariff.
+
+
+## Natural gas, LPG and the sulphuric acid case (DB 2026.12.06b)
+
+| Item | Value | Status | Source |
+|---|---|---|---|
+| Pipeline gas, industrial | USD 5.41/MMBtu (GCV) | Market: latest disclosed IGC contract | Oman Observer (IGC–OMIFCO) |
+| LNG (imported, Japan benchmark) | USD 14.25/MMBtu | Market, Sep 2026; shipping and regas not included | World Bank Pink Sheet |
+| LPG – Aramco propane CP | USD 730/t (Dec 2026) → ≈ USD 15.1/MMBtu | Market | Argaam, Wisevoter |
+| Net calorific value (LHV) | natural gas 48.0 GJ/t, LPG 47.3 GJ/t | Reference | IPCC 2006 Vol 2 Table 1.2 |
+| GCV/NCV, natural gas | 1.11 (NCV ≈ 10 % below GCV) | Reference | IPCC 2006 Vol 2 §1.4.1.2 |
+| Sulphur, Middle East spot FOB | USD 765/t (740–890), mid-Oct 2026 | Market, very volatile | Vinachem citing Kpler/Adnoc; CRU Sulphur 426 |
+| Sulphuric acid, export FOB | USD 310/t (215–380), late Aug 2026 | Market; no open Middle East FOB | CRU Sulphur 426 |
+| Acid plant cost, Coromandel 1,650 t/d | Rs 400 crore (≈ USD 31 k per t/d) | Market (company announcement) | Indian Chemical News 2023 |
+| Acid plant EPC, Ma'aden 15,150 t/d + 150 MW | USD 764 M (≈ USD 50 k per t/d) | Market (contract value, 2014) | Digital Refining |
+
+Not found: an Omani LPG industrial price, a Middle East sulphuric acid FOB assessment, and a recent Gulf acid-plant cost.

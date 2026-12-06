@@ -41,7 +41,7 @@ export interface Template {
   landAreaRef: number; // m2 at capacityRef
   landScaleExponent: number;
   landClass: 'heavy' | 'medium' | 'light' | 'clean' | 'commercial' | 'agri';
-  rawMaterials: { name: string; qtyPerUnit: number; unit: string; price: number; importedShare: number; basis: string }[];
+  rawMaterials: { name: string; qtyPerUnit: number; unit: string; price: number; importedShare: number; basis: string; dp?: string }[];
   electricityKwhPerUnit: number;
   electricityTariff: 'nonres' | 'crt' | 'agri' | 'ppa';
   waterM3PerUnit: number;
@@ -56,6 +56,7 @@ export interface Template {
   price: number;
   priceRange: [number, number];
   priceBasis: string;
+  priceDp?: string; // cited datapoint behind the selling price, when one exists
   priceKind: 'commodity benchmark' | 'wholesale' | 'producer (ex-works)' | 'retail' | 'regulated tariff' | 'contract (PPA/WPA)';
   salesFraction: number;
   labourRef: LabourLine[];
@@ -611,6 +612,58 @@ export const TEMPLATES: Template[] = [
     integration: ['Co-locate with Oman LNG at Qalhat (Sur) for shared jetty and tanks (brownfield ≈ 1/3 cheaper)', 'LNG bunkering hub (as Marsa LNG, Sohar)', 'Cold-energy recovery for air separation'],
     marketNotes: { demand: 'Asian and European LNG demand; Oman LNG sells mainly to Asia under long-term contracts.', competitors: 'Qatar, Australia, USA, new Middle East capacity.', customers: 'Utilities and traders in Japan, Korea, China, India, Europe.', channels: 'Long-term SPAs (oil-indexed or hub-indexed) and spot cargoes.', importExport: 'Export via Sur (Qalhat) or Sohar.', seasonality: 'Winter demand peaks in North Asia and Europe.', risks: 'Feed-gas availability (Oman uses >70% of its gas domestically), price cycles, very large capital.' },
     preferredLocations: ['sur', 'sohar_fz', 'duqm'],
+    enabledPages: { pfd: true, layout: true, renewable: false, engineering: true },
+  },
+  {
+    id: 'sulphuric_acid', name: 'Sulphuric acid plant from sulphur (contact process, double absorption)', nameAr: 'مصنع حمض الكبريتيك من الكبريت', sector: 'Chemicals – inorganic / fertiliser inputs', kind: 'process',
+    keywords: ['sulphuric', 'sulfuric', 'sulphuric acid', 'sulfuric acid', 'h2so4', 'sulphur', 'sulfur', 'oleum', 'contact process', 'acid plant', 'حمض الكبريتيك', 'كبريت', 'كبريتيك'],
+    unit: 't', unitLong: 'tonnes H₂SO₄ (100% basis)', capacityRef: 495_000, capacityRange: [100_000, 1_500_000], operatingHours: 7920, utilisation: 0.92, rampUp: [0.75, 0.92], constructionYears: 2, capexPhasing: [0.4, 0.6], lifetime: 25,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 23_070_000, scaleExponent: 0.65, importedEquipmentShare: 0.85,
+    equipmentList: ['Sulphur melter & molten-sulphur filters', 'Air drying tower + main air blower', 'Sulphur furnace (burner)', 'Waste-heat boiler (HP steam)', '4-bed V₂O₅ converter with gas–gas exchangers', 'Economisers & superheater', 'Interpass and final absorption towers (98.5% acid)', 'Acid coolers, pump tanks', 'Product acid storage tanks', 'Condensing steam turbine-generator', 'Stack with tail-gas scrubber'],
+    costBasisNote: 'Installed (EPC) cost ≈ USD 40,000 per t/d of capacity → USD 60 M for 1,500 t/d. Cited anchors: Coromandel (India) 1,650 t/d for Rs 400 crore ≈ USD 31 k per t/d (2023, Indian construction costs); Ma\'aden Waad Al Shamal EPC contract USD 764 M for 15,150 t/d incl. 150 MW of heat-recovery power ≈ USD 50 k per t/d (2014). Gulf construction sits between the two. 0.65 scale exponent. AACE Class 5 – replace with a licensor (MECS, Chemetics, Topsoe, Outotec) budget quote.',
+    landAreaRef: 60000, landScaleExponent: 0.6, landClass: 'heavy',
+    rawMaterials: [
+      { name: 'Sulphur (solid/molten, ≥ 99.5% S)', qtyPerUnit: 0.33, unit: 't', price: 294.1, importedShare: 0, dp: 'commodity.sulphur_me', basis: 'Middle East spot USD 740–790/t FOB mid-October 2026 (Kpler, via Vinachem) → USD 765/t × 0.3845. Stoichiometric 0.327 t S/t H₂SO₄ at 99.7% conversion. Very volatile: ≈ USD 500/t before 2026, USD 900–1,300 at the mid-2026 peak. Local supply from Oman refineries and gas plants – verify with supplier.' },
+    ],
+    electricityKwhPerUnit: 8, electricityTariff: 'crt', waterM3PerUnit: 3.5, gasMMBtuPerUnit: 0, fuelLPerUnit: 0.05, consumablesPerUnit: 1.2, packagingPerUnit: 0, transportTonnesPerUnit: 1, market: 'export',
+    byProducts: [{ name: 'Electricity export from waste-heat steam turbine', qtyPerUnit: 0.15, unit: 'MWh', price: 0, basis: 'Sulphur burning releases ≈ 5.5 GJ/t acid; Ma\'aden\'s 15,150 t/d plant has 150 MW of heat-recovery power (≈ 0.24 MWh/t gross). 0.15 MWh/t net after blower and auxiliaries is an engineering estimate. Not counted until a buyer or captive user is contracted.' }],
+    price: 119.2, priceDp: 'commodity.h2so4', priceRange: [82.7, 146.1], priceBasis: 'Sulphuric acid export FOB ≈ USD 310/t (CRU, late August 2026: Europe FOB 300–320, Japan/Korea FOB 310–320) × 0.3845. Low = CRU forecast USD 215/t delivered Chile; high = India/Chile CFR 370–390. No open Middle East FOB assessment; Gulf buyers (Ma\'aden) paid 340–350 CFR (unconfirmed).', priceKind: 'commodity benchmark', salesFraction: 0.98,
+    labourRef: [L('Plant manager', 1, 4000, true), L('Process & maintenance engineers', 8, 1600, true), L('Shift operators (5 shifts)', 30, 650, true), L('Maintenance technicians', 14, 550, false), L('Lab & QC', 4, 800, true), L('HSE, logistics & admin', 10, 800, true)], labourScaleExponent: 0.25,
+    maintenancePct: 0.03, insurancePct: 0.006, adminPctOfLabour: 0.3, licencesAnnual: 60000, marketingPctRevenue: 0.01,
+    workingCapitalPct: 0.1, startupPct: 0.03, salvagePct: 0.03, vatMode: 'recoverable', hazardous: true,
+    technologies: [
+      { name: 'Sulphur burning, double contact / double absorption (DCDA)', trl: 9, selected: true, pros: '≥ 99.7% SO₂ conversion, meets emission limits, exports steam/power', cons: 'Higher capex than single absorption' },
+      { name: 'DCDA with heat recovery system (HRS/HEROS)', trl: 9, pros: 'Recovers absorption heat as LP steam – up to ~30% more power', cons: 'Extra capex; best where steam has a user' },
+      { name: 'Single contact + tail-gas scrubbing', trl: 9, pros: 'Lower capex for small plants', cons: 'Scrubber reagents, lower conversion' },
+    ],
+    pfd: { diagramType: 'PFD', nodes: [
+      { id: 's', label: 'Sulphur feed', symbol: 'feed', col: 0, row: 1 },
+      { id: 'mel', label: 'Sulphur melter / filter', symbol: 'mixer', col: 1, row: 1, equipment: 'M-101' },
+      { id: 'air', label: 'Air', symbol: 'feed', col: 0, row: 0 },
+      { id: 'dry', label: 'Drying tower', symbol: 'column', col: 1, row: 0, equipment: 'C-102' },
+      { id: 'blw', label: 'Main air blower', symbol: 'compressor', col: 2, row: 0, equipment: 'K-103' },
+      { id: 'fur', label: 'Sulphur furnace', symbol: 'furnace', col: 2, row: 1, equipment: 'F-201' },
+      { id: 'whb', label: 'Waste-heat boiler', symbol: 'hx', col: 3, row: 1, equipment: 'E-202' },
+      { id: 'cv', label: 'Converter (V₂O₅, 4 beds)', symbol: 'reactor', col: 4, row: 1, equipment: 'R-301' },
+      { id: 'iat', label: 'Interpass absorber', symbol: 'column', col: 5, row: 1, equipment: 'C-302' },
+      { id: 'fat', label: 'Final absorber', symbol: 'column', col: 6, row: 1, equipment: 'C-303' },
+      { id: 'tk', label: 'Acid storage', symbol: 'tank', col: 7, row: 1, equipment: 'TK-401' },
+      { id: 'prod', label: 'H₂SO₄ 98.5% to market', symbol: 'product', col: 8, row: 1 },
+      { id: 'stg', label: 'Steam turbine-generator', symbol: 'utility', col: 3, row: 2, equipment: 'TG-501' },
+      { id: 'stack', label: 'Stack (SO₂ < limit)', symbol: 'waste', col: 6, row: 2 },
+    ], edges: [
+      { from: 's', to: 'mel' }, { from: 'mel', to: 'fur', label: 'Molten S' }, { from: 'air', to: 'dry' }, { from: 'dry', to: 'blw', label: 'Dry air' }, { from: 'blw', to: 'fur' },
+      { from: 'fur', to: 'whb', label: 'SO₂ gas ~1,100 °C' }, { from: 'whb', to: 'cv' }, { from: 'cv', to: 'iat', label: 'SO₃' }, { from: 'iat', to: 'cv', label: 'Back to bed 4' }, { from: 'cv', to: 'fat' },
+      { from: 'iat', to: 'tk' }, { from: 'fat', to: 'tk' }, { from: 'tk', to: 'prod' }, { from: 'whb', to: 'stg', kind: 'utility', label: 'HP steam' }, { from: 'fat', to: 'stack', kind: 'waste' },
+    ] },
+    materialBalanceNote: 'S + O₂ → SO₂; SO₂ + ½O₂ → SO₃ (V₂O₅); SO₃ + H₂O → H₂SO₄ (absorbed in 98.5% acid). 0.327 t S per t H₂SO₄ stoichiometric; 0.33 t used (99.7% conversion, small losses). Process water ≈ 0.18 t/t plus boiler feed water.',
+    energyNote: 'Strongly exothermic (≈ 5.5 GJ/t acid). The waste-heat boiler raises HP steam that drives a turbine-generator, so the plant covers its own blower power and usually exports electricity. Purchased electricity ≈ 8 kWh/t for start-up and auxiliaries; no natural gas needed except start-up preheating (diesel/LPG burner).',
+    wastes: ['Spent V₂O₅ catalyst (screened every 1–2 years, returned to supplier)', 'Sulphur filter cake (ash)', 'Boiler and cooling-tower blowdown'],
+    environment: ['SO₂ and acid mist at the stack (DCDA + candle filters keep within limits)', 'Acid spills to ground – bunded tanks', 'Cooling water discharge'],
+    safety: ['Highly corrosive acid – PPE, bunding, emergency showers', 'SO₂/SO₃ toxic gas release', 'Molten sulphur fires and H₂S from molten sulphur pits', 'Steam system pressure hazards'],
+    integration: ['Sell steam or power to neighbours (Sohar Industrial Port cluster)', 'Supply acid to metals processing, phosphate fertilisers, water treatment and detergents', 'Use refinery/gas-plant sulphur from Oman producers'],
+    marketNotes: { demand: 'Phosphate fertilisers (≈ half of world use), copper/nickel leaching (Chile, DRC), metals, chemicals, water treatment.', competitors: 'Ma\'aden (Saudi Arabia), OCP (Morocco), smelter acid from China/Japan/Korea, GCC producers.', customers: 'Phosphate fertiliser plants, mining companies, chemical traders, local industry (detergents, water treatment).', channels: 'Bulk chemical tankers from Sohar/Duqm; road tankers locally; term contracts with traders.', importExport: 'Acid is shipped as a liquid bulk chemical; sulphur is a GCC export product.', seasonality: 'Fertiliser season affects demand in India and Brazil.', risks: 'Sulphur price spikes (2026 shortage), acid price swings, freight for a low-value bulk liquid, corrosion and safety.' },
+    preferredLocations: ['sohar_fz', 'sohar_ic', 'duqm'],
     enabledPages: { pfd: true, layout: true, renewable: false, engineering: true },
   },
   {

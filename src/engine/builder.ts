@@ -5,6 +5,7 @@ import { FACTOR_PRESETS, findTemplate, type Template } from '../data/templates';
 import { capexBreakdown, labourAnnual } from './model';
 import { crf } from './finance';
 import type { LabourLine, ModelInputs, Provenance } from './types';
+import { gasPriceFor, type GasSupply } from './gas';
 
 export interface ValueOverride {
   value: number;
@@ -38,6 +39,7 @@ export interface ProjectSpec {
   labourEdit?: LabourLine[]; // customer-defined workforce (replaces the archetype staffing when set)
   pfdEdit?: { nodes: { id: string; label: string; symbol: string; x: number; y: number }[]; edges: { id: string; from: string; to: string; label?: string; kind?: string }[] };
   layoutEdit?: Record<string, { x: number; y: number }>;
+  gasSupply?: GasSupply; // natural gas supply route (pipeline default)
 }
 
 export function newSpec(partial: Partial<ProjectSpec> & { idea: string; templateId: string }): ProjectSpec {
@@ -163,9 +165,12 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   }
   const waterPrice = t.waterPriceOverride?.value ?? val('water.nonres');
   prov.waterPrice = t.waterPriceOverride ? { cls: t.waterPriceOverride.basis.includes('OPWP') ? 'official' : 'estimate', sources: t.waterPriceOverride.basis.includes('OPWP') ? ['opwp_bst_water_2025'] : ['eng_estimate'], confidence: 'medium', note: t.waterPriceOverride.basis } : provOf('water.nonres');
-  let gasPriceUsd = val('gas.industrial');
-  prov.gasPriceUsd = provOf('gas.industrial');
-  if (t.gasMMBtuPerUnit > 0 && !loc.gas) {
+  let gasSupply: ModelInputs['gasSupply'] = spec.gasSupply ?? 'pipeline';
+  const gp = gasPriceFor(spec.gasSupply ?? 'pipeline');
+  let gasPriceUsd = gp.usd;
+  prov.gasPriceUsd = spec.gasSupply && spec.gasSupply !== 'pipeline' ? { ...provOf(gp.dp), note: gp.basis } : provOf('gas.industrial');
+  if (t.gasMMBtuPerUnit > 0 && !loc.gas && (spec.gasSupply ?? 'pipeline') === 'pipeline') {
+    gasSupply = 'diesel';
     const dieselPerMMBtu = val('fuel.diesel_nonsub') / 0.0366; // OMR/MMBtu (1 L diesel ≈ 0.0366 MMBtu LHV)
     gasPriceUsd = dieselPerMMBtu / fx;
     prov.gasPriceUsd = { cls: 'estimate', sources: ['observer_diesel_2026'], confidence: 'medium', note: `No gas network at ${loc.name}: heat supplied by diesel at ${val('fuel.diesel_nonsub')} OMR/L ≈ USD ${gasPriceUsd.toFixed(1)}/MMBtu equivalent.` };
@@ -193,7 +198,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   prov.freightRate = provOf('freight.road');
 
   // ---- Revenue
-  prov.price = { cls: 'estimate', sources: ['eng_estimate'], confidence: 'low', note: `${t.priceKind}: ${t.priceBasis}` };
+  prov.price = t.priceDp ? { ...provOf(t.priceDp), note: `${t.priceKind}: ${t.priceBasis}` } : { cls: 'estimate', sources: ['eng_estimate'], confidence: 'low', note: `${t.priceKind}: ${t.priceBasis}` };
   prov.salesFraction = est('Share of production assumed saleable given market conditions (see Market page).', 'low');
 
   // ---- Financing
@@ -231,13 +236,14 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     startupPct: t.startupPct,
     workingCapitalPct: t.workingCapitalPct,
     salvagePct: t.salvagePct,
-    rawMaterials: t.rawMaterials.map((r) => ({ name: r.name, qtyPerUnit: r.qtyPerUnit, unit: r.unit, price: r.price, importedShare: r.importedShare, prov: est(r.basis) })),
+    rawMaterials: t.rawMaterials.map((r) => ({ name: r.name, qtyPerUnit: r.qtyPerUnit, unit: r.unit, price: r.price, importedShare: r.importedShare, prov: r.dp ? { ...provOf(r.dp), note: r.basis } : est(r.basis) })),
     electricityKwhPerUnit: t.electricityKwhPerUnit,
     electricityPrice,
     waterM3PerUnit: t.waterM3PerUnit,
     waterPrice,
     gasMMBtuPerUnit: t.gasMMBtuPerUnit,
     gasPriceUsd,
+    gasSupply,
     fuelLPerUnit: t.fuelLPerUnit,
     fuelPrice,
     consumablesPerUnit: t.consumablesPerUnit,
@@ -324,6 +330,15 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
 
   // SME 3% rate test (PwC conditions). Registered capital approximated by equity share of TCI.
   const tciEst = capexBreakdown(inputs).tci;
+  // Realistic build period: large plants are not built in one year. Spend follows an S-curve
+  // (engineering → procurement → construction → commissioning); the user can change the period.
+  const minYears = tciEst > 150_000_000 ? 3 : tciEst > 20_000_000 ? 2 : 1;
+  if (inputs.constructionYears < minYears && spec.overrides.constructionYears === undefined) {
+    notes.push(`Construction period set to ${minYears} years for a total investment of about OMR ${(tciEst / 1e6).toFixed(0)} M (the ${t.constructionYears}-year archetype default is too short at this size). Spending follows an S-curve: ${sCurve(minYears).map((f) => Math.round(f * 100) + '%').join(' / ')}.`);
+    inputs.constructionYears = minYears;
+    inputs.capexPhasing = sCurve(minYears);
+  }
+  prov.constructionYears = est(`Build period ${inputs.constructionYears} year(s), spending ${inputs.capexPhasing.map((f) => Math.round(f * 100) + '%').join(' / ')} per year (S-curve: engineering and orders first, most construction in the middle, commissioning last). Typical: small plants 1 yr, mid-size 2 yr, world-scale 3–4 yr.`, 'medium');
   const revenueEst = capacity * t.utilisation * t.salesFraction * t.price;
   const equity = tciEst * (1 - inputs.debtFraction);
   if (equity <= 60000 && revenueEst <= 150000 && employees <= 25 && ['commercial', 'service', 'food', 'agri'].includes(t.kind)) {
@@ -383,7 +398,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   if (inputs.capexPhasing.length !== Math.round(inputs.constructionYears)) {
     const n = Math.max(1, Math.round(inputs.constructionYears));
     inputs.constructionYears = n;
-    inputs.capexPhasing = Array(n).fill(1 / n);
+    inputs.capexPhasing = sCurve(n);
   }
   return { inputs, prov, template: t, location: loc, notes, derived: { mwp, pvLcoeOmrPerKwh: pvLcoe(loc), annualKwh: inputs.electricityKwhPerUnit * inputs.capacity, employees: inputs.labour.reduce((s, l) => s + l.count, 0), recommendedCapacity } };
 }
@@ -408,3 +423,12 @@ export function getPath(obj: any, path: string): number | undefined {
 }
 
 export { labourAnnual };
+
+/** Typical S-curve share of capital spent in each construction year. */
+export function sCurve(n: number): number[] {
+  const table: Record<number, number[]> = { 1: [1], 2: [0.4, 0.6], 3: [0.25, 0.45, 0.3], 4: [0.15, 0.3, 0.35, 0.2], 5: [0.1, 0.2, 0.3, 0.25, 0.15] };
+  if (table[n]) return [...table[n]];
+  const w = Array.from({ length: n }, (_, k) => Math.sin((Math.PI * (k + 0.5)) / n));
+  const sum = w.reduce((a, b) => a + b, 0);
+  return w.map((x) => x / sum);
+}

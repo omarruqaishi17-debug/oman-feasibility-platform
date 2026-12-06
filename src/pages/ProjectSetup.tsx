@@ -387,9 +387,25 @@ export default function ProjectSetup() {
             <tr><td>Revenue / yr</td><td className="num">{omr(k.revenue)}</td></tr>
             <tr><td>Net profit / yr</td><td className={`num ${k.netProfit < 0 ? 'neg' : ''}`}>{omr(k.netProfit)}</td></tr>
             <tr><td>NPV</td><td className={`num ${k.npv < 0 ? 'neg' : ''}`}>{omr(k.npv)}</td></tr>
-            <tr><td>IRR vs required</td><td className="num">{pct(k.irr)} / {pct(k.discountRate)}</td></tr>
+            <tr title="IRR is the yearly return the project earns on its money. The minimum required return (WACC) is what the lenders and shareholders expect. The project creates value only if its return is higher.">
+              <td>
+                Project return (IRR)
+                <div className="tiny muted">must beat the minimum {pct(k.discountRate)} (WACC)</div>
+              </td>
+              <td className={`num ${k.irr === null || k.irr < k.discountRate ? 'neg' : ''}`}>{pct(k.irr)} {k.irr !== null && (k.irr >= k.discountRate ? '✓' : '✗')}</td>
+            </tr>
             <tr><td>Payback</td><td className="num">{yrs(k.paybackSimple)}</td></tr>
-            <tr><td>Unit cost vs price</td><td className="num">{fmtPrice(k.unitCost)} / {fmtPrice(i.price)}</td></tr>
+            <tr title="Profit margin = (selling price − full cost to make one unit) ÷ selling price. The unit cost includes materials, utilities, staff, maintenance, overheads and depreciation.">
+              <td>
+                Profit margin per {i.unit}
+                <div className="tiny muted">
+                  sell {fmtPrice(i.price)} − cost {fmtPrice(k.unitCost)}
+                </div>
+              </td>
+              <td className={`num ${i.price - k.unitCost < 0 ? 'neg' : ''}`}>
+                {fmtPrice(i.price - k.unitCost)} ({i.price > 0 ? pct((i.price - k.unitCost) / i.price, 0) : '—'})
+              </td>
+            </tr>
             <tr><td>Minimum selling price</td><td className="num">{k.msp === null ? '—' : fmtPrice(k.msp)}</td></tr>
             <tr><td>Chance of profit</td><td className="num">{pct(analysis.mc.probPositive, 0)}</td></tr>
           </tbody>

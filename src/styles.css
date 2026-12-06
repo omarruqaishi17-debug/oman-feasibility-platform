@@ -981,3 +981,11 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .pfd-duo.side .plant3d-stage { height: 600px; }
 .plant3d.compact { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1100px) { .pfd-duo.side { grid-template-columns: minmax(0, 1fr); } .pfd-duo.side .pfd-wrap, .pfd-duo.side .plant3d-stage { height: 480px; } }
+
+/* Natural gas panel */
+.gas-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gas-opts { display: grid; gap: 6px; }
+.gas-opt { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.gas-opt.on { border-color: var(--accent, var(--chart-1)); background: var(--panel-2); }
+.gas-opt > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 800px) { .gas-grid { grid-template-columns: 1fr; } }
