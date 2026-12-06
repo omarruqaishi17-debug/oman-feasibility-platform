@@ -119,7 +119,8 @@ export interface ModelInputs {
   waterPrice: number; // OMR/m3
   gasMMBtuPerUnit: number;
   gasPriceUsd: number; // USD/MMBtu (HHV/GCV basis)
-  gasSupply?: 'pipeline' | 'lng' | 'lpg' | 'diesel'; // how the gas reaches the plant
+  gasSupply?: 'pipeline' | 'lng' | 'lpg' | 'lpg_export' | 'diesel'; // how the gas reaches the plant
+  gasLhv?: number; // net calorific value used for mass conversions, GJ/t (= MJ/kg)
   fuelLPerUnit: number;
   fuelPrice: number; // OMR/L
   consumablesPerUnit: number; // OMR/unit

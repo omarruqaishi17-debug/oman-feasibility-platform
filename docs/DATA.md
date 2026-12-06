@@ -141,7 +141,8 @@ The industrial electricity figures of 12/24 baisa on the SEZAD Duqm page date fr
 |---|---|---|---|
 | Pipeline gas, industrial | USD 5.41/MMBtu (GCV) | Market: latest disclosed IGC contract | Oman Observer (IGC–OMIFCO) |
 | LNG (imported, Japan benchmark) | USD 14.25/MMBtu | Market, Sep 2026; shipping and regas not included | World Bank Pink Sheet |
-| LPG – Aramco propane CP | USD 730/t (Dec 2026) → ≈ USD 15.1/MMBtu | Market | Argaam, Wisevoter |
+| LPG – Omani market (bulk, regulated) | ≈ USD 3/MMBtu | Market, low confidence (CEO interview) | The Energy Year, National Gas Company |
+| LPG – export parity, Aramco propane CP | USD 730/t (Dec 2026) → ≈ USD 15.1/MMBtu | Market | Argaam, Wisevoter |
 | Net calorific value (LHV) | natural gas 48.0 GJ/t, LPG 47.3 GJ/t | Reference | IPCC 2006 Vol 2 Table 1.2 |
 | GCV/NCV, natural gas | 1.11 (NCV ≈ 10 % below GCV) | Reference | IPCC 2006 Vol 2 §1.4.1.2 |
 | Sulphur, Middle East spot FOB | USD 765/t (740–890), mid-Oct 2026 | Market, very volatile | Vinachem citing Kpler/Adnoc; CRU Sulphur 426 |

@@ -5,7 +5,7 @@ import { FACTOR_PRESETS, findTemplate, type Template } from '../data/templates';
 import { capexBreakdown, labourAnnual } from './model';
 import { crf } from './finance';
 import type { LabourLine, ModelInputs, Provenance } from './types';
-import { gasPriceFor, type GasSupply } from './gas';
+import { gasPriceFor, ncvGJperT, type GasSupply } from './gas';
 
 export interface ValueOverride {
   value: number;
@@ -169,6 +169,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   const gp = gasPriceFor(spec.gasSupply ?? 'pipeline');
   let gasPriceUsd = gp.usd;
   prov.gasPriceUsd = spec.gasSupply && spec.gasSupply !== 'pipeline' ? { ...provOf(gp.dp), note: gp.basis } : provOf('gas.industrial');
+  prov.gasLhv = provOf((spec.gasSupply ?? 'pipeline').startsWith('lpg') ? 'fuel.ncv_lpg' : 'fuel.ncv_natural_gas');
   if (t.gasMMBtuPerUnit > 0 && !loc.gas && (spec.gasSupply ?? 'pipeline') === 'pipeline') {
     gasSupply = 'diesel';
     const dieselPerMMBtu = val('fuel.diesel_nonsub') / 0.0366; // OMR/MMBtu (1 L diesel ≈ 0.0366 MMBtu LHV)
@@ -244,6 +245,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     gasMMBtuPerUnit: t.gasMMBtuPerUnit,
     gasPriceUsd,
     gasSupply,
+    gasLhv: ncvGJperT(gasSupply ?? 'pipeline'),
     fuelLPerUnit: t.fuelLPerUnit,
     fuelPrice,
     consumablesPerUnit: t.consumablesPerUnit,

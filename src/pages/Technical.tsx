@@ -136,7 +136,7 @@ export default function Technical() {
                     <td className="num">{omr(u.waterM3 * i.waterPrice)}</td>
                   </tr>
                   <tr>
-                    <td>{i.gasSupply === 'lpg' ? 'LPG (propane)' : i.gasSupply === 'lng' ? 'Natural gas (LNG)' : i.gasSupply === 'diesel' ? 'Heat (diesel – no gas network)' : 'Natural gas (pipeline)'}</td>
+                    <td>{i.gasSupply === 'lpg' || i.gasSupply === 'lpg_export' ? 'LPG (propane)' : i.gasSupply === 'lng' ? 'Natural gas (LNG)' : i.gasSupply === 'diesel' ? 'Heat (diesel – no gas network)' : 'Natural gas (pipeline)'}</td>
                     <td className="num">{i.gasMMBtuPerUnit} MMBtu/{i.unit}</td>
                     <td className="num">{qty(u.gasMMBtu)} MMBtu</td>
                     <td className="num">{i.gasPriceUsd.toFixed(2)} USD/MMBtu</td>

@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06c",
+ "dbVersion": "2026.12.06d",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -2655,6 +2655,24 @@
    "verified": "2026-12-06",
    "effective": "2026-11-23",
    "category": "permits"
+  },
+  {
+   "id": "fuel.lpg_oman",
+   "label": "LPG price in the Omani market (regulated, bulk supply to industry)",
+   "value": 3.0,
+   "unit": "USD/MMBtu",
+   "low": 3.0,
+   "high": 15.1,
+   "cls": "market",
+   "sources": [
+    "tey_nationalgas_2026",
+    "argaam_lpg_dec2026"
+   ],
+   "method": "Stated by the CEO of National Gas Company (80% of Oman's bulk LPG market), Jan 2026: \"USD 3 per million Btu\"; the regulated price has not changed for decades. New large users may be offered export parity instead (Aramco CP USD 730/t ≈ USD 15.1/MMBtu, the upper bound). Confirm with National Gas / Oman Gas Company.",
+   "confidence": "low",
+   "verified": "2026-12-06",
+   "effective": "2026-01-15",
+   "category": "fuel"
   }
  ]
 }

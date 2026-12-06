@@ -14,6 +14,7 @@ import { classifyIdea, classifyOffline } from '../ai/agents';
 import { TEMPLATES, findTemplate } from '../data/templates';
 import type { Template } from '../data/templates';
 import { decisionTone } from './Dashboard';
+import GasPanel from '../ui/GasPanel';
 import MyProductForm from '../ui/MyProduct';
 import { NumInput, Note, ProvBadge } from '../ui/components';
 
@@ -323,11 +324,10 @@ export default function ProjectSetup() {
               F(`rawMaterials.${j}.qtyPerUnit`, `${rm.name} – use`, `${rm.unit}/${i.unit}`, 'Consumption per unit of product (from the material balance, Technical page).', { prov: rm.prov, step: 0.001 }),
             ])}
             {F('electricityKwhPerUnit', 'Electricity use', `kWh/${i.unit}`, 'From the energy balance or your process simulation.', { step: 0.01 })}
-            {F('electricityPrice', 'Electricity tariff', 'OMR/kWh', 'APSR-approved tariff for this customer class (non-residential flat rate or Cost Reflective Tariff above 100 MWh/yr).', { step: 0.001 })}
+            {F('electricityPrice', 'Electricity price', 'OMR/kWh', <>Basis: {(b.prov.electricityPrice?.note ?? 'APSR tariff').replace(/\.$/, '')}. Grid reference: non-residential {val('elec.nonres').toFixed(3)} OMR/kWh (APSR 2025).</>, { step: 0.0001 })}
             {i.waterM3PerUnit > 0 && F('waterM3PerUnit', 'Water use', `m³/${i.unit}`, 'Process and cooling make-up water.', { step: 0.001 })}
-            {i.waterM3PerUnit > 0 && F('waterPrice', 'Water tariff', 'OMR/m³', 'Nama Water Services commercial tariff, or the OPWP bulk tariff for large users.', { step: 0.001 })}
-            {i.gasMMBtuPerUnit > 0 && F('gasMMBtuPerUnit', 'Natural gas use', `MMBtu/${i.unit}`, 'Fuel or feedstock gas.', { step: 0.001 })}
-            {i.gasMMBtuPerUnit > 0 && F('gasPriceUsd', 'Natural gas price', 'USD/MMBtu', 'No general industrial tariff is published; the default is the latest disclosed contract price (IGC–OMIFCO 2026: USD 5.41/MMBtu). Your own gas allocation agreement sets the real price.', { step: 0.01 })}
+            {i.waterM3PerUnit > 0 && F('waterPrice', 'Water price', 'OMR/m³', <>Basis: {(b.prov.waterPrice?.note ?? 'Nama tariff').replace(/\.$/, '')}. Network reference: Nama non-residential {val('water.nonres').toFixed(3)} OMR/m³.</>, { step: 0.001 })}
+            <GasPanel inline />
           </div>
         </Step>
 

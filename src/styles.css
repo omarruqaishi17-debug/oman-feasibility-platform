@@ -989,3 +989,8 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .gas-opt.on { border-color: var(--accent, var(--chart-1)); background: var(--panel-2); }
 .gas-opt > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 @media (max-width: 800px) { .gas-grid { grid-template-columns: 1fr; } }
+.gas-inputs { display: grid; gap: 10px; }
+.gas-in { display: grid; gap: 4px; }
+.gas-in > span:first-child { font-weight: 600; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.gas-inline { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 4px; }
+.gas-inline-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 10px; }

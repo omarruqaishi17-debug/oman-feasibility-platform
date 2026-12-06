@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06c",
+ "dbVersion": "2026.12.06d",
  "sources": [
   {
    "id": "deloitte2026",
@@ -1053,6 +1053,28 @@
    "kind": "official",
    "retrievedInBuild": true,
    "notes": "Issued by the MAFWR Department of Plant Protection; OMR 3 per shipment; valid 6 months; Arabic/English label, MSDS, GLP purity certificate required."
+  },
+  {
+   "id": "tey_nationalgas_2026",
+   "title": "Oman's LPG pioneer eyes LNG growth (interview with the CEO of National Gas Company)",
+   "publisher": "The Energy Year",
+   "url": "https://theenergyyear.com/articles/omans-lpg-pioneer-eyes-lng-growth/",
+   "published": "2026-01-15",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "National Gas Company holds \"80% of the bulk market in Oman\" (LPG to steel, paper, glass, recycling, food). CEO: LPG \"USD 3 per million Btu\", natural gas \"USD 4-6\", diesel \"around USD 16\"; retail LPG price \"has not changed for 30 years\". Plans a USD 100 M small-scale LNG plant (gas from OQ) for rig sites; IGC pricing approval pending."
+  },
+  {
+   "id": "economynext_oqt_lpg_2026",
+   "title": "Oman's OQ Trading wins Sri Lanka LPG deal at Aramco price plus $133.93",
+   "publisher": "EconomyNext",
+   "url": "https://economynext.com/omans-oq-trading-wins-sri-lanka-lpg-deal-at-aramco-price-plus-133-93-286535/",
+   "published": "2026-10-14",
+   "retrieved": "2026-12-06",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "OQ Trading LPG supply for 2027 at Saudi Aramco CP + USD 133.93/t CIF Sri Lanka (export market, incl. freight)."
   }
  ]
 }

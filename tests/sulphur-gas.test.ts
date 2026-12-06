@@ -64,7 +64,7 @@ describe('sulphur 80% WDG fungicide formulation', () => {
 
 describe('natural gas as a raw material', () => {
   test('LPG price converts the Aramco CP to USD/MMBtu', () => {
-    const p = gasPriceFor('lpg');
+    const p = gasPriceFor('lpg_export');
     expect(p.usd).toBeGreaterThan(13);
     expect(p.usd).toBeLessThan(17);
   });
