@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.05d",
+ "dbVersion": "2026.12.06",
  "sources": [
   {
    "id": "deloitte2026",
@@ -827,6 +827,66 @@
    "published": "2026-02-21",
    "retrieved": "2026-12-05",
    "kind": "news_of_official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "nama_dhofar_water_2025",
+   "title": "Water Tariff for 2025",
+   "publisher": "Nama Dhofar Services",
+   "url": "https://dhofarservices.nama.om/en-us/Pages/Water-Tariff.aspx",
+   "published": "2025-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "official",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "madayn_sohar_ic",
+   "title": "Suhar Industrial City – industrial annual rent",
+   "publisher": "Madayn (Public Establishment for Industrial Estates)",
+   "url": "https://madayn.om/suhar-industrial-city/",
+   "published": "2026-04-27",
+   "retrieved": "2026-12-06",
+   "kind": "zone_operator",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "sandan_zone_compare_2025",
+   "title": "7 Factors to Compare: Sandan vs Duqm, Sohar & Salalah Free Zones (Q3-2025 table)",
+   "publisher": "Sandan Development",
+   "url": "https://sandan.om/compare-sandan-duqm-sohar-salalah-free-zones/",
+   "published": "2025-07-07",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "enterslice_zones_2025",
+   "title": "Sohar vs Salalah vs Duqm vs Khazaen vs KOM Comparison Guide",
+   "publisher": "Enterslice",
+   "url": "https://enterslice.com/learning/om/sohar-vs-salalah-vs-duqm-vs-khazaen-vs-kom/",
+   "published": "2025-12-06",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "cavendish_zones_2025",
+   "title": "Building the Future: The Role of Special Zones in Achieving Oman’s Vision 2040",
+   "publisher": "Cavendish Maxwell",
+   "url": "https://cavendishmaxwell.com/insights/opinion/building-the-future-the-role-of-special-zones-in-achieving-omans-vision-2040",
+   "published": "2025-05-01",
+   "retrieved": "2026-12-06",
+   "kind": "market_aggregator",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "pwp_bst_dhofar_2026",
+   "title": "Bulk Supply Tariff for desalinated water – Dhofar network, 2026",
+   "publisher": "Oman Power and Water Procurement Co. (Nama PWP)",
+   "url": "https://omanpwp.om/storage/files/1/bst-water/6978a465b70ca.pdf",
+   "published": "2026-01-01",
+   "retrieved": "2026-12-06",
+   "kind": "official",
    "retrievedInBuild": true
   }
  ]

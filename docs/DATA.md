@@ -1,6 +1,6 @@
 # Omani economic database
 
-Files: `src/data/datapoints.json` (160 datapoints), `src/data/sources.json` (82 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (18 engineered archetypes). Database version `2026.12.05d`.
+Files: `src/data/datapoints.json` (163 datapoints), `src/data/sources.json` (88 sources), `src/data/locations.json` (14 locations), `src/data/templates.ts` (18 engineered archetypes). Database version `2026.12.06`.
 
 ## Data classes
 
@@ -61,7 +61,7 @@ Searchable by the assistant offline (for example "salary", "work permit", "land 
 | Wages | 40 % of private-sector Omanis earn RO 325–400 (2024); expat private-sector household income RO 687.58/month | NCSI via Gulfbase and Oman Observer |
 | Foreign investment | 100 % foreign ownership outside the negative list; no minimum capital for LLC/SPC (SAOC OMR 500k) | KPMG 2026, Trowers 2026 |
 | Company setup | OMR 50–150 for a standard LLC (CR, Chamber, municipality); OMR 200–300 for all stages | Ministry of Commerce (tejarah.gov.om) |
-| Land | Duqm commercial/warehouse OMR 1.0/m²/yr, tourism 0.75, prime 2.0 (SEZAD 2019); PEIE estates from 0.25 (2013, old) | SEZAD; MEED |
+| Land | Duqm commercial/warehouse OMR 1.0/m²/yr, tourism 0.75, prime 2.0 (SEZAD 2019); Madayn OMR 1 (2026); Sohar FZ 2–3, Salalah FZ 1–1.5, Khazaen 1.8–2.2 (market references) | SEZAD; Madayn; Sandan; Enterslice |
 
 Not added because no credible source was found: salaries by job title (PayScale pages for Oman are built on a handful of profiles and give implausible ranges), land rents for Sohar Freezone, Salalah Free Zone and KOM (operators quote them per project), and office/warehouse rents.
 
@@ -115,3 +115,21 @@ The report goes to the Action summary and `data-check-report.json`. It does **no
 | Case studies | Mazoon Dairy 650,000 L/day; A’Saffa 60 M birds/yr | Oman Observer 2026 |
 
 **Still estimates (no credible public figure found):** oil-field development cost per flowing barrel (USD 25,000 per bbl/d used), raw-milk farm-gate price, Omani ex-factory prices for milk, chicken and flour, chick price, LNG shipping to Asia (USD 1.5/MMBtu deducted). Polymer and ammonia prices after May 2026 are behind paywalls (Argus, ICIS, Platts).
+
+## Utilities and land check (6 Dec 2026, DB 2026.12.06)
+
+| Item | Value used | Status | Source |
+|---|---|---|---|
+| Electricity, non-residential (commercial, industrial, government, tourism) | 25 baisa/kWh flat, all zones | Confirmed for 2025 (APSR decision, 1 Jan 2025). No separate 2026 schedule found; APSR page not readable | Oman Observer, Times of Oman (APSR) |
+| Electricity, Cost-Reflective Tariff (> 100 MWh/yr) | 25 baisa/kWh (18–35) | **Estimate**: the rule is confirmed, but the Nama Supply rate PDF could not be retrieved | APSR via news |
+| Electricity, agriculture & fisheries | 12 / 16 / 24 baisa/kWh | Confirmed (2025) | Oman Observer |
+| Water, non-residential | OMR 1.320/m³ (+ wastewater 0.231) | Confirmed: Nama Water Services, Nama Dhofar 2025, Salalah Free Zone | NWS, Nama Dhofar, SFZ |
+| Land, Madayn industrial cities | OMR 1/m²/yr | Confirmed: Madayn (Apr 2026); OPAZ says first 5 years | Madayn, OPAZ |
+| Land, Duqm SEZ | 0.5 heavy / 0.85 medium / 1.0 light / 0.1 clean energy | Official, but page dated 2019; a 2025 market comparison agrees | SEZAD; Sandan |
+| Land, Sohar Freezone | OMR 2.5 (2–3) | **Market reference**: no official price list | Sandan 2025, Enterslice 2025 |
+| Land, Salalah Free Zone | OMR 1.25 (1–1.5) | **Market reference**: rates are negotiated per plot | Sandan 2025 |
+| Land, Khazaen Economic City | OMR 2.0 (1.8–2.2) | **Market reference** | Sandan 2025, Enterslice 2025 |
+| Land, Al Mazunah Free Zone | OMR 1.5 (1–3) | **Estimate**: no public rate | none published |
+| Commercial rent, Muscat | OMR 60/m²/yr (36–108) | **Estimate**, cross-checked against KOM office rents of OMR 7–9/m² | Cavendish Maxwell 2025 |
+
+The industrial electricity figures of 12/24 baisa on the SEZAD Duqm page date from 2019 and have been replaced by the 2025 APSR tariff.

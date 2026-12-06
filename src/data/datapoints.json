@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.05d",
+ "dbVersion": "2026.12.06",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -276,8 +276,9 @@
    "effective": "2025-01-01",
    "appliesTo": "Non-residential accounts ≤ 100 MWh/yr (flat 25 baisa/kWh)",
    "confidence": "high",
-   "verified": "2026-12-03",
-   "category": "utility"
+   "verified": "2026-12-06",
+   "category": "utility",
+   "notes": "APSR Decision 2024/43–44, in force 1 Jan 2025: one flat 25 baisa/kWh for all non-residential accounts (government, commercial, industrial, tourism) at every consumption level, excl. 5% VAT. Applies nationally, including Duqm, Sohar and Salalah zones (Nama / Tanweer / Nama Dhofar networks). No separate 2026 non-residential schedule was found in public sources; the APSR tariff page could not be read – confirm the 2026 statement of charges with Nama Supply."
   },
   {
    "id": "elec.crt",
@@ -293,8 +294,9 @@
    ],
    "method": "CRT = wholesale + transmission + distribution + supply cost, set annually by APSR (variable, fixed seasonal, or fixed non-seasonal options). Rates for 2026/2027 were not obtainable; the flat non-residential rate is used as the central value with a ±30% band. Large industrial users may negotiate.",
    "confidence": "low",
-   "verified": "2026-12-03",
-   "category": "utility"
+   "verified": "2026-12-06",
+   "category": "utility",
+   "notes": "Cost-Reflective Tariff: mandatory for non-residential accounts above 100 MWh/yr (Oman Observer, Times of Oman, APSR decision Dec 2024). Charge = wholesale + transmission + distribution + supply cost, by season and time of use; options: variable, fixed seasonal, fixed non-seasonal. The 2025/2026 rate tables (Nama Supply PDF) could not be retrieved, so 25 bz/kWh (range 18–35) is used as an estimate – replace with your Nama Supply CRT offer."
   },
   {
    "id": "elec.agri",
@@ -319,12 +321,13 @@
    "cls": "official",
    "sources": [
     "nws_tariffs",
-    "tot_water_2020",
-    "sfz_utilities"
+    "nama_dhofar_water_2025",
+    "sfz_utilities",
+    "tot_water_2020"
    ],
-   "notes": "Industrial not listed separately; commercial row applied. Wastewater tariff 0.231 OMR (commercial). Excl. VAT.",
-   "confidence": "medium",
-   "verified": "2026-12-03",
+   "notes": "OMR 1.320/m³ for commercial and government accounts (Nama Water Services) and for non-residential accounts in Dhofar (Nama Dhofar, 2025); Salalah Free Zone quotes the same 1.320 rate. No separate industrial rate is published – industrial users pay the non-residential rate unless they have a bulk/zone contract. Wastewater: OMR 0.231/m³ (commercial), 0.193 (government); sewage fee OMR 5.250/month. Excl. VAT. Checked 6 Dec 2026.",
+   "confidence": "high",
+   "verified": "2026-12-06",
    "category": "utility"
   },
   {
@@ -338,8 +341,9 @@
    ],
    "effective": "2025-01-01",
    "confidence": "high",
-   "verified": "2026-12-03",
-   "category": "utility"
+   "verified": "2026-12-06",
+   "category": "utility",
+   "notes": "OPWP 2025 bulk tariff to Nama (wholesale, not paid by a factory). For comparison, the 2026 Dhofar bulk tariff is 0.142 OMR per day per m³/day capacity (Nama PWP)."
   },
   {
    "id": "water.bulk_variable",
@@ -354,8 +358,9 @@
    ],
    "method": "Simple average of monthly off-peak values (0.080 Jan–Mar & Nov–Dec, 0.095 Apr & Oct, 0.108 May–Jul, 0.098 Aug–Sep).",
    "confidence": "high",
-   "verified": "2026-12-03",
-   "category": "utility"
+   "verified": "2026-12-06",
+   "category": "utility",
+   "notes": "OPWP 2025 wholesale bulk tariff (seasonal bands). 2026 Dhofar network: 0.080 OMR/m³ (Nov–Mar) up to 0.221 (May–Jun peak band) (Nama PWP). Used only for desalination projects selling water."
   },
   {
    "id": "gas.industrial",
@@ -537,11 +542,12 @@
    "unit": "OMR/m²/yr",
    "cls": "official",
    "sources": [
+    "madayn_sohar_ic",
     "opaz_madayn"
    ],
-   "notes": "Lease up to 30 years, renewable.",
-   "confidence": "medium",
-   "verified": "2026-12-03",
+   "notes": "Madayn Suhar Industrial City page (updated Apr 2026): \"Industrial Annual Rent /m²: OMR 1\". OPAZ says OMR 1 per m² per year for the first five years for industrial uses – later years may be revised. Applied to all Madayn industrial cities (Sohar, Rusayl, Nizwa, Sur, Samail, Buraimi, Ibri, Raysut); other cities do not publish their own rate.",
+   "confidence": "high",
+   "verified": "2026-12-06",
    "category": "land"
   },
   {
@@ -553,9 +559,9 @@
    "sources": [
     "sezad_costs"
    ],
-   "notes": "SEZAD page last updated Nov 2019; medium industry 0.85, light industry/warehouse/commercial 1.0, clean energy 0.1. Usufruct up to 50 years.",
+   "notes": "SEZAD official table (page last updated 16 Nov 2019, still the published rate): heavy 0.5, medium 0.85, light industry/warehouse/commercial 1.0, tourism 0.75, beach tourism 1.5, clean energy 0.1, prime commercial-residential 2.0 OMR/m²/yr. Usufruct up to 50 years. A 2025 developer comparison (Sandan) quotes 0.5–1 for large Duqm sites, consistent with this table. Old electricity rates on the same SEZAD page (12/24 bz) are superseded by the 2025 APSR tariff.",
    "confidence": "medium",
-   "verified": "2026-12-03",
+   "verified": "2026-12-06",
    "category": "land"
   },
   {
@@ -610,8 +616,9 @@
    ],
    "method": "No published rate found on operator sites; bracketed by Madayn (1.0) and typical serviced-plot premiums. Request a quotation from the zone operator.",
    "confidence": "low",
-   "verified": "2026-12-03",
-   "category": "land"
+   "verified": "2026-12-06",
+   "category": "land",
+   "notes": "Used only where no zone-specific figure exists (Al Mazunah Free Zone). Market comparisons for other free zones range OMR 1–3/m²/yr (Salalah 1–1.5, Khazaen 1.8–2.2, Sohar 2–3). Al Mazunah publishes no rate – request a quote from OPAZ."
   },
   {
    "id": "land.commercial_muscat",
@@ -619,15 +626,17 @@
    "value": 60,
    "unit": "OMR/m²/yr",
    "low": 36,
-   "high": 120,
+   "high": 108,
    "cls": "estimate",
    "sources": [
-    "eng_estimate"
+    "eng_estimate",
+    "cavendish_zones_2025"
    ],
    "method": "Approx. OMR 3–10 per m² per month depending on district; verify with brokers.",
    "confidence": "low",
-   "verified": "2026-12-03",
-   "category": "land"
+   "verified": "2026-12-06",
+   "category": "land",
+   "notes": "Retail/office rent in Muscat, engineering estimate (OMR 5/m²/month). Cross-check: Knowledge Oasis Muscat offices OMR 7–9 per m² depending on services (Cavendish Maxwell 2025, usually quoted per month ≈ OMR 84–108/yr). Use your landlord quote."
   },
   {
    "id": "freight.road",
@@ -2366,6 +2375,56 @@
    "effective": "2026-02-21",
    "notes": "Up from 48 million birds (~60,000 t/yr after expansion, Q3 2026). 2025 parent revenue OMR 58.23 M, net profit OMR 6.45 M.",
    "verified": "2026-12-05"
+  },
+  {
+   "id": "land.sohar_fz",
+   "label": "Sohar Freezone – raw land lease",
+   "value": 2.5,
+   "low": 2,
+   "high": 3,
+   "unit": "OMR/m²/yr",
+   "cls": "reference",
+   "sources": [
+    "sandan_zone_compare_2025",
+    "enterslice_zones_2025"
+   ],
+   "category": "land",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "notes": "Two 2025 market comparisons quote OMR 2–3/m²/yr for raw land in Sohar Freezone. Sohar Freezone does not publish a price list – get a quote from SOHAR Port and Freezone."
+  },
+  {
+   "id": "land.salalah_fz",
+   "label": "Salalah Free Zone – land lease",
+   "value": 1.25,
+   "low": 1,
+   "high": 1.5,
+   "unit": "OMR/m²/yr",
+   "cls": "reference",
+   "sources": [
+    "sandan_zone_compare_2025"
+   ],
+   "category": "land",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "notes": "One 2025 developer comparison quotes OMR 1–1.5/m²/yr. Salalah Free Zone states there is no universal public rent – rates are negotiated per plot."
+  },
+  {
+   "id": "land.khazaen",
+   "label": "Khazaen Economic City – serviced plot lease",
+   "value": 2.0,
+   "low": 1.8,
+   "high": 2.2,
+   "unit": "OMR/m²/yr",
+   "cls": "reference",
+   "sources": [
+    "sandan_zone_compare_2025",
+    "enterslice_zones_2025"
+   ],
+   "category": "land",
+   "confidence": "medium",
+   "verified": "2026-12-06",
+   "notes": "Two 2025 market comparisons quote OMR 1.8–2.2/m²/yr for serviced plots (possibly one shared origin). Khazaen (Asyad) advertises land for lease without a published rate."
   }
  ]
 }
