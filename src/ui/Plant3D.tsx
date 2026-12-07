@@ -1,13 +1,17 @@
-// 3D "blueprint" model built from the project's process flow diagram: every PFD symbol becomes a piece of
+// 3D holographic wireframe model (cyan on navy, with bloom) built from the project's process flow diagram: every PFD symbol becomes a piece of
 // equipment, every stream a pipe. Equipment flies in column by column, pipes draw in, flow animates, and
 // the plant can be orbited 360°. It follows the diagram live, so edits on the PFD page appear here too.
 // The arrangement mirrors the PFD layout; it is illustrative and not to scale (not a plot plan).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { DEdge, DNode } from '../lib/diagramExport';
 
-type Kind = 'column' | 'coldbox' | 'hx' | 'compressor' | 'converter' | 'vessel' | 'mixer' | 'electrolyser' | 'tank' | 'stack' | 'tee' | 'pump'
+type Kind = 'column' | 'coldbox' | 'hx' | 'compressor' | 'converter' | 'vessel' | 'mixer' | 'agitated' | 'electrolyser' | 'tank' | 'stack' | 'tee' | 'pump'
   | 'drum' | 'silo' | 'aircooler' | 'furnace' | 'skid' | 'rotary' | 'machine' | 'building' | 'solar' | 'pylon' | 'greenhouse' | 'terminal' | 'truck';
 interface Equip {
   id: string;
@@ -36,7 +40,7 @@ const SYMBOL_3D: Record<string, { kind: Kind; size?: number[]; terminal?: Equip[
   filter: { kind: 'skid' },
   membrane: { kind: 'skid' },
   dryer: { kind: 'rotary' },
-  mixer: { kind: 'vessel', size: [1.6, 4] },
+  mixer: { kind: 'agitated', size: [1.9, 4] },
   extruder: { kind: 'machine', size: [8, 2.4, 2] },
   conveyor: { kind: 'machine', size: [9, 1.2, 1.2] },
   press: { kind: 'machine', size: [3, 4, 3] },
@@ -73,18 +77,44 @@ export function layoutFromDiagram(nodes: DNode[]): { equip: Equip[]; width: numb
   return { equip, width: (maxX - minX) * sx + 30, depth: (maxY - minY) * sz + 26 };
 }
 
+/** Holographic palette (same in both themes): glowing cyan wireframe on deep navy. */
 function palette() {
-  const dark = document.documentElement.getAttribute('data-theme') !== 'light';
-  return dark
-    ? { bg: 0x061a36, line: 0xbfe6ff, face: 0x2f86ff, faceOp: 0.1, grid: 0x2a5a8f, gridMinor: 0x163a66, pipe: 0x7fd0ff, accent: 0xffc965, label: '#e8f5ff' }
-    : { bg: 0x0d4a96, line: 0xffffff, face: 0x9fd0ff, faceOp: 0.12, grid: 0x5d8fcf, gridMinor: 0x2f6bb8, pipe: 0xd8f0ff, accent: 0xffd27a, label: '#ffffff' };
+  return { bg: 0x00030b, line: 0x2fd8ff, face: 0x0b9bff, faceOp: 0.025, grid: 0x0a2e4c, gridMinor: 0x061d36, pipe: 0x35e4ff, accent: 0xffffff, label: '#c8f6ff' };
 }
 
 /** Builds one equipment item as a group of blueprint edges + faint faces. Returns group and its height. */
 function buildEquip(e: Equip, P: ReturnType<typeof palette>): { g: THREE.Group; h: number } {
   const g = new THREE.Group();
-  const lineMat = new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.95 });
-  const faceMat = new THREE.MeshBasicMaterial({ color: P.face, transparent: true, opacity: P.faceOp, depthWrite: false, side: THREE.DoubleSide });
+  const lineMat = new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+  const faceMat = new THREE.MeshBasicMaterial({ color: P.face, transparent: true, opacity: P.faceOp, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const seg = (pts: number[][]) => {
+    const geo = new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(q[0], q[1], q[2])));
+    g.add(new THREE.LineSegments(geo, lineMat));
+  };
+  // Platform with handrail around a vertical vessel at height y (radius r).
+  const platform = (r: number, y: number, n = 16) => {
+    const pts: number[][] = [];
+    for (let k = 0; k < n; k++) {
+      const a0 = (k / n) * Math.PI * 2;
+      const a1 = ((k + 1) / n) * Math.PI * 2;
+      for (const yy of [y, y + 1.1]) pts.push([Math.cos(a0) * r, yy, Math.sin(a0) * r], [Math.cos(a1) * r, yy, Math.sin(a1) * r]);
+      pts.push([Math.cos(a0) * r, y, Math.sin(a0) * r], [Math.cos(a0) * r, y + 1.1, Math.sin(a0) * r]);
+      pts.push([Math.cos(a0) * (r - 0.9), y, Math.sin(a0) * (r - 0.9)], [Math.cos(a0) * r, y, Math.sin(a0) * r]);
+    }
+    seg(pts);
+  };
+  // Caged ladder from y0 to y1 on the +x side at radius r.
+  const ladder = (r: number, y0: number, y1: number) => {
+    const pts: number[][] = [];
+    for (const z of [-0.3, 0.3]) pts.push([r + 0.35, y0, z], [r + 0.35, y1, z]);
+    for (let y = y0 + 0.4; y < y1; y += 0.45) pts.push([r + 0.35, y, -0.3], [r + 0.35, y, 0.3]);
+    for (let y = y0 + 2.2; y < y1; y += 1.4) for (let k = 0; k < 6; k++) {
+      const a0 = -Math.PI / 2 + (k / 6) * Math.PI;
+      const a1 = -Math.PI / 2 + ((k + 1) / 6) * Math.PI;
+      pts.push([r + 0.35 + Math.cos(a0) * 0.55, y, Math.sin(a0) * 0.55], [r + 0.35 + Math.cos(a1) * 0.55, y, Math.sin(a1) * 0.55]);
+    }
+    seg(pts);
+  };
   const add = (geo: THREE.BufferGeometry, pos: [number, number, number], rot?: [number, number, number], thr = 1) => {
     const m = new THREE.Mesh(geo, faceMat);
     const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, thr), lineMat);
@@ -103,8 +133,11 @@ function buildEquip(e: Equip, P: ReturnType<typeof palette>): { g: THREE.Group; 
       h = hh;
       add(cyl(r, hh), [0, hh / 2, 0]);
       add(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), [0, hh, 0]);
-      for (let y = 4; y < hh; y += 5) ring(r + 0.5, y);
-      add(new THREE.BoxGeometry(0.4, hh, 0.05), [r + 0.35, hh / 2, 0], undefined, 30);
+      for (let y = 4; y < hh; y += 5) platform(r + 1.0, y);
+      ladder(r, 0.5, hh);
+      add(new THREE.CylinderGeometry(r + 0.25, r + 0.25, 0.8, 16, 1, true), [0, 0.4, 0]); // skirt
+      add(cyl(0.22, 2.6, 8), [r * 0.4, hh + r + 0.8, 0]); // overhead vapour line
+      for (let y = 3; y < hh - 1; y += 3.2) add(cyl(0.18, 0.8, 6), [-(r + 0.35), y, 0], [0, 0, Math.PI / 2]); // nozzles
       break;
     }
     case 'coldbox': {
@@ -141,9 +174,31 @@ function buildEquip(e: Equip, P: ReturnType<typeof palette>): { g: THREE.Group; 
       add(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), [0, 1.2, 0]);
       for (const a of [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3]) add(new THREE.BoxGeometry(0.15, 1.2, 0.15), [Math.cos(a) * r * 0.8, 0.6, Math.sin(a) * r * 0.8], undefined, 30);
       if (e.kind === 'converter') {
-        ring(r + 0.45, hh * 0.45 + 1.2);
-        ring(r + 0.45, hh * 0.85 + 1.2);
+        platform(r + 0.9, hh * 0.5 + 1.2);
+        ladder(r, 0.6, hh * 0.5 + 2.3);
+        for (let y = 2.6; y < hh; y += hh / 4) ring(r + 0.06, y + 1.2); // bed supports
       }
+      add(cyl(0.2, 0.8, 8), [0, hh + r + 1.4, 0]); // top nozzle
+      add(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 12, 1, true), [-(r + 0.15), hh * 0.5 + 1.2, 0], [0, 0, Math.PI / 2]); // manway
+      break;
+    }
+    case 'agitated': {
+      // Jacketed agitated reactor: shell, dished heads, half jacket, motor + gearbox, shaft and impellers, legs.
+      const [r, hh] = e.size!;
+      h = hh + 4.2;
+      add(cyl(r, hh), [0, hh / 2 + 1.4, 0]);
+      add(new THREE.SphereGeometry(r, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), [0, hh + 1.4, 0]);
+      add(new THREE.SphereGeometry(r, 16, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), [0, 1.4, 0]);
+      add(cyl(r + 0.25, hh * 0.7, 16), [0, hh * 0.4 + 1.4, 0]); // jacket
+      add(cyl(0.45, 1.2, 10), [0, hh + r + 1.9, 0]); // gearbox
+      add(cyl(0.6, 1.4, 12), [0, hh + r + 3.2, 0]); // motor
+      seg([[0, hh + r + 1.3, 0], [0, 1.2, 0]]); // shaft
+      for (const y of [1.9, hh * 0.55 + 1.4]) for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        seg([[0, y, 0], [Math.cos(a) * r * 0.6, y, Math.sin(a) * r * 0.6]]);
+      }
+      for (const a of [0.5, 2.6, 4.7]) add(new THREE.BoxGeometry(0.18, 1.4, 0.18), [Math.cos(a) * r * 0.85, 0.7, Math.sin(a) * r * 0.85], undefined, 30);
+      for (const a of [0.9, 2.2]) add(cyl(0.16, 0.7, 6), [Math.cos(a) * r * 0.5, hh + r * 0.9 + 1.4, Math.sin(a) * r * 0.5]); // top nozzles
       break;
     }
     case 'mixer':
@@ -217,9 +272,12 @@ function buildEquip(e: Equip, P: ReturnType<typeof palette>): { g: THREE.Group; 
     }
     case 'furnace': {
       h = 12;
-      add(new THREE.BoxGeometry(5, 5, 4, 1, 2, 1), [0, 2.5, 0]);
-      add(new THREE.CylinderGeometry(0.5, 1.4, 2, 8, 1, true), [0, 6, 0]);
-      add(cyl(0.5, 6, 8), [0, 10, 0]);
+      add(new THREE.BoxGeometry(5, 5, 4, 3, 3, 1), [0, 3, 0]); // radiant box
+      for (const x of [-2, 2]) for (const z of [-1.6, 1.6]) add(new THREE.BoxGeometry(0.2, 0.6, 0.2), [x, 0.3, z], undefined, 30);
+      add(new THREE.CylinderGeometry(0.6, 2.2, 2, 4, 1, true), [0, 6.5, 0], [0, Math.PI / 4, 0]); // convection hood
+      add(cyl(0.5, 5, 10), [0, 10, 0]); // stack
+      platform(2.6, 5.6, 12);
+      for (const x of [-1.5, -0.5, 0.5, 1.5]) seg([[x, 1.2, -1.9], [x, 5, -1.9]]); // tubes
       break;
     }
     case 'skid': {
@@ -298,8 +356,8 @@ function makeLabel(text: string, color: string, accent = false): THREE.Sprite {
   x.scale(s, s);
   x.font = '600 26px "Inter Variable", Inter, system-ui, sans-serif';
   const w = Math.min(240, x.measureText(text).width + 24);
-  x.fillStyle = accent ? 'rgba(255,201,101,0.18)' : 'rgba(4,20,44,0.55)';
-  x.strokeStyle = accent ? 'rgba(255,201,101,0.9)' : 'rgba(191,230,255,0.7)';
+  x.fillStyle = accent ? 'rgba(47,216,255,0.22)' : 'rgba(2,12,30,0.6)';
+  x.strokeStyle = accent ? 'rgba(160,240,255,0.95)' : 'rgba(47,216,255,0.75)';
   x.lineWidth = 1.5;
   const r = 14;
   const ox = (256 - w) / 2;
@@ -307,7 +365,7 @@ function makeLabel(text: string, color: string, accent = false): THREE.Sprite {
   x.roundRect(ox, 12, w, 40, r);
   x.fill();
   x.stroke();
-  x.fillStyle = accent ? '#ffd98a' : color;
+  x.fillStyle = accent ? '#ffffff' : color;
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(text, 128, 33);
@@ -324,10 +382,10 @@ const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 
 const PIPE_STYLE: Record<string, { elev: number; color: number | null; dashed?: boolean }> = {
   material: { elev: 4.6, color: null },
-  utility: { elev: 6.6, color: 0x6ee7b7, dashed: true },
-  waste: { elev: 3.4, color: 0xff9f7a },
-  energy: { elev: 7.4, color: 0xffd166 },
-  info: { elev: 2.6, color: 0x9fb4d0, dashed: true },
+  utility: { elev: 6.6, color: 0x5d8cff, dashed: true },
+  waste: { elev: 3.4, color: 0xff8a5c },
+  energy: { elev: 7.4, color: 0xd8f6ff },
+  info: { elev: 2.6, color: 0x4a6f94, dashed: true },
 };
 
 export interface Plant3DProps {
@@ -399,15 +457,22 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
     const gsize = Math.ceil((R * 1.5) / 10) * 10;
     const grid = new THREE.GridHelper(gsize, gsize / 2, P.grid, P.gridMinor);
     (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.55;
+    (grid.material as THREE.Material).opacity = 0.3;
     scene.add(grid);
     const boundary = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width, 0.01, depth)), new THREE.LineDashedMaterial({ color: P.line, dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0.6 }));
     boundary.computeLineDistances();
     boundary.position.y = 0.02;
     scene.add(boundary);
 
+    // bloom: the glow that makes the wireframe read as a hologram
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.3, 0.32);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+
     // selection ring
-    const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.6, 40), new THREE.MeshBasicMaterial({ color: P.accent, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.6, 40), new THREE.MeshBasicMaterial({ color: 0x9ff4ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.05;
     scene.add(ring);
@@ -419,6 +484,20 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
     const step = Math.min(0.16, 4 / Math.max(1, order.length));
     order.forEach((e, k) => {
       const { g, h } = buildEquip(e, P);
+      if (!e.terminal) {
+        // holographic base pad: two concentric rings, the outer one dashed
+        const bb = new THREE.Box3().setFromObject(g);
+        const rad = Math.max(2.2, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.62);
+        const pts: THREE.Vector3[] = [];
+        const N = 48;
+        for (let k = 0; k < N; k++) {
+          const a0 = (k / N) * Math.PI * 2;
+          const a1 = ((k + 1) / N) * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a0) * rad, 0.04, Math.sin(a0) * rad), new THREE.Vector3(Math.cos(a1) * rad, 0.04, Math.sin(a1) * rad));
+          if (k % 2 === 0) pts.push(new THREE.Vector3(Math.cos(a0) * rad * 1.3, 0.04, Math.sin(a0) * rad * 1.3), new THREE.Vector3(Math.cos(a1) * rad * 1.3, 0.04, Math.sin(a1) * rad * 1.3));
+        }
+        g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
+      }
       g.position.set(e.at[0], 0, e.at[1]);
       g.userData = { id: e.id, tag: e.tag, name: e.name };
       scene.add(g);
@@ -455,14 +534,14 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
       const geo = new THREE.BufferGeometry().setFromPoints(sampled);
       geo.setDrawRange(0, reduce ? sampled.length : 0);
       const color = st.color ?? P.pipe;
-      const mat = st.dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.8, gapSize: 0.5, transparent: true, opacity: 1 }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 });
+      const mat = st.dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.8, gapSize: 0.5, transparent: true, opacity: 1, blending: THREE.AdditiveBlending }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1, blending: THREE.AdditiveBlending });
       const line = new THREE.Line(geo, mat);
       if (st.dashed) line.computeLineDistances();
       scene.add(line);
       pipes.push({ line, count: sampled.length, start: reduce ? -1 : tAssembled + k * pstep, curve, from: ed.from, to: ed.to });
     });
     // flowing "molecules" along the pipes once assembled
-    const flowMat = new THREE.PointsMaterial({ color: P.accent, size: 0.95, transparent: true, opacity: 0.95 });
+    const flowMat = new THREE.PointsMaterial({ color: 0xe8fdff, size: 0.9, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
     const flowN = pipes.length * 2;
     const flowGeo = new THREE.BufferGeometry();
     const flowPos = new Float32Array(Math.max(1, flowN) * 3);
@@ -476,6 +555,7 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
       const w = el.clientWidth;
       const h = el.clientHeight;
       renderer.setSize(w, h, false);
+      composer.setSize(w, h);
       camera.aspect = w / h;
       camera.fov = Math.min(68, Math.max(38, (2 * Math.atan(Math.tan((33 * Math.PI) / 180) / camera.aspect) * 180) / Math.PI));
       camera.updateProjectionMatrix();
@@ -540,7 +620,7 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
         it.g.traverse((o) => {
           const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
           if (!m) return;
-          m.opacity = (o instanceof THREE.LineSegments ? 0.95 : P.faceOp * (focus && on ? 2.6 : 1)) * Math.min(1, p * 1.4) * dim;
+          m.opacity = (o instanceof THREE.LineSegments ? 0.8 : P.faceOp * (focus && on ? 2.6 : 1)) * Math.min(1, p * 1.4) * dim;
           if (o instanceof THREE.LineSegments) m.color.setHex(focus && on ? P.accent : P.line);
         });
         (it.label.material as THREE.SpriteMaterial).opacity = (it.start < 0 ? 1 : ease((t - it.start - 0.7) / 0.5)) * (on ? 1 : 0.15);
@@ -577,7 +657,7 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
         setStage({ s, k: placed });
       }
       controls.update();
-      renderer.render(scene, camera);
+      composer.render();
       raf = requestAnimationFrame(tick);
     }
     const onVis = () => {
@@ -614,6 +694,7 @@ export default function Plant3D({ nodes, edges, title, subtitle, selectedId = nu
       renderer.domElement.removeEventListener('pointerup', onUp);
       renderer.domElement.removeEventListener('pointerleave', onLeave);
       controls.dispose();
+      composer.dispose();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
