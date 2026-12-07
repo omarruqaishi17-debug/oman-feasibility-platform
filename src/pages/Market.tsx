@@ -4,6 +4,7 @@ import { ask } from '../ai/client';
 import { omr, pct, price } from '../lib/format';
 import { useProject } from '../state';
 import { ResearchBox } from '../ui/ResearchBox';
+import { DocImport } from '../ui/DocImport';
 import CommodityPrices from '../ui/CommodityPrices';
 import { Kpi, Note, PageHead, Panel, ProvBadge, Spinner } from '../ui/components';
 
@@ -121,6 +122,7 @@ Project: ${spec.name}. Product: ${i.productName} (${i.unit}). Capacity ${i.capac
         targetKey="price"
         targetLabel={`Selling price (OMR/${i.unit})`}
       />
+      <DocImport />
       <div className="small">
         Price data class: <ProvBadge prov={analysis.built.prov.price} />
       </div>

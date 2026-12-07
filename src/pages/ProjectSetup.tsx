@@ -9,6 +9,7 @@ import { turtonOperators } from '../engine/insight';
 import { labourAnnual } from '../engine/model';
 import type { LabourLine, Provenance } from '../engine/types';
 import { full, omr, pct, price as fmtPrice, yrs } from '../lib/format';
+import { DocImport } from '../ui/DocImport';
 import { useProject } from '../state';
 import { classifyIdea, classifyOffline } from '../ai/agents';
 import { TEMPLATES, findTemplate } from '../data/templates';
@@ -146,6 +147,11 @@ export default function ProjectSetup() {
         <Note>
           <b>Step 2 – check and complete your project.</b> Every value below is already filled in from the cited Omani database or an engineering reference (click a badge to see the source). Change anything you know better – for example your own capacity, salaries or a supplier quotation. Changed values turn blue and are labelled “Customer”. The result on the right updates immediately.
         </Note>
+
+        <details className="doc-import-fold">
+          <summary>Have a quotation, datasheet or study? <b>Upload it and let the reader fill in values</b></summary>
+          <DocImport />
+        </details>
 
         <Step n={1} title="Product & market" sub="what you sell, at what price, to whom" open>
           <div className={`product-match${weakMatch ? ' weak' : ''}`}>
