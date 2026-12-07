@@ -23,31 +23,74 @@ export function AxisUnit({ children }: { children: string }) {
 }
 const plain = (v: number) => (Math.abs(v) >= 1000 ? money(v) : Number.isInteger(v) ? String(v) : v.toFixed(1));
 
-export function CashFlowChart({ rows, height = 280, discounted }: { rows: YearRow[]; height?: number; discounted?: boolean }) {
-  const data = rows.map((r) => ({ year: r.year, phase: r.phase, annual: discounted ? r.discountedFcff : r.fcffUnlevered, cumulative: discounted ? r.cumulativeDiscountedFcff : r.cumulativeFcff }));
-  const build = data.filter((d) => d.phase === 'construction');
-  const first = build[0]?.year;
-  const last = build[build.length - 1]?.year;
+type CfPoint = { x: string; year: number | null; phase: string; annual: number | null; capex: number; share: number; cumulative: number; cumDisc: number };
+
+/** Cash-flow chart. Capital is drawn year by year over the construction period (S-curve phasing from the
+ *  model), the cumulative lines start from zero before the first spend, and both cumulative lines are named:
+ *  the solid one is plain cash (payback), the dashed one is discounted at WACC and ends at the NPV. */
+export function CashFlowChart({ rows, height = 300, discounted }: { rows: YearRow[]; height?: number; discounted?: boolean }) {
+  const build = rows.filter((r) => r.phase === 'construction');
+  const totCapex = build.reduce((t, r) => t + Math.abs(r.capex), 0) || 1;
+  const start: CfPoint = { x: 'Start', year: null, phase: 'start', annual: null, capex: 0, share: 0, cumulative: 0, cumDisc: 0 };
+  const data: CfPoint[] = [
+    start,
+    ...rows.map((r) => ({
+      x: String(r.year),
+      year: r.year,
+      phase: r.phase,
+      annual: discounted ? r.discountedFcff : r.fcffUnlevered,
+      capex: Math.abs(r.capex),
+      share: r.phase === 'construction' ? Math.abs(r.capex) / totCapex : 0,
+      cumulative: r.cumulativeFcff,
+      cumDisc: r.cumulativeDiscountedFcff,
+    })),
+  ];
+  const first = build[0] ? String(build[0].year) : undefined;
+  const last = build.length ? String(build[build.length - 1].year) : undefined;
+  const key = discounted ? 'cumDisc' : 'cumulative';
+  const pay = data.find((d, k) => k > 0 && d.phase === 'operation' && d[key] >= 0 && data[k - 1][key] < 0);
+  const end = data[data.length - 1];
+  const split = build.map((r) => `${Math.round((Math.abs(r.capex) / totCapex) * 100)}%`).join(' / ');
+  const lineName = discounted ? 'Cumulative, discounted (ends at NPV)' : 'Cumulative cash, not discounted (payback)';
+  const tipBox = ({ active, payload }: { active?: boolean; payload?: { payload: CfPoint }[] }) => {
+    if (!active || !payload?.length) return null;
+    const d = payload[0].payload;
+    return (
+      <div style={{ ...tip.contentStyle, padding: '8px 10px', lineHeight: 1.5 }}>
+        <div style={{ fontWeight: 600 }}>{d.year === null ? 'Before construction' : `${d.year} – ${d.phase === 'construction' ? 'construction' : 'operation'}`}</div>
+        {d.phase === 'construction' && <div>Capital spent: {omr(d.capex, 0)} OMR ({Math.round(d.share * 100)}% of total)</div>}
+        {d.annual !== null && <div>{discounted ? 'Discounted cash flow' : 'Cash flow this year'}: {omr(d.annual, 0)} OMR</div>}
+        {!discounted && <div>Cumulative cash: {omr(d.cumulative, 0)} OMR</div>}
+        <div>Cumulative discounted: {omr(d.cumDisc, 0)} OMR</div>
+      </div>
+    );
+  };
   return (
     <>
-    <AxisUnit>{discounted ? 'OMR per year, discounted to today' : 'OMR per year (nominal)'}</AxisUnit>
+    <AxisUnit>{`${discounted ? 'OMR, discounted to today' : 'OMR (nominal)'}${build.length ? ` · construction ${build[0].year}${build.length > 1 ? `–${build[build.length - 1].year}` : ''}, capital spent ${split} per year` : ''}`}</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 22, right: 12, bottom: 0, left: 4 }}>
+      <ComposedChart data={data} margin={{ top: 26, right: 64, bottom: 0, left: 4 }}>
         <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
         {first !== undefined && (
-          <ReferenceArea x1={first} x2={last} fill="var(--chart-5)" fillOpacity={0.12} stroke="none" label={{ value: `Build ${build.length} yr`, position: 'top', fontSize: 11, fill: 'var(--text-2)' }} />
+          <ReferenceArea x1={first} x2={last} fill="var(--chart-5)" fillOpacity={0.1} stroke="none" label={{ value: 'Build', position: 'insideTop', fontSize: 11, fill: 'var(--text-2)' }} />
         )}
-        <XAxis dataKey="year" {...axis} />
-        <YAxis {...axis} tickFormatter={money} width={72} />
-        <Tooltip {...tip} formatter={(v: number) => `${omr(v, 0)} OMR`} labelFormatter={(y: number) => `${y}${build.some((b) => b.year === y) ? ' – construction' : ' – operation'}`} />
+        <XAxis dataKey="x" {...axis} interval="preserveStartEnd" minTickGap={18} />
+        <YAxis {...axis} tickFormatter={money} width={64} />
+        <Tooltip content={tipBox} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         <ReferenceLine y={0} stroke="var(--border-strong)" />
-        <Bar isAnimationActive={false} dataKey="annual" name={discounted ? 'Discounted annual cash flow' : 'Annual project cash flow (FCFF)'} maxBarSize={22} radius={[3, 3, 0, 0]} fill={C[0]}>
+        {pay && <ReferenceLine x={pay.x} stroke="var(--text-2)" strokeDasharray="3 3" label={{ value: discounted ? 'Discounted payback' : 'Payback', position: 'top', fontSize: 11, fill: 'var(--text-2)' }} />}
+        <Bar isAnimationActive={false} dataKey="annual" name={discounted ? 'Discounted annual cash flow' : 'Annual cash flow (red = capital spent)'} maxBarSize={22} radius={[3, 3, 0, 0]} fill={C[0]}>
           {data.map((d, k) => (
-            <Cell key={k} fill={d.annual >= 0 ? C[0] : C[4]} />
+            <Cell key={k} fill={(d.annual ?? 0) >= 0 ? C[0] : C[4]} />
           ))}
         </Bar>
-        <Line isAnimationActive={false} dataKey="cumulative" name="Cumulative cash position" stroke={C[1]} strokeWidth={2} dot={{ r: 3 }} type="linear" />
+        <Line isAnimationActive={false} dataKey={key} name={lineName} stroke={C[1]} strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} type="monotone"
+          label={(p: { x?: number | string; y?: number | string; index?: number }) => (p.index === data.length - 1 ? <text x={Number(p.x ?? 0) + 6} y={Number(p.y ?? 0) + 4} fontSize={11} fontWeight={600} fill="var(--text)">{money(end[key])}</text> : <g />)} />
+        {!discounted && (
+          <Line isAnimationActive={false} dataKey="cumDisc" name="Cumulative, discounted at WACC (ends at NPV)" stroke={C[2]} strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={{ r: 4 }} type="monotone"
+            label={(p: { x?: number | string; y?: number | string; index?: number }) => (p.index === data.length - 1 ? <text x={Number(p.x ?? 0) + 6} y={Number(p.y ?? 0) + 4} fontSize={11} fontWeight={600} fill="var(--text)">NPV {money(end.cumDisc)}</text> : <g />)} />
+        )}
       </ComposedChart>
     </ResponsiveContainer>
     </>

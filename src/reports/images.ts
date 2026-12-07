@@ -14,29 +14,51 @@ const GRID = '#e6e9ee';
 export function cashflowSvg(a: FullAnalysis): { svg: string; width: number; height: number } {
   const rows = a.result.rows;
   const W = 760;
-  const H = 300;
+  const H = 320;
   const L = 70;
+  const R = 78;
   const B = 30;
-  const T = 20;
-  const vals = rows.flatMap((r) => [r.fcffUnlevered, r.cumulativeFcff]);
+  const T = 44;
+  const GREEN = '#2e8b57';
+  const vals = rows.flatMap((r) => [r.fcffUnlevered, r.cumulativeFcff, r.cumulativeDiscountedFcff]);
   const lo = Math.min(0, ...vals);
   const hi = Math.max(0, ...vals);
   const y = (v: number) => T + ((hi - v) / (hi - lo || 1)) * (H - T - B);
-  const bw = (W - L - 20) / rows.length;
+  const n = rows.length + 1; // slot 0 = start of construction (cumulative 0)
+  const bw = (W - L - R) / n;
+  const cx = (k: number) => L + k * bw + bw / 2; // k = slot index
   const parts: string[] = [`<rect width="${W}" height="${H}" fill="#fff"/>`];
+  const build = rows.filter((r) => r.phase === 'construction');
+  if (build.length) {
+    const tot = build.reduce((t, r) => t + Math.abs(r.capex), 0) || 1;
+    const x0 = L + bw;
+    const x1 = L + (build.length + 1) * bw;
+    parts.push(`<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}" fill="${RED}" fill-opacity="0.08"/><text x="${x0 + 4}" y="${T + 12}" font-size="10" fill="${INK}" font-family="Arial">Build</text>`);
+    parts.push(`<text x="${W - 10}" y="13" font-size="10.5" text-anchor="end" font-family="Arial" fill="${INK}">${esc(`Construction ${build[0].year}${build.length > 1 ? `–${build[build.length - 1].year}` : ''}: capital ${build.map((r) => Math.round((Math.abs(r.capex) / tot) * 100) + '%').join(' / ')} per year`)}</text>`);
+  }
   for (let g = 0; g <= 4; g++) {
     const v = lo + ((hi - lo) * g) / 4;
-    parts.push(`<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="${GRID}"/><text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="${INK}" font-family="Arial">${esc(omr(v))}</text>`);
+    parts.push(`<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${GRID}"/><text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="${INK}" font-family="Arial">${esc(omr(v))}</text>`);
   }
-  parts.push(`<line x1="${L}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#9aa3ae"/>`);
+  parts.push(`<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#9aa3ae"/>`);
+  parts.push(`<text x="${cx(0)}" y="${H - 12}" font-size="10" text-anchor="middle" fill="${INK}" font-family="Arial">Start</text>`);
   rows.forEach((r, k) => {
-    const x = L + k * bw + bw * 0.15;
+    const x = L + (k + 1) * bw + bw * 0.15;
     const v = r.fcffUnlevered;
     parts.push(`<rect x="${x}" y="${Math.min(y(v), y(0))}" width="${bw * 0.7}" height="${Math.max(1, Math.abs(y(v) - y(0)))}" fill="${v >= 0 ? BLUE : RED}" rx="2"/>`);
-    if (k % Math.ceil(rows.length / 14) === 0) parts.push(`<text x="${x + bw * 0.35}" y="${H - 12}" font-size="10" text-anchor="middle" fill="${INK}" font-family="Arial">${r.year}</text>`);
+    if ((k + 1) % Math.ceil(n / 14) === 0) parts.push(`<text x="${x + bw * 0.35}" y="${H - 12}" font-size="10" text-anchor="middle" fill="${INK}" font-family="Arial">${r.year}</text>`);
   });
-  parts.push(`<polyline fill="none" stroke="${AMBER}" stroke-width="2" points="${rows.map((r, k) => `${L + k * bw + bw / 2},${y(r.cumulativeFcff)}`).join(' ')}"/>`);
-  parts.push(`<rect x="${L + 10}" y="4" width="10" height="10" fill="${BLUE}"/><text x="${L + 24}" y="13" font-size="10.5" font-family="Arial" fill="${INK}">Annual project cash flow (OMR)</text><line x1="${L + 220}" x2="${L + 240}" y1="9" y2="9" stroke="${AMBER}" stroke-width="2"/><text x="${L + 246}" y="13" font-size="10.5" font-family="Arial" fill="${INK}">Cumulative</text>`);
+  const pts = (f: (r: (typeof rows)[number]) => number) => [`${cx(0)},${y(0)}`, ...rows.map((r, k) => `${cx(k + 1)},${y(f(r))}`)].join(' ');
+  parts.push(`<polyline fill="none" stroke="${AMBER}" stroke-width="2.2" points="${pts((r) => r.cumulativeFcff)}"/>`);
+  parts.push(`<polyline fill="none" stroke="${GREEN}" stroke-width="2" stroke-dasharray="6 4" points="${pts((r) => r.cumulativeDiscountedFcff)}"/>`);
+  const last = rows[rows.length - 1];
+  if (last) {
+    parts.push(`<text x="${cx(n - 1) + 6}" y="${y(last.cumulativeFcff) + 4}" font-size="10.5" font-weight="bold" font-family="Arial" fill="${INK}">${esc(omr(last.cumulativeFcff))}</text>`);
+    parts.push(`<text x="${cx(n - 1) + 6}" y="${y(last.cumulativeDiscountedFcff) + 4}" font-size="10.5" font-weight="bold" font-family="Arial" fill="${INK}">NPV ${esc(omr(last.cumulativeDiscountedFcff))}</text>`);
+  }
+  parts.push(`<rect x="${L}" y="20" width="10" height="10" fill="${RED}"/><rect x="${L + 12}" y="20" width="10" height="10" fill="${BLUE}"/><text x="${L + 26}" y="29" font-size="10.5" font-family="Arial" fill="${INK}">Annual cash flow (red = capital spent)</text>`);
+  parts.push(`<line x1="${L + 232}" x2="${L + 252}" y1="25" y2="25" stroke="${AMBER}" stroke-width="2.2"/><text x="${L + 256}" y="29" font-size="10.5" font-family="Arial" fill="${INK}">Cumulative, not discounted</text>`);
+  parts.push(`<line x1="${L + 410}" x2="${L + 430}" y1="25" y2="25" stroke="${GREEN}" stroke-width="2" stroke-dasharray="6 4"/><text x="${L + 434}" y="29" font-size="10.5" font-family="Arial" fill="${INK}">Discounted at WACC (ends at NPV)</text>`);
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${parts.join('')}</svg>`, width: W, height: H };
 }
 
