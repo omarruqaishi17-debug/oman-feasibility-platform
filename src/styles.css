@@ -998,7 +998,7 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 /* =====================================================================
    Round 7 – decision banner with key figures; "Checked against real projects" page
    ===================================================================== */
-.decision { display: grid; grid-template-columns: minmax(200px, auto) minmax(0, 1.4fr); grid-template-areas: 'main kpis' 'why why'; gap: 18px 28px; align-items: center; }
+.decision.decision-wide { display: grid; grid-template-columns: minmax(200px, auto) minmax(0, 1.4fr); grid-template-areas: 'main kpis' 'why why'; gap: 18px 28px; align-items: center; }
 .decision-main { grid-area: main; min-width: 0; }
 .decision-why { grid-area: why; min-width: 0; padding-top: 14px; border-top: 1px solid var(--glass-border); }
 .decision-kpis { grid-area: kpis; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -1008,7 +1008,7 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .decision-kpis dd small { font-size: 13px; color: var(--muted); }
 .decision-kpis dd.pos { color: var(--good); }
 .decision-kpis dd.neg { color: var(--bad); }
-@media (max-width: 1100px) { .decision { grid-template-columns: 1fr; grid-template-areas: 'main' 'kpis' 'why'; } }
+@media (max-width: 1100px) { .decision.decision-wide { grid-template-columns: 1fr; grid-template-areas: 'main' 'kpis' 'why'; } }
 @media (max-width: 560px) { .decision-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .decision-kpis dd { font-size: 18px; } }
 
 .val-hero { display: flex; flex-wrap: wrap; gap: 18px 36px; align-items: center; padding: 22px 26px; margin-bottom: 18px; border-radius: var(--radius); background: radial-gradient(520px 200px at 0% 0%, color-mix(in srgb, var(--good) 18%, transparent), transparent 70%), linear-gradient(180deg, var(--glass), var(--glass-2)); border: 1px solid var(--glass-border); }
@@ -1048,3 +1048,12 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .equip-details > summary { cursor: pointer; padding: 4px 0; }
 .equip-details[open] > summary { margin-bottom: 8px; }
 .equip td input[type='text'] { width: 100%; min-width: 0; }
+
+/* Round 7b – iPad fixes: product-type row stays inside its card; live result card never clips */
+.product-match { grid-template-columns: minmax(0, 1fr); }
+.product-match > * { min-width: 0; }
+.product-match .row > .btn { white-space: normal; text-align: center; }
+.product-match .row select { min-width: min(220px, 100%); }
+.setup-side .decision { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.setup-side .decision .cls { font-size: 26px; overflow-wrap: anywhere; }
+@media (min-width: 1101px) and (max-width: 1280px) { .setup { grid-template-columns: minmax(0, 1fr) 280px; } }

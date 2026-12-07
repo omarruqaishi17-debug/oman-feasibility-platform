@@ -21,7 +21,7 @@ export function DecisionCard() {
   const k = analysis.result.kpis;
   const beats = k.irr !== null && k.irr >= k.wacc;
   return (
-    <div className={`decision ${decisionTone(d.cls)}`}>
+    <div className={`decision decision-wide ${decisionTone(d.cls)}`}>
       <div className="decision-main">
         <div className="small muted">{t('Feasibility decision')}</div>
         <div className="cls">{d.cls}</div>
