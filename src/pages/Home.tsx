@@ -14,6 +14,7 @@ import { useApp } from '../state';
 import { Note, Panel, Spinner } from '../ui/components';
 import AdvancedInputs from './AdvancedInputs';
 import ProjectSetup from './ProjectSetup';
+import { QR_PATH, QR_SIZE, SITE_URL } from '../data/qr';
 
 export const EXAMPLES: { label: string; idea: string; capacity?: number; location?: string; budget?: number }[] = [
   { label: 'Green ammonia (Duqm)', idea: 'Green ammonia plant powered by solar and wind electricity for export, in Duqm', location: 'duqm' },
@@ -270,6 +271,20 @@ export default function Home() {
         )}
       </Panel>
       <div className="tiny muted">Payback and IRR shown as “—” or “not reached” ({yrs(null)}) when they do not exist for the cash-flow profile.</div>
+      <section className="qr-band" aria-label="Scan to open the website">
+        <div className="qr-card">
+          <svg viewBox={`-4 -4 ${QR_SIZE + 8} ${QR_SIZE + 8}`} width="176" height="176" role="img" aria-label={`QR code for ${SITE_URL}`} shapeRendering="crispEdges">
+            <rect x="-4" y="-4" width={QR_SIZE + 8} height={QR_SIZE + 8} fill="#ffffff" />
+            <path d={QR_PATH} fill="#1f3d30" />
+          </svg>
+        </div>
+        <div className="qr-text">
+          <div className="qr-kicker">Scan to open</div>
+          <h2 className="qr-title">Try the platform on your phone</h2>
+          <p className="muted">Point your camera at the code to open the live website in your browser. No app or sign-in needed.</p>
+          <a className="qr-link" href={SITE_URL} target="_blank" rel="noopener noreferrer">{SITE_URL.replace('https://', '')}</a>
+        </div>
+      </section>
     </div>
   );
 }

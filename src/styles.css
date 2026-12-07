@@ -1364,3 +1364,13 @@ table.t tbody tr:hover td { background: var(--panel-2); }
 }
 /* KPI values wrap instead of being cut off ("not reach…", "13% / -5…") */
 .kpi-value { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.12; }
+
+/* QR band at the end of Home (7 Dec) */
+.qr-band { display: flex; align-items: center; gap: 32px; margin: 40px 0 16px; padding: 32px; border-radius: 24px; background: linear-gradient(135deg, #f4f9f6, #dfece5); color: #1d2b24; }
+.qr-card { flex: none; background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 10px 30px rgba(31,61,48,.12); line-height: 0; }
+.qr-text { min-width: 0; }
+.qr-kicker { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #3f8a66; margin-bottom: 6px; }
+.qr-title { font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 10px; color: #1d2b24; }
+.qr-band .muted { color: #4d6359; max-width: 46ch; margin: 0 0 12px; }
+.qr-link { font-size: 14px; color: #2b7a55; word-break: break-all; }
+@media (max-width: 600px) { .qr-band { flex-direction: column; text-align: center; padding: 24px 16px; } .qr-band .muted { margin-inline: auto; } }
