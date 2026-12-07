@@ -58,3 +58,19 @@ describe('validation cases as saved projects', () => {
     });
   });
 });
+
+describe('customer equipment list', () => {
+  it('replaces the scaled estimate of E, sets the imported share and changes TCI', async () => {
+    const { suggestedEquipment, equipmentTotal } = await import('../src/engine/builder');
+    const base = newSpec({ idea: 'acid', templateId: 'sulphuric_acid', capacity: 495_000, budget: null, locationId: 'sohar_fz' });
+    const a0 = analyse(base, 0);
+    const sug = suggestedEquipment(a0.built.template.equipmentList, a0.result.inputs.equipmentCost, a0.result.inputs.importedEquipmentShare);
+    expect(Math.abs(equipmentTotal(sug) - a0.result.inputs.equipmentCost)).toBeLessThan(sug.length); // equal split keeps E
+    const edited = sug.map((x, k) => (k === 0 ? { ...x, unitCost: x.unitCost + 1_000_000, imported: false, basis: 'Vendor quote' } : x));
+    const a1 = analyse({ ...base, equipmentEdit: edited }, 0);
+    expect(a1.result.inputs.equipmentCost).toBeCloseTo(equipmentTotal(edited), 0);
+    expect(a1.result.inputs.importedEquipmentShare).toBeLessThan(1);
+    expect(a1.result.kpis.tci).toBeGreaterThan(a0.result.kpis.tci + 1_000_000);
+    expect(a1.built.prov.equipmentCost.cls).toBe('user');
+  });
+});

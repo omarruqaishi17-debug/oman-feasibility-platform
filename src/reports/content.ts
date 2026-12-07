@@ -130,7 +130,12 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
     S.push({
       title: 'Capital expenditure',
       paras: [`Factorial estimate on delivered equipment cost E = ${full(r.capex.equipment)} OMR (${provText(b.prov.factors)}). Accuracy AACE Class 4–5 (−30%/+50%).`],
-      tables: [{ head: ['Item', 'Basis', 'OMR'], rows: [...r.capex.lines.filter((l) => l.amount !== 0).map((l) => [l.label, l.basis, full(l.amount)]), ['Fixed capital investment', '', full(r.capex.fci)], ['Total capital investment', '', full(r.capex.tci)]] }],
+      tables: [
+        { head: ['Item', 'Basis', 'OMR'], rows: [...r.capex.lines.filter((l) => l.amount !== 0).map((l) => [l.label, l.basis, full(l.amount)]), ['Fixed capital investment', '', full(r.capex.fci)], ['Total capital investment', '', full(r.capex.tci)]] },
+        ...(spec.equipmentEdit?.length
+          ? [{ head: ['Equipment item (customer list)', 'Qty', 'Unit cost (OMR)', 'Total (OMR)', 'Imported', 'Basis'], rows: [...spec.equipmentEdit.map((x) => [x.name, String(x.qty), full(x.unitCost), full(x.qty * x.unitCost), x.imported ? 'yes' : 'no', x.basis ?? '']), ['Delivered equipment cost (E)', '', '', full(r.capex.equipment), '', '']] }]
+          : []),
+      ],
     });
   }
   if (on('opex')) {

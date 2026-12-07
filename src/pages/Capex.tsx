@@ -3,6 +3,7 @@ import { useProject } from '../state';
 import { HBarChart } from '../ui/charts';
 import { Calc, Eq, Kpi, Note, PageHead, Panel, ProvBadge } from '../ui/components';
 import { langCheck } from '../engine/insight';
+import EquipmentList from '../ui/EquipmentList';
 
 export default function Capex() {
   const { analysis } = useProject();
@@ -48,6 +49,9 @@ export default function Capex() {
         </Panel>
         <Panel title="Composition"><HBarChart data={groups.map((g) => ({ label: g.label, value: g.value }))} /></Panel>
       </div>
+      <Panel title="Equipment list – edit, add or remove items" sub="Change any equipment cost or enter your vendor quotations; the total capital investment is recalculated immediately">
+        <EquipmentList />
+      </Panel>
       <Panel title="Construction phasing">
         <table className="t compact">
           <thead><tr><th>Year</th>{i.capexPhasing.map((_, k) => <th key={k} className="num">{i.baseYear + k}</th>)}</tr></thead>

@@ -1044,3 +1044,7 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .val-strip-card > span:nth-child(2) { flex: 1; min-width: 0; }
 .val-strip-go { flex: none; color: var(--accent); font-weight: 600; white-space: nowrap; }
 @media (max-width: 560px) { .val-strip-go { display: none; } .val-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.equip-details { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: var(--glass-2); }
+.equip-details > summary { cursor: pointer; padding: 4px 0; }
+.equip-details[open] > summary { margin-bottom: 8px; }
+.equip td input[type='text'] { width: 100%; min-width: 0; }

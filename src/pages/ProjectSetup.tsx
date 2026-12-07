@@ -15,6 +15,7 @@ import { TEMPLATES, findTemplate } from '../data/templates';
 import type { Template } from '../data/templates';
 import { decisionTone } from './Dashboard';
 import GasPanel from '../ui/GasPanel';
+import EquipmentList from '../ui/EquipmentList';
 import MyProductForm from '../ui/MyProduct';
 import { NumInput, Note, ProvBadge } from '../ui/components';
 
@@ -78,7 +79,7 @@ export default function ProjectSetup() {
   const aiOn = !!ai && ai.mode !== 'offline';
   /** Switch the product type: every product-specific value (price, equipment, materials, energy, staff, PFD) is rebuilt for it. */
   const switchProduct = (templateId: string, customTemplate?: Template) =>
-    update((s) => ({ ...s, templateId, customTemplate, capacity: null, overrides: {}, labourEdit: undefined, pfdEdit: undefined, layoutEdit: undefined, aiLog: [...s.aiLog, { at: new Date().toISOString(), task: 'product', summary: `Product type set to ${customTemplate?.name ?? findTemplate(templateId)?.name ?? templateId}; product-specific values rebuilt.` }] }));
+    update((s) => ({ ...s, templateId, customTemplate, capacity: null, overrides: {}, labourEdit: undefined, equipmentEdit: undefined, pfdEdit: undefined, layoutEdit: undefined, aiLog: [...s.aiLog, { at: new Date().toISOString(), task: 'product', summary: `Product type set to ${customTemplate?.name ?? findTemplate(templateId)?.name ?? templateId}; product-specific values rebuilt.` }] }));
   const estimateWithAi = async () => {
     setProdBusy('The AI is estimating your product: price, equipment, materials, energy and staff…');
     try {
@@ -333,11 +334,15 @@ export default function ProjectSetup() {
 
         <Step n={6} title="Investment" sub="equipment and other capital costs">
           <div className="sgrid">
-            {F('equipmentCost', 'Delivered equipment cost (E)', 'OMR', 'Purchased cost of the main equipment delivered to site. The rest of the plant cost is estimated from E with Peters et al. factors (Capital expenditure page). Enter a vendor quotation here if you have one.')}
-            {F('importedEquipmentShare', 'Imported equipment share', '%', 'Share bought from outside the GCC – customs duty applies unless the zone exempts it.', { frac: true })}
+            {!spec.equipmentEdit?.length && F('equipmentCost', 'Delivered equipment cost (E)', 'OMR', 'Purchased cost of the main equipment delivered to site. The rest of the plant cost is estimated from E with Peters et al. factors (Capital expenditure page). Enter a single total here, or itemise it in the equipment list below.')}
+            {!spec.equipmentEdit?.length && F('importedEquipmentShare', 'Imported equipment share', '%', 'Share bought from outside the GCC – customs duty applies unless the zone exempts it.', { frac: true })}
             {F('sitePrep', 'Site preparation', 'OMR', 'Levelling, fencing, access roads (one-off).')}
             {F('workingCapitalPct', 'Working capital', '% of FCI', 'Cash tied up in stock and receivables (Peters et al.: 10–20% for process plants).', { frac: true })}
           </div>
+          <details className="equip-details" open={!!spec.equipmentEdit?.length}>
+            <summary><b>Equipment list</b> <span className="small muted">– {spec.equipmentEdit?.length ? `your list, ${spec.equipmentEdit.length} items` : 'itemise the equipment cost (optional)'}</span></summary>
+            <EquipmentList />
+          </details>
           <div className="tiny muted" style={{ marginTop: 6 }}>
             Result: FCI {omr(r.capex.fci)} OMR (FCI/E = {(r.capex.fci / Math.max(1, r.capex.equipment)).toFixed(2)}), TCI {omr(k.tci)} OMR.
           </div>

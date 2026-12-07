@@ -40,6 +40,19 @@ export interface ProjectSpec {
   pfdEdit?: { nodes: { id: string; label: string; symbol: string; x: number; y: number }[]; edges: { id: string; from: string; to: string; label?: string; kind?: string }[] };
   layoutEdit?: Record<string, { x: number; y: number }>;
   gasSupply?: GasSupply; // natural gas supply route (pipeline default)
+  equipmentEdit?: EquipmentItem[]; // customer-itemised equipment list (replaces the scaled estimate of E when set)
+}
+
+/** One line of the customer's equipment list (delivered cost, OMR, ex-VAT). */
+export interface EquipmentItem { name: string; qty: number; unitCost: number; imported: boolean; basis?: string }
+
+export const equipmentTotal = (items: EquipmentItem[]) => items.reduce((s, x) => s + Math.max(0, x.qty) * Math.max(0, x.unitCost), 0);
+
+/** Starting list: the archetype's main equipment, with the scaled estimate split equally – a placeholder to replace with quotations. */
+export function suggestedEquipment(names: string[], estimate: number, importedShare: number): EquipmentItem[] {
+  const list = names.length ? names : ['Main equipment package'];
+  const each = Math.round(estimate / list.length);
+  return list.map((name) => ({ name, qty: 1, unitCost: each, imported: importedShare >= 0.5, basis: 'Equal split of the scaled estimate – replace with a quotation' }));
 }
 
 export function newSpec(partial: Partial<ProjectSpec> & { idea: string; templateId: string }): ProjectSpec {
@@ -402,6 +415,16 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
         if (inputs.rawMaterials[idx]) inputs.rawMaterials[idx].prov = prov[key];
       }
     }
+  }
+  // Customer-itemised equipment list: E is the sum of the lines; the imported share follows the lines marked imported.
+  if (spec.equipmentEdit?.length) {
+    const total = equipmentTotal(spec.equipmentEdit);
+    const imp = spec.equipmentEdit.reduce((s, x) => s + (x.imported ? Math.max(0, x.qty) * Math.max(0, x.unitCost) : 0), 0);
+    const quoted = spec.equipmentEdit.filter((x) => x.basis && !/^Equal split/.test(x.basis)).length;
+    inputs.equipmentCost = total;
+    inputs.importedEquipmentShare = total > 0 ? imp / total : 0;
+    prov.equipmentCost = { cls: 'user', sources: [], confidence: quoted === spec.equipmentEdit.length ? 'high' : 'medium', note: `Sum of your equipment list (${spec.equipmentEdit.length} items, ${quoted} with your own basis or quotation). Fixed at this capacity – it does not rescale if the capacity changes.` };
+    prov.importedEquipmentShare = { cls: 'user', sources: [], confidence: 'high', note: 'From the items you marked as imported (customs applies unless exempt).' };
   }
   // Construction period changed by an override: spread CAPEX evenly over the new period.
   if (inputs.capexPhasing.length !== Math.round(inputs.constructionYears)) {
