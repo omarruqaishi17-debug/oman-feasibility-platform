@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { t } from './lib/i18n';
 import { useApp, type PageId } from './state';
 import { ErrorBoundary, Seg, Spinner } from './ui/components';
@@ -38,10 +38,19 @@ const PAGES: Record<PageId, ComponentType> = {
 export { NAV } from './nav';
 
 const TABS = ['home', 'dashboard', 'financial', 'reports'] as const;
+/** Short labels for the global navigation bar (desktop). */
+const SHORT: Record<string, string> = { Start: 'Start', 'Your result': 'Result', Money: 'Money', 'Market & location': 'Market', 'Plant design': 'Plant', 'Data & settings': 'Data' };
 
 export default function App() {
   const { page, go, spec, analysis, analysisError, lang, setLang, theme, setTheme, ai, saved, stale } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mega, setMega] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mega) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setMega(null);
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [mega]);
   const item = itemOf(page);
   const blocked = item.needsProject && (!spec || !analysis);
   const Page = blocked ? PAGES.home : PAGES[page];
@@ -52,11 +61,13 @@ export default function App() {
   const open = (id: typeof page, anchor?: string) => {
     go(id);
     setMobileOpen(false);
+    setMega(null);
     if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
     else document.querySelector('.content')?.scrollTo({ top: 0 });
   };
+  const megaGroup = NAV.find((g) => g.group === mega);
   return (
-    <div className={`app${mobileOpen ? ' mobile-open' : ''}`}>
+    <div className={`app${mobileOpen ? ' mobile-open' : ''}${mega ? ' mega-open' : ''}`}>
       <aside className="sidebar" aria-label="Navigation">
         <div className="brand">
           {lang === 'ar' ? (
@@ -115,6 +126,91 @@ export default function App() {
       </aside>
       <div className="scrim" onClick={() => setMobileOpen(false)} />
       <main className="main">
+        <header className="gnav" onMouseLeave={() => setMega(null)}>
+          <div className="gnav-bar">
+            <button className="gnav-brand" onClick={() => open('home')} aria-label={t('Oman Feasibility Platform')}>
+              <LogoMark size={26} />
+              <span>{t('Oman Feasibility')}</span>
+            </button>
+            <nav className="gnav-links" aria-label="Main">
+              {NAV.map((g) => (
+                <button
+                  key={g.group}
+                  className={`${group?.group === g.group ? 'on' : ''}${mega === g.group ? ' open' : ''}`}
+                  aria-expanded={mega === g.group}
+                  onMouseEnter={() => setMega(g.group)}
+                  onFocus={() => setMega(g.group)}
+                  onClick={() => setMega(g.group)}
+                >
+                  {t(SHORT[g.group] ?? g.group)}
+                </button>
+              ))}
+            </nav>
+            <div className="gnav-tools">
+              {ai && (
+                <span className={`pill ${ai.mode === 'offline' ? '' : 'good'}`} title={ai.detail}>
+                  {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline · cited data'}
+                </span>
+              )}
+              <Seg value={lang} onChange={setLang} options={[{ v: 'en', label: 'EN' }, { v: 'ar', label: 'ع' }]} />
+              <Seg value={theme} onChange={setTheme} options={[{ v: 'light', label: '☀' }, { v: 'system', label: 'A' }, { v: 'dark', label: '☾' }]} />
+            </div>
+          </div>
+          {megaGroup && (
+            <div className="gnav-panel" role="menu">
+              <div className="gnav-panel-in">
+                <div className="gnav-intro">
+                  <div className="gnav-kicker">{t(megaGroup.group)}</div>
+                  <div className="gnav-hint">{t(megaGroup.hint)}</div>
+                </div>
+                <ul className="gnav-items">
+                  {megaGroup.items.map((it, n) => (
+                    <li key={it.id}>
+                      <button role="menuitem" disabled={it.needsProject && !spec} className={shown === it.id ? 'on' : ''} onClick={() => open(it.id)} title={it.needsProject && !spec ? 'Create or open a project first' : undefined}>
+                        <span className="gnav-n">{String(n + 1).padStart(2, '0')}</span>
+                        <span className="gnav-l">{t(it.label)}</span>
+                        {it.needsProject && !spec ? <Icon name="lock" size={14} className="gnav-lock" /> : <span className="gnav-arrow" aria-hidden>→</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="gnav-side">
+                  {spec && analysis ? (
+                    <button className="gnav-proj" onClick={() => open('dashboard')}>
+                      <span className="gnav-proj-k">{t('Current project')}</span>
+                      <span className="gnav-proj-n">{spec.name}</span>
+                      <span className="gnav-proj-m"><span className={`verdict-dot ${decisionTone(analysis.decision.cls)}`} />{analysis.decision.cls}</span>
+                      <span className="gnav-proj-v">NPV {omr(analysis.result.kpis.npv)} OMR</span>
+                    </button>
+                  ) : (
+                    <button className="gnav-proj" onClick={() => open('home')}>
+                      <span className="gnav-proj-k">{t('No project open')}</span>
+                      <span className="gnav-proj-n">{t('Start with your idea')} →</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </header>
+        <div className="gnav-scrim" onClick={() => setMega(null)} />
+        <div className="subnav">
+          <div className="subnav-in">
+            <span className="subnav-title">{group ? t(group.group) : t('Home & projects')}</span>
+            <div className="subnav-links">
+              {group?.items.map((it) => (
+                <button key={it.id} className={shown === it.id ? 'on' : ''} disabled={it.needsProject && !spec} onClick={() => open(it.id)}>{t(it.label)}</button>
+              ))}
+            </div>
+            <div className="spacer" />
+            {spec && (
+              <span className="subnav-proj" title={spec.name}>
+                <span className="subnav-proj-n">{spec.name}</span>
+                <span className="pill">{stale ? 'Recalculating…' : saved ? t('Saved') : 'Saving…'}</span>
+              </span>
+            )}
+          </div>
+        </div>
         <header className="topbar">
           <button className="icon-btn show-mobile" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
             <Icon name="menu" />
