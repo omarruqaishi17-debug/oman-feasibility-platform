@@ -27,7 +27,7 @@
    "publisher": "PwC Worldwide Tax Summaries",
    "url": "https://taxsummaries.pwc.com/oman/corporate/deductions",
    "published": "2026-07-07",
-   "retrieved": "2026-12-03",
+   "retrieved": "2026-12-07",
    "kind": "recognized_advisor",
    "retrievedInBuild": true
   },
@@ -1239,6 +1239,17 @@
    "retrieved": "2026-12-07",
    "kind": "news",
    "retrievedInBuild": true
+  },
+  {
+   "id": "pwc_sez_er_2026",
+   "title": "Oman issues Executive Regulation of the SEZ and Free Zones Law – tax provisions (Decision 81/2026 under RD 38/2025)",
+   "publisher": "PwC Middle East",
+   "url": "https://www.pwc.com/m1/en/tax/documents/2026/oman-sez-executive-regulation-tax.pdf",
+   "published": "2026-09",
+   "retrieved": "2026-12-07",
+   "kind": "recognized_advisor",
+   "retrievedInBuild": true,
+   "notes": "Official Gazette 1666 (20 Sep 2026), in force 21 Sep 2026. 10-year exemption, renewable twice for special-nature activities."
   }
  ]
 }

@@ -65,3 +65,12 @@ test('Omani social insurance stops at a salary of OMR 3,000 a month', () => {
   expect(staffCost({ count: 1, monthlySalary: 5000, omani: true }, rates)).toBeCloseTo(12 * (5000 + 0.155 * 3000), 6);
   expect(staffCost({ count: 2, monthlySalary: 500, omani: false }, rates)).toBeCloseTo(2 * 12 * 500 * 1.33, 6);
 });
+
+test('losses made during a tax-exempt period carry forward without expiry; later losses expire after 5 years', async () => {
+  const { computeTax } = await import('../src/engine/model');
+  // 10-year holiday: a loss in year 7 is still usable in year 14.
+  const inc = [0, 0, 0, 0, 0, 0, 0, -100, 0, 0, 0, 0, 0, 0, 100];
+  expect(computeTax(inc, 0.15, 10, 5).tax[14]).toBe(0);
+  // No holiday: the same loss has expired by year 14.
+  expect(computeTax(inc, 0.15, 0, 5).tax[14]).toBeCloseTo(15, 6);
+});

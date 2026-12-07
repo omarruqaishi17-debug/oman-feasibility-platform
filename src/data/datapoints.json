@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.07",
+ "dbVersion": "2026.12.07b",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -38,11 +38,12 @@
    "unit": "years",
    "cls": "official",
    "sources": [
-    "deloitte2026"
+    "deloitte2026",
+    "pwc_ded"
    ],
-   "notes": "Losses in first 5 years of an exemption period (or from 2020) may be carried forward indefinitely; no carry-back.",
+   "notes": "Losses incurred during a tax-exempt period may be carried forward indefinitely (PwC, reviewed Jul 2026); otherwise 5 years; no carry-back.",
    "confidence": "high",
-   "verified": "2026-12-03",
+   "verified": "2026-12-07",
    "category": "tax"
   },
   {
@@ -164,11 +165,12 @@
    "unit": "years",
    "cls": "official",
    "sources": [
-    "ey_rd38_2025"
+    "ey_rd38_2025",
+    "pwc_sez_er_2026"
    ],
-   "notes": "10 years from start of operations, extendable twice for activities of special nature; criteria in Executive Regulation. Excludes banks, insurers, telecoms, contractors, road & maritime transport. Existing zone enterprises keep legacy privileges (25–30 yrs).",
+   "notes": "10 years from start of activity; Executive Regulation (Decision 81/2026, in force 21 Sep 2026) allows two further 10-year renewals for activities of a special nature (heavy manufacturing, petrochemicals, basic metals, green hydrogen, food security, pharma, recycling, port logistics) – not assumed. Excludes banks, insurers, telecoms, contractors, road & maritime transport. Existing exemptions are preserved.",
    "confidence": "medium",
-   "verified": "2026-12-03",
+   "verified": "2026-12-07",
    "category": "tax"
   },
   {
@@ -2414,7 +2416,7 @@
   {
    "id": "land.khazaen",
    "label": "Khazaen Economic City – serviced plot lease",
-   "value": 2.0,
+   "value": 2,
    "low": 1.8,
    "high": 2.2,
    "unit": "OMR/m²/yr",
@@ -2449,7 +2451,7 @@
   {
    "id": "fuel.ncv_natural_gas",
    "label": "Net calorific value (LHV) – natural gas",
-   "value": 48.0,
+   "value": 48,
    "unit": "GJ/t",
    "low": 46.5,
    "high": 50.4,
@@ -2597,10 +2599,10 @@
   {
    "id": "capex.wdg_eiri_6500",
    "label": "Sulphur 80% WDG plant 6,500 t/yr – plant & machinery (India)",
-   "value": 4.0,
+   "value": 4,
    "unit": "INR crore",
    "low": 0.43,
-   "high": 10.0,
+   "high": 10,
    "cls": "market",
    "sources": [
     "eiri_wdg_6500",
@@ -2661,9 +2663,9 @@
   {
    "id": "fuel.lpg_oman",
    "label": "LPG price in the Omani market (regulated, bulk supply to industry)",
-   "value": 3.0,
+   "value": 3,
    "unit": "USD/MMBtu",
-   "low": 3.0,
+   "low": 3,
    "high": 15.1,
    "cls": "market",
    "sources": [

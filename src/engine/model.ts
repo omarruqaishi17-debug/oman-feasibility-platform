@@ -139,7 +139,7 @@ export function computeTax(
   const tax: number[] = [];
   const taxable: number[] = [];
   const expired: number[] = [];
-  // Loss pool entries: amount and expiry op-year index (Infinity for losses in first 5 years of an exemption period).
+  // Loss pool entries: amount and expiry op-year index (Infinity for losses incurred during an exemption period).
   const pool: { amt: number; expires: number }[] = [];
   incomeByOpYear.forEach((inc, k) => {
     // drop expired losses
@@ -152,7 +152,8 @@ export function computeTax(
     expired.push(exp);
     const inHoliday = k < holidayYears;
     if (inc < 0) {
-      const indefinite = holidayYears > 0 && k < Math.min(5, holidayYears);
+      // PwC (reviewed Jul 2026): losses incurred during a tax-exempt period may be carried forward indefinitely.
+      const indefinite = holidayYears > 0 && k < holidayYears;
       pool.push({ amt: -inc, expires: indefinite ? Infinity : k + carryYears });
       tax.push(0);
       taxable.push(0);
