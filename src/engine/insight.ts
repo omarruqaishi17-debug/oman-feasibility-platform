@@ -143,7 +143,7 @@ export function plainReading(a: FullAnalysis): PlainPoint[] {
     tone: k.netProfit > 0 ? 'good' : 'bad',
     title: 'Does it make a profit once running?',
     text: k.netProfit > 0
-      ? `Yes. At full operation it sells about ${m(k.revenue)} a year and keeps about ${m(k.netProfit)} after all costs and tax (${p(k.netMargin)} of sales). One ${i.unit} costs about OMR ${pr(k.unitCost)} to make (including plant depreciation) and sells for OMR ${pr(i.price)}.`
+      ? `Yes. At full operation it sells about ${m(k.revenue)} a year and keeps about ${m(k.netProfit)} after all costs and tax (${p(k.netMargin)} of sales). Each ${i.unit === 't' ? 'tonne' : i.unit} costs about OMR ${pr(k.unitCost)} to make (including plant depreciation) and sells for OMR ${pr(i.price)}.`
       : `No. Even at full operation the costs (about OMR ${pr(k.unitCost)} per ${i.unit}) are higher than the selling price (OMR ${pr(i.price)}), so it loses about ${m(-k.netProfit)} a year.`,
   });
   out.push({

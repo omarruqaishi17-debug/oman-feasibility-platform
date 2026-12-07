@@ -1374,3 +1374,5 @@ table.t tbody tr:hover td { background: var(--panel-2); }
 .qr-band .muted { color: #4d6359; max-width: 46ch; margin: 0 0 12px; }
 .qr-link { font-size: 14px; color: #2b7a55; word-break: break-all; }
 @media (max-width: 600px) { .qr-band { flex-direction: column; text-align: center; padding: 24px 16px; } .qr-band .muted { margin-inline: auto; } }
+
+.chart-unit { font-size: 11px; color: var(--text-2); margin: 0 0 4px 4px; }

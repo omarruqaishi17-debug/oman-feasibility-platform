@@ -73,7 +73,7 @@ export default function Renewable() {
       </Panel>
       <div className="grid g2">
         <Panel title="Levelised cost of electricity" sub="bz/kWh (1 baisa = 0.001 OMR)">
-          <HBarChart data={ro.options.map((o) => ({ label: o.label.split(' (')[0].slice(0, 30), value: o.lcoe * 1000 }))} unit="bz/kWh" />
+          <HBarChart data={ro.options.map((o) => ({ label: ({ grid: 'Your electricity price', pv_net: 'Solar PV, 100 % of energy', hybrid: 'Hybrid PV 70 % + battery', wind: 'Onshore wind' } as Record<string, string>)[o.key] ?? o.label.slice(0, 30), value: o.lcoe * 1000 }))} unit="bz/kWh" axisUnit="Cost of electricity, baisa per kWh (LCOE)" />
         </Panel>
         <Panel title="Method & data">
           <Eq>{`CRF = r(1+r)^n / ((1+r)^n − 1) = ${ro.crfUsed.toFixed(4)}  (r = ${disc}%, n = 25 yr)\nLCOE = (CAPEX × CRF + O&M) / annual energy\nPV size (kWp) = demand (kWh) / specific yield (kWh/kWp)`}</Eq>

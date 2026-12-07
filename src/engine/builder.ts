@@ -416,6 +416,15 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
       }
     }
   }
+  // Operating time changed by the user: the same annual output in fewer hours needs bigger equipment
+  // (equipment is sized on the hourly rate), so E scales with (h_ref / h)^n. Not for solar (sized on MWp).
+  if (spec.overrides.operatingHours && spec.overrides.equipmentCost === undefined && t.kind !== 'energy' && inputs.operatingHours > 0 && t.operatingHours > 0) {
+    const f = Math.pow(t.operatingHours / inputs.operatingHours, t.scaleExponent);
+    if (Math.abs(f - 1) > 1e-9) {
+      inputs.equipmentCost *= f;
+      prov.equipmentCost = { ...prov.equipmentCost, note: `${prov.equipmentCost?.note ?? ''} Adjusted ×${f.toFixed(3)} for your operating time (${Math.round(inputs.operatingHours).toLocaleString()} h/yr vs ${t.operatingHours.toLocaleString()} h/yr reference): equipment is sized on the hourly production rate.`.trim() };
+    }
+  }
   // Customer-itemised equipment list: E is the sum of the lines; the imported share follows the lines marked imported.
   if (spec.equipmentEdit?.length) {
     const total = equipmentTotal(spec.equipmentEdit);

@@ -17,12 +17,20 @@ const money = (v: number) => {
   return omr(v);
 };
 
+/** Small axis-unit caption above a chart, so every value axis says what it measures. */
+export function AxisUnit({ children }: { children: string }) {
+  return <div className="chart-unit">{children}</div>;
+}
+const plain = (v: number) => (Math.abs(v) >= 1000 ? money(v) : Number.isInteger(v) ? String(v) : v.toFixed(1));
+
 export function CashFlowChart({ rows, height = 280, discounted }: { rows: YearRow[]; height?: number; discounted?: boolean }) {
   const data = rows.map((r) => ({ year: r.year, phase: r.phase, annual: discounted ? r.discountedFcff : r.fcffUnlevered, cumulative: discounted ? r.cumulativeDiscountedFcff : r.cumulativeFcff }));
   const build = data.filter((d) => d.phase === 'construction');
   const first = build[0]?.year;
   const last = build[build.length - 1]?.year;
   return (
+    <>
+    <AxisUnit>{discounted ? 'OMR per year, discounted to today' : 'OMR per year (nominal)'}</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
       <ComposedChart data={data} margin={{ top: 22, right: 12, bottom: 0, left: 4 }}>
         <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -42,21 +50,27 @@ export function CashFlowChart({ rows, height = 280, discounted }: { rows: YearRo
         <Line isAnimationActive={false} dataKey="cumulative" name="Cumulative cash position" stroke={C[1]} strokeWidth={2} dot={{ r: 3 }} type="linear" />
       </ComposedChart>
     </ResponsiveContainer>
+    </>
   );
 }
 
-export function HBarChart({ data, height, color = C[0], unit = 'OMR' }: { data: { label: string; value: number }[]; height?: number; color?: string; unit?: string }) {
-  const h = height ?? Math.max(120, data.length * 28 + 30);
+export function HBarChart({ data, height, color = C[0], unit = 'OMR', axisUnit }: { data: { label: string; value: number }[]; height?: number; color?: string; unit?: string; axisUnit?: string }) {
+  const long = data.some((d) => d.label.length > 24);
+  const h = height ?? Math.max(120, data.length * (long ? 36 : 28) + 30);
+  const isMoney = unit === 'OMR' || unit.startsWith('OMR/yr');
   return (
+    <>
+    <AxisUnit>{axisUnit ?? unit}</AxisUnit>
     <ResponsiveContainer width="100%" height={h}>
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 4 }}>
         <CartesianGrid horizontal={false} stroke="var(--chart-grid)" />
-        <XAxis type="number" {...axis} tickFormatter={money} />
-        <YAxis type="category" dataKey="label" {...axis} width={170} interval={0} />
-        <Tooltip {...tip} formatter={(v: number) => `${omr(v, 0)} ${unit}`} cursor={{ fill: 'var(--panel-2)' }} />
+        <XAxis type="number" {...axis} tickFormatter={isMoney ? money : plain} />
+        <YAxis type="category" dataKey="label" {...axis} width={190} interval={0} />
+        <Tooltip {...tip} formatter={(v: number) => (isMoney ? `${omr(v, 0)} ${unit}` : `${v.toFixed(2)} ${unit}`)} cursor={{ fill: 'var(--panel-2)' }} />
         <Bar isAnimationActive={false} dataKey="value" fill={color} radius={[0, 3, 3, 0]} maxBarSize={18} />
       </BarChart>
     </ResponsiveContainer>
+    </>
   );
 }
 
@@ -107,6 +121,8 @@ const fmtRel = (r: number) => `${r >= 0 ? '+' : ''}${(r * 100).toFixed(0)}%`;
 export function HistogramChart({ bins, height = 240 }: { bins: { x0: number; x1: number; count: number }[]; height?: number }) {
   const data = bins.map((b) => ({ mid: (b.x0 + b.x1) / 2, count: b.count, label: `${omr(b.x0)} … ${omr(b.x1)}` }));
   return (
+    <>
+    <AxisUnit>Number of simulation runs (vertical) by NPV in OMR (horizontal)</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }} barCategoryGap={1}>
         <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -120,11 +136,14 @@ export function HistogramChart({ bins, height = 240 }: { bins: { x0: number; x1:
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+    </>
   );
 }
 
 export function SpiderChart({ data, series, height = 280 }: { data: Record<string, number>[]; series: { key: string; label: string }[]; height?: number }) {
   return (
+    <>
+    <AxisUnit>NPV, OMR</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
         <CartesianGrid stroke="var(--chart-grid)" />
@@ -138,11 +157,14 @@ export function SpiderChart({ data, series, height = 280 }: { data: Record<strin
         ))}
       </LineChart>
     </ResponsiveContainer>
+    </>
   );
 }
 
 export function BreakEvenChart({ data, current, height = 260 }: { data: { util: number; revenue: number; totalCost: number; fixedCost: number }[]; current: number; height?: number }) {
   return (
+    <>
+    <AxisUnit>OMR per year</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
         <CartesianGrid stroke="var(--chart-grid)" />
@@ -156,11 +178,14 @@ export function BreakEvenChart({ data, current, height = 260 }: { data: { util: 
         <Line isAnimationActive={false} dataKey="fixedCost" name="Fixed cost" stroke={C[3]} strokeWidth={2} dot={false} strokeDasharray="5 4" />
       </LineChart>
     </ResponsiveContainer>
+    </>
   );
 }
 
-export function GroupBarChart({ data, series, height = 260, unit = 'OMR' }: { data: Record<string, number | string>[]; series: { key: string; label: string }[]; height?: number; unit?: string }) {
+export function GroupBarChart({ data, series, height = 260, unit = 'OMR', axisUnit }: { data: Record<string, number | string>[]; series: { key: string; label: string }[]; height?: number; unit?: string; axisUnit?: string }) {
   return (
+    <>
+    <AxisUnit>{axisUnit ?? unit}</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
         <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -170,26 +195,32 @@ export function GroupBarChart({ data, series, height = 260, unit = 'OMR' }: { da
         {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
         <ReferenceLine y={0} stroke="var(--border-strong)" />
         {series.map((s, k) => (
-          <Bar isAnimationActive={false} key={s.key} dataKey={s.key} name={s.label} fill={C[k]} radius={[3, 3, 0, 0]} maxBarSize={36} />
+          <Bar isAnimationActive={false} key={s.key} dataKey={s.key} name={s.label} fill={C[k]} radius={[3, 3, 0, 0]} maxBarSize={36}>
+            {series.length === 1 && data.map((d, j) => <Cell key={j} fill={Number(d[s.key]) < 0 ? C[4] : C[k]} />)}
+          </Bar>
         ))}
       </BarChart>
     </ResponsiveContainer>
+    </>
   );
 }
 
-export function LinesChart({ data, xKey, series, height = 260, yFmt = money, xFmt }: { data: Record<string, number>[]; xKey: string; series: { key: string; label: string }[]; height?: number; yFmt?: (v: number) => string; xFmt?: (v: number) => string }) {
+export function LinesChart({ data, xKey, series, height = 260, yFmt = money, xFmt, axisUnit = 'OMR per year (nominal)' }: { data: Record<string, number>[]; xKey: string; series: { key: string; label: string }[]; height?: number; yFmt?: (v: number) => string; xFmt?: (v: number) => string; axisUnit?: string }) {
   return (
+    <>
+    <AxisUnit>{axisUnit}</AxisUnit>
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
         <CartesianGrid stroke="var(--chart-grid)" />
         <XAxis dataKey={xKey} {...axis} tickFormatter={xFmt} />
         <YAxis {...axis} tickFormatter={yFmt} width={58} />
-        <Tooltip {...tip} formatter={(v: number) => yFmt(v)} />
+        <Tooltip {...tip} formatter={(v: number) => (yFmt === money ? `${omr(v, 0)} OMR` : yFmt(v))} />
         {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
         {series.map((s, k) => (
           <Line isAnimationActive={false} key={s.key} dataKey={s.key} name={s.label} stroke={C[k]} strokeWidth={2} dot={{ r: 3 }} />
         ))}
       </LineChart>
     </ResponsiveContainer>
+    </>
   );
 }

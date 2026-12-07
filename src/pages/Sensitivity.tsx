@@ -66,7 +66,7 @@ export default function Sensitivity() {
         <Kpi label="NPV P10 / P50 / P90" value={omr(mc.p50)} sub={`${omr(mc.p10)} / ${omr(mc.p90)}`} />
         <Kpi label="Most sensitive driver" value={tor.bars[0]?.label ?? '—'} sub={`swing ${omr(tor.bars[0]?.swing)}`} />
         {thresholds.slice(0, 3).map((x) => (
-          <Kpi key={x.key} label={`NPV = 0 at ${x.label.toLowerCase()}`} value={x.rel === null ? 'no crossing' : `${x.rel >= 0 ? '+' : ''}${(x.rel * 100).toFixed(0)}%`} sub="change from base" />
+          <Kpi key={x.key} label={`NPV = 0 at ${x.label.toLowerCase()}`} value={x.key === 'rm' && i.rawMaterials.length === 0 ? 'n/a' : x.rel === null ? 'never' : `${x.rel >= 0 ? '+' : ''}${(x.rel * 100).toFixed(0)}%`} sub={x.key === 'rm' && i.rawMaterials.length === 0 ? 'this plant buys no raw materials' : x.rel === null ? 'NPV keeps its sign over the whole tested range' : 'change from base'} />
         ))}
       </div>
       <Panel flush>
@@ -93,7 +93,7 @@ export default function Sensitivity() {
               </div>
               {err && <Note tone="bad">{err}</Note>}
               {rationale && <Note><span className="badge ai">AI</span> {rationale}</Note>}
-              <GroupBarChart data={scen.map((s) => ({ name: s.def.label, npv: s.result.kpis.npv }))} series={[{ key: 'npv', label: 'NPV' }]} height={220} />
+              <GroupBarChart data={scen.map((s) => ({ name: s.def.label, npv: s.result.kpis.npv }))} series={[{ key: "npv", label: "NPV" }]} height={220} axisUnit="Net present value, OMR" />
               <div className="table-wrap">
                 <table className="t compact">
                   <thead><tr><th>Driver (relative change)</th>{defs.map((d) => <th key={d.key} className="num">{d.label}</th>)}</tr></thead>

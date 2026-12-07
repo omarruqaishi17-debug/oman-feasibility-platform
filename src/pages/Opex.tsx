@@ -50,7 +50,7 @@ export default function Opex() {
       </div>
       <GasPanel />
       <div className="grid g2">
-        <Panel title="Largest cost items"><HBarChart data={all} /></Panel>
+        <Panel title="Largest cost items"><HBarChart data={all} axisUnit="OMR per year at full operation" /></Panel>
         <Panel title="Staffing" flush>
           <div className="table-wrap">
             <table className="t compact">

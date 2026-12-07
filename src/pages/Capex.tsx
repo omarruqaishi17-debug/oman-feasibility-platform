@@ -47,7 +47,7 @@ export default function Capex() {
             </table>
           </div>
         </Panel>
-        <Panel title="Composition"><HBarChart data={groups.map((g) => ({ label: g.label, value: g.value }))} /></Panel>
+        <Panel title="Composition"><HBarChart data={groups.map((g) => ({ label: g.label, value: g.value }))} axisUnit="OMR (one-off investment)" /></Panel>
       </div>
       <Panel title="Equipment list – edit, add or remove items" sub="Change any equipment cost or enter your vendor quotations; the total capital investment is recalculated immediately">
         <EquipmentList />

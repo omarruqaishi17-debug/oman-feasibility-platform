@@ -108,6 +108,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
           await store.save(showcaseAmmoniaFeasible());
           setPref('showcaseFeasibleSeeded.v1', true);
         }
+        if (!getPref<boolean>('demoSeeded.v1', false)) {
+          const { demoCase } = await import('./data/demo');
+          await store.save(demoCase());
+          setPref('demoSeeded.v1', true);
+        }
         if (!getPref<boolean>('validationSeeded.v3', false)) {
           const list = await store.list();
           const { validationProjects } = await import('./engine/validation');

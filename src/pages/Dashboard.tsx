@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { deterministicNarrative, interpretResults } from '../ai/agents';
 import { CLASS_LABEL } from '../data/db';
-import { omr, pct, price, yrs } from '../lib/format';
+import { full, omr, pct, price, yrs } from '../lib/format';
 import { t } from '../lib/i18n';
 import { useProject } from '../state';
 import { plainReading } from '../engine/insight';
@@ -75,7 +75,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${omr(i.capacity)} ${i.unit}/yr · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
+      <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${full(i.capacity)} ${i.unit}/yr · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
       <DecisionCard />
       <Panel title="What this means for your idea" sub="The result in everyday language – the numbers behind each point are in the KPI cards and the following pages">
         <div className="plain">
@@ -111,7 +111,7 @@ export default function Dashboard() {
           <CashFlowChart rows={result.rows} />
         </Panel>
         <Panel title={t('Scenarios')} sub={`Monte Carlo: ${pct(mc.probPositive, 0)} probability of NPV > 0`}>
-          <GroupBarChart data={scen.map((s) => ({ name: s.def.label.replace(' (base)', ''), npv: s.result.kpis.npv }))} series={[{ key: 'npv', label: 'NPV' }]} height={200} />
+          <GroupBarChart data={scen.map((s) => ({ name: s.def.label.replace(' (base)', ''), npv: s.result.kpis.npv }))} series={[{ key: "npv", label: "NPV" }]} height={200} axisUnit="Net present value, OMR" />
           <div className="table-wrap">
             <table className="t compact">
               <thead>
