@@ -16,6 +16,7 @@ import type { Template } from '../data/templates';
 import { decisionTone } from './Dashboard';
 import GasPanel from '../ui/GasPanel';
 import EquipmentList from '../ui/EquipmentList';
+import ScheduleTimeline from '../ui/ScheduleTimeline';
 import MyProductForm from '../ui/MyProduct';
 import { NumInput, Note, ProvBadge } from '../ui/components';
 
@@ -202,8 +203,6 @@ export default function ProjectSetup() {
             <Field label="Operating days per year" unit="days" help="Days the plant runs. Continuous process plants run ≈ 330–350 days (the rest is planned shutdown)." value={days} changed={spec.overrides.operatingHours?.by === 'user'} onCommit={(v) => setOperation(Math.min(366, v), shifts)} onReset={() => clearOverride('operatingHours')} min={1} max={366} />
             <Field label="Shifts per day (8 h each)" unit="shifts" help="3 shifts = 24-hour operation. More shifts need more operators." value={shifts} changed={spec.overrides.operatingHours?.by === 'user'} onCommit={(v) => setOperation(days, Math.min(3, Math.max(1, v)))} onReset={() => clearOverride('operatingHours')} min={1} max={3} step={1} />
             {F('utilisation', 'Average capacity utilisation', '%', 'Real plants rarely run at 100%: breakdowns, maintenance and demand. 85–92% is typical once running.', { frac: true, min: 1, max: 100 })}
-            {F('constructionYears', 'Construction period', 'years', 'Design, procurement and construction before production starts.', { min: 1, max: 6, step: 1 })}
-            <Field label="Operating life" unit="years" help="Years of operation analysed (economic life of the main equipment)." value={i.lifetime} changed={spec.lifetime !== null} onCommit={(v) => update((s) => ({ ...s, lifetime: Math.round(Math.min(40, Math.max(3, v))) }))} onReset={() => update((s) => ({ ...s, lifetime: null }))} min={3} max={40} step={1} />
           </div>
           <div className="tiny muted" style={{ marginTop: 6 }}>
             Operating time {full(hours)} h/yr → production rate {perHour >= 1 ? full(perHour, 2) : perHour.toPrecision(3)} {i.unit}/h, {full(prod)} {i.unit} sold per year at steady state.
@@ -348,11 +347,20 @@ export default function ProjectSetup() {
           </div>
         </Step>
 
-        <Step n={7} title="Financing & economic assumptions" sub="loan, required return, tax incentives">
+        <Step n={7} title="Construction & loan repayment schedule" sub={`${i.constructionYears} yr to build · ${i.graceYears} yr grace · ${i.loanTenor} yr to repay · ${i.lifetime} yr operation`} open>
+          <div className="sgrid">
+            {F('constructionYears', 'Construction period', 'years', 'Years of design, procurement and construction before production starts. Capital is spent over these years on an S-curve. The default grows with the size of the investment (≥ OMR 20 M → 2 yr, ≥ OMR 150 M → 3 yr).', { min: 1, max: 6, step: 1 })}
+            <Field label="Grace period (interest only)" unit="years" help="Years after start-up when only interest is paid on the loan, before principal repayments begin. Interest during construction is paid yearly." value={i.graceYears} changed={spec.financing.grace !== null} onCommit={(v) => update((s) => ({ ...s, financing: { ...s.financing, grace: Math.min(5, Math.max(0, Math.round(v))) } }))} onReset={() => update((s) => ({ ...s, financing: { ...s.financing, grace: null } }))} min={0} max={5} step={1} />
+            <Field label="Loan repayment period" unit="years" help="Years of equal loan instalments (principal + interest) after the grace period." value={i.loanTenor} changed={spec.financing.tenor !== null} onCommit={(v) => update((s) => ({ ...s, financing: { ...s.financing, tenor: Math.max(1, Math.round(v)) } }))} onReset={() => update((s) => ({ ...s, financing: { ...s.financing, tenor: null } }))} min={1} max={25} step={1} />
+            <Field label="Operating life" unit="years" help="Years of operation analysed (economic life of the main equipment)." value={i.lifetime} changed={spec.lifetime !== null} onCommit={(v) => update((s) => ({ ...s, lifetime: Math.round(Math.min(40, Math.max(3, v))) }))} onReset={() => update((s) => ({ ...s, lifetime: null }))} min={3} max={40} step={1} />
+          </div>
+          <ScheduleTimeline />
+        </Step>
+
+        <Step n={8} title="Financing & economic assumptions" sub="loan, required return, tax incentives">
           <div className="sgrid">
             <Field label="Bank loan share" unit="%" frac help="Share of the investment financed by a bank loan; the rest is owners' equity." value={i.debtFraction} prov={b.prov.debtFraction} changed={spec.financing.debtFraction !== null} onCommit={(v) => update((s) => ({ ...s, financing: { ...s.financing, debtFraction: Math.min(0.9, Math.max(0, v)) } }))} onReset={() => update((s) => ({ ...s, financing: { ...s.financing, debtFraction: null } }))} />
             {F('interestRate', 'Loan interest rate', '%/yr', 'Average Omani bank lending rate (NCSI) plus a project-risk spread.', { frac: true })}
-            <Field label="Loan repayment period" unit="years" help="Years to repay the loan after the grace period." value={i.loanTenor} changed={spec.financing.tenor !== null} onCommit={(v) => update((s) => ({ ...s, financing: { ...s.financing, tenor: Math.max(1, Math.round(v)) } }))} onReset={() => update((s) => ({ ...s, financing: { ...s.financing, tenor: null } }))} step={1} />
             {F('costOfEquity', "Owners' required return", '%/yr', 'Return the owners expect for the risk they take. Default from CAPM: CBO policy rate + β × Oman equity risk premium (Damodaran 2026) + small-project premium.', { frac: true })}
             <Field
               label="Discount rate (MARR)"

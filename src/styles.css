@@ -1278,3 +1278,16 @@ table.t tbody tr:hover td { background: var(--panel-2); }
 }
 .nav button:hover:not(:disabled) { color: var(--side-text); }
 .nav button.active .nav-tile .icon, .nav button.active:hover .nav-tile .icon { color: #fff; }
+
+/* project schedule (form step 7) */
+.sched { margin-top: 14px; }
+.sched-bar { display: flex; gap: 2px; height: 22px; border-radius: 8px; overflow: hidden; }
+.sched-cell { flex: 1 1 0; min-width: 0; }
+.sched-cell.build, .sched-dot.build { background: var(--warn); }
+.sched-cell.grace, .sched-dot.grace { background: color-mix(in srgb, var(--accent) 45%, var(--panel-2)); }
+.sched-cell.repay, .sched-dot.repay { background: var(--accent); }
+.sched-cell.free, .sched-dot.free { background: var(--good); }
+.sched-axis { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 4px; }
+.sched-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 6px 0 10px; }
+.sched-legend li { display: flex; align-items: center; }
+.sched-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 7px; vertical-align: -1px; }
