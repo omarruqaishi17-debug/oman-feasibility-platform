@@ -60,12 +60,12 @@ async function detect(): Promise<AiStatus> {
         const provider = j.provider === 'gemini' ? 'gemini' : 'claude';
         return { mode: 'server', provider, research: Boolean(j.research), detail: `${provider === 'gemini' ? 'Google Gemini (free tier)' : 'Claude API'} via the project server (${j.model}). Live web search ${j.research ? 'enabled – trusted sites only' : 'not available with this key'}.` };
       }
-      return { mode: 'offline', research: false, detail: 'Server running without an AI key – AI features use deterministic fallbacks.' };
+      return { mode: 'offline', research: false, detail: 'Works offline: the server is running without an AI connection, so the built-in database and calculation engine are used.' };
     }
   } catch {
     /* no server */
   }
-  return { mode: 'offline', research: false, detail: 'No AI connection – deterministic fallbacks are used. Open the app in the claude.ai Artifact viewer, or run the server signed in (ant auth login or ANTHROPIC_API_KEY) to enable AI.' };
+  return { mode: 'offline', research: false, detail: 'Works offline: every number comes from the built-in cited Omani database and the calculation engine. Free-text AI help (writing, live web research) is only switched on when the app runs with an AI connection.' };
 }
 
 export class AiUnavailable extends Error {

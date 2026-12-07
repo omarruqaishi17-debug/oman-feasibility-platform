@@ -35,6 +35,7 @@ export const NAV: NavGroup[] = [
   ] },
   { group: 'Data & settings', hint: 'Cited Omani data and sources', items: [
     { id: 'database', label: 'Omani economic database', needsProject: false },
+    { id: 'validation', label: 'Checked against real projects', needsProject: false },
     { id: 'sources', label: 'Sources & verification', needsProject: false },
     { id: 'settings', label: 'Settings', needsProject: false },
   ] },

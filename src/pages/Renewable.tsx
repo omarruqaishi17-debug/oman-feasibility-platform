@@ -78,7 +78,7 @@ export default function Renewable() {
         <Panel title="Method & data">
           <Eq>{`CRF = r(1+r)^n / ((1+r)^n − 1) = ${ro.crfUsed.toFixed(4)}  (r = ${disc}%, n = 25 yr)\nLCOE = (CAPEX × CRF + O&M) / annual energy\nPV size (kWp) = demand (kWh) / specific yield (kWh/kWp)`}</Eq>
           <ul className="small clean">
-            <li>PV CAPEX USD {val('pv.capex')}/kW <ProvBadge prov={{ cls: 'reference', sources: ['irena_rpgc2023'], confidence: 'medium', note: 'IRENA Renewable Power Generation Costs 2023 global weighted average utility-scale PV.' }} /></li>
+            <li>PV CAPEX USD {val('pv.capex')}/kW <ProvBadge prov={{ cls: 'reference', sources: ['irena_rpgc2024'], confidence: 'medium', note: 'IRENA Renewable Power Generation Costs in 2024: global weighted average utility-scale PV.' }} /></li>
             <li>Wind CAPEX USD {val('wind.capex')}/kW · BESS USD {val('bess.capex')}/kWh (screening references)</li>
             <li>Yield: {loc.pvYieldMethod}</li>
           </ul>

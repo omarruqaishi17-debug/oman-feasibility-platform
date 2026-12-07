@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06d",
+ "dbVersion": "2026.12.07",
  "sources": [
   {
    "id": "deloitte2026",
@@ -1075,6 +1075,61 @@
    "kind": "news_of_official",
    "retrievedInBuild": true,
    "notes": "OQ Trading LPG supply for 2027 at Saudi Aramco CP + USD 133.93/t CIF Sri Lanka (export market, incl. freight)."
+  },
+  {
+   "id": "irena_rpgc2024",
+   "title": "Renewable Power Generation Costs in 2024 (summary and full report)",
+   "publisher": "IRENA",
+   "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2025/Jul/IRENA_TEC_RPGC_in_2024_Summary_2025.pdf",
+   "published": "2025-07-22",
+   "retrieved": "2026-12-07",
+   "kind": "international_agency",
+   "retrievedInBuild": true,
+   "notes": "Utility-scale solar PV 2024 global weighted averages: total installed cost USD 691/kW, capacity factor 17%, LCOE USD 0.043/kWh (China 0.033, India ~0.038). WACC assumptions 3.8% (Europe) to 12% (Africa)."
+  },
+  {
+   "id": "acwa_ibri2",
+   "title": "Ibri 2 PV IPP – project page",
+   "publisher": "ACWA Power",
+   "url": "https://acwapower.com/en/what-we-do/projects/ibri-2-pv-ipp/",
+   "published": "2022-01-25",
+   "retrieved": "2026-12-07",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "500 MWac, project cost US$ 422 million, PPA-BOO 15 years with OPWP; ACWA 50%, GIC 40%, AEPC 10%."
+  },
+  {
+   "id": "aiib_ibri2",
+   "title": "Oman Ibri II 500MW Solar PV Independent Power Plant Project – project summary",
+   "publisher": "Asian Infrastructure Investment Bank",
+   "url": "https://www.aiib.org/en/projects/proposed/2020/_download/oman/Oman-Ibri-II-500MW-Solar-PV-Independent-Power-Plant-Project.pdf",
+   "published": "2020-02-11",
+   "retrieved": "2026-12-07",
+   "kind": "international_agency",
+   "retrievedInBuild": true,
+   "notes": "Total project cost approximately US$400 million; AIIB loan ~US$60 M; 15-year PPA with OPWP from scheduled COD 1 June 2021. Senior debt US$275 M, 16.5-year tenor (Power Technology, Mar 2020). PV Tech: built in 13 months, cost ~US$417 M."
+  },
+  {
+   "id": "shin2025_ammonia",
+   "title": "Toward a sustainable energy future using ammonia as an energy carrier: global supply chain cost and greenhouse gas emissions",
+   "publisher": "Shin, Lai, Ibrahim & Zang, Energy & Environmental Science (RSC)",
+   "url": "https://pubs.rsc.org/en/content/articlehtml/2026/ee/d5ee05571g",
+   "published": "2025-12-01",
+   "retrieved": "2026-12-03",
+   "kind": "peer_reviewed",
+   "retrievedInBuild": true,
+   "notes": "Levelised cost of renewable ammonia across 63 countries USD 550–2,660/t; Middle East average ≈ USD 790/t (2022 USD)."
+  },
+  {
+   "id": "thenational_hassyan_2021",
+   "title": "Dewa signs $408m water purchase agreement for Hassyan desalination plant",
+   "publisher": "The National",
+   "url": "https://www.thenationalnews.com/business/energy/dewa-signs-408m-water-purchase-agreement-for-hassyan-desalination-plant-1.1194774",
+   "published": "2021-03-31",
+   "retrieved": "2026-12-03",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "120 MIGD (≈ 545,000 m³/day) SWRO; record levelised tariff USD 0.277/m³."
   }
  ]
 }

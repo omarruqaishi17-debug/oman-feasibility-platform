@@ -140,8 +140,15 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   // ---- CAPEX
   const preset = FACTOR_PRESETS[t.factorPreset];
   const { label: _l, ...factors } = preset;
-  const equipmentCost = t.equipmentCostRef * Math.pow(ratio, t.scaleExponent);
-  prov.equipmentCost = est(`${t.costBasisNote} Scaled: E = E_ref × (Q/Q_ref)^${t.scaleExponent}.`, 'low');
+  // Above the largest single train built in practice, the plant is N identical parallel trains:
+  // E = N^0.95 × E_ref × ((Q/N)/Q_ref)^n  (duplicated units scale almost linearly – Garrett 1989; Peters et al. 2003).
+  const trains = t.maxTrainCapacity && t.kind !== 'energy' ? Math.max(1, Math.ceil(capacity / t.maxTrainCapacity - 1e-9)) : 1;
+  const equipmentCost = trains > 1
+    ? Math.pow(trains, 0.95) * t.equipmentCostRef * Math.pow(ratio / trains, t.scaleExponent)
+    : t.equipmentCostRef * Math.pow(ratio, t.scaleExponent);
+  prov.equipmentCost = est(trains > 1
+    ? `${t.costBasisNote} ${trains} parallel trains (largest single train ≈ ${t.maxTrainCapacity!.toLocaleString()} ${t.unit}/yr): E = ${trains}^0.95 × E_ref × ((Q/${trains})/Q_ref)^${t.scaleExponent}.`
+    : `${t.costBasisNote} Scaled: E = E_ref × (Q/Q_ref)^${t.scaleExponent}.`, 'low');
   prov.factors = ref(preset.label, ['peters2003'], 'medium');
   const landArea = Math.round(t.landAreaRef * Math.pow(ratio, t.landScaleExponent));
   prov.landArea = est('Plot area from archetype reference area scaled with capacity (see Plant Layout page for the functional breakdown).', 'low');
@@ -154,7 +161,7 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     prov.electricityPrice = provOf('elec.agri_top', 'Agriculture & fisheries tariff, top tier (>6,000 kWh/month).');
   } else if (t.electricityTariff === 'ppa') {
     electricityPrice = pvLcoe(loc);
-    prov.electricityPrice = { cls: 'estimate', sources: ['irena_rpgc2023', 'marzouk2021'], confidence: 'low', note: `Captive/PPA solar electricity at this location: LCOE = (capex × CRF(8%, 25 y) + O&M) / yield = ${(electricityPrice * 1000).toFixed(1)} bz/kWh. Firming (storage/grid backup) not included.` };
+    prov.electricityPrice = { cls: 'estimate', sources: ['irena_rpgc2024', 'marzouk2021'], confidence: 'low', note: `Captive/PPA solar electricity at this location: LCOE = (capex × CRF(8%, 25 y) + O&M) / yield = ${(electricityPrice * 1000).toFixed(1)} bz/kWh. Firming (storage/grid backup) not included.` };
   } else if (annualKwh > 100_000 || t.electricityTariff === 'crt') {
     electricityPrice = val('elec.crt');
     prov.electricityPrice = provOf('elec.crt');

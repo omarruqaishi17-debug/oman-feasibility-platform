@@ -35,6 +35,8 @@ export interface Template {
   factorPreset: keyof typeof FACTOR_PRESETS;
   equipmentCostRef: number; // OMR at capacityRef
   scaleExponent: number;
+  /** Largest single process train built in practice (units/yr). Above it the plant is N parallel trains (cost ∝ N^0.95). */
+  maxTrainCapacity?: number;
   importedEquipmentShare: number;
   equipmentList: string[];
   costBasisNote: string;
@@ -260,9 +262,9 @@ export const TEMPLATES: Template[] = [
     id: 'solar_pv', name: 'Solar PV plant supplying industrial/commercial offtakers', nameAr: 'محطة طاقة شمسية', sector: 'Renewable energy', kind: 'energy',
     keywords: ['solar', 'pv', 'photovoltaic', 'solar farm', 'solar park', 'renewable', 'ipp', 'power plant', 'طاقة شمسية', 'شمسي'],
     unit: 'MWh', unitLong: 'MWh/yr exported', capacityRef: 37000, capacityRange: [500, 2000000], pvMWpRef: 20, operatingHours: 8760, utilisation: 1, rampUp: [], constructionYears: 1, capexPhasing: [1], lifetime: 25,
-    capexBasis: 'installed', factorPreset: 'installedEnergy', equipmentCostRef: 5_830_000, scaleExponent: 0.95, importedEquipmentShare: 0.9,
+    capexBasis: 'installed', factorPreset: 'installedEnergy', equipmentCostRef: 5_314_000, scaleExponent: 0.95, importedEquipmentShare: 0.9,
     equipmentList: ['Bifacial PV modules', 'Single-axis trackers (optional) / fixed racking', 'String/central inverters', 'MV transformers & 132 kV substation', 'SCADA', 'Module cleaning system'],
-    costBasisNote: 'Installed cost USD 758/kW (IRENA 2023 global weighted average for utility PV) × 20 MWp × 0.3845 OMR/USD. GCC mega-projects report lower costs; override when a quotation exists. Capacity (MWh) = MWp × location PV yield (PVGIS/OPWP data).',
+    costBasisNote: 'Installed cost USD 691/kW (IRENA 2024 global weighted average for utility PV; Ibri II in Oman cost ≈ USD 800–844 per kWac in 2019–21) × 20 MWp × 0.3845 OMR/USD. GCC mega-projects report lower costs; override when a quotation exists. Capacity (MWh) = MWp × location PV yield (PVGIS/OPWP data).',
     landAreaRef: 340_000, landScaleExponent: 1, landClass: 'clean',
     rawMaterials: [], electricityKwhPerUnit: 0, electricityTariff: 'nonres', waterM3PerUnit: 0.02, waterPriceOverride: { value: 1.32, basis: 'Module cleaning water (tankered or network).' }, gasMMBtuPerUnit: 0, fuelLPerUnit: 0, consumablesPerUnit: 0, packagingPerUnit: 0, transportTonnesPerUnit: 0, market: 'local',
     byProducts: [],
@@ -617,8 +619,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'sulphuric_acid', name: 'Sulphuric acid plant from sulphur (contact process, double absorption)', nameAr: 'مصنع حمض الكبريتيك من الكبريت', sector: 'Chemicals – inorganic / fertiliser inputs', kind: 'process',
     keywords: ['sulphuric', 'sulfuric', 'sulphuric acid', 'sulfuric acid', 'h2so4', 'oleum', 'contact process', 'acid plant', 'حمض الكبريتيك', 'كبريت', 'كبريتيك'],
-    unit: 't', unitLong: 'tonnes H₂SO₄ (100% basis)', capacityRef: 495_000, capacityRange: [100_000, 1_500_000], operatingHours: 7920, utilisation: 0.92, rampUp: [0.75, 0.92], constructionYears: 2, capexPhasing: [0.4, 0.6], lifetime: 25,
-    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 23_070_000, scaleExponent: 0.65, importedEquipmentShare: 0.85,
+    unit: 't', unitLong: 'tonnes H₂SO₄ (100% basis)', capacityRef: 495_000, capacityRange: [100_000, 5_500_000], operatingHours: 7920, utilisation: 0.92, rampUp: [0.75, 0.92], constructionYears: 2, capexPhasing: [0.4, 0.6], lifetime: 25,
+    capexBasis: 'installed', factorPreset: 'installedProcess', equipmentCostRef: 23_070_000, scaleExponent: 0.65, maxTrainCapacity: 5050 * 330, importedEquipmentShare: 0.85,
     equipmentList: ['Sulphur melter & molten-sulphur filters', 'Air drying tower + main air blower', 'Sulphur furnace (burner)', 'Waste-heat boiler (HP steam)', '4-bed V₂O₅ converter with gas–gas exchangers', 'Economisers & superheater', 'Interpass and final absorption towers (98.5% acid)', 'Acid coolers, pump tanks', 'Product acid storage tanks', 'Condensing steam turbine-generator', 'Stack with tail-gas scrubber'],
     costBasisNote: 'Installed (EPC) cost ≈ USD 40,000 per t/d of capacity → USD 60 M for 1,500 t/d. Cited anchors: Coromandel (India) 1,650 t/d for Rs 400 crore ≈ USD 31 k per t/d (2023, Indian construction costs); Ma\'aden Waad Al Shamal EPC contract USD 764 M for 15,150 t/d incl. 150 MW of heat-recovery power ≈ USD 50 k per t/d (2014). Gulf construction sits between the two. 0.65 scale exponent. AACE Class 5 – replace with a licensor (MECS, Chemetics, Topsoe, Outotec) budget quote.',
     landAreaRef: 60000, landScaleExponent: 0.6, landClass: 'heavy',

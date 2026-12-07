@@ -13,17 +13,27 @@ export function decisionTone(cls: string): 'good' | 'warn' | 'bad' | 'info' {
   return cls.startsWith('Highly') || cls === 'Feasible' ? 'good' : cls.startsWith('Conditionally') ? 'warn' : cls.startsWith('Currently') ? 'bad' : 'info';
 }
 
+const short = (v: number) => (Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(2)} B` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)} M` : omr(v));
+
 export function DecisionCard() {
   const { analysis } = useProject();
   const d = analysis.decision;
+  const k = analysis.result.kpis;
+  const beats = k.irr !== null && k.irr >= k.wacc;
   return (
     <div className={`decision ${decisionTone(d.cls)}`}>
-      <div style={{ minWidth: 220 }}>
+      <div className="decision-main">
         <div className="small muted">{t('Feasibility decision')}</div>
         <div className="cls">{d.cls}</div>
         <div className="small muted">Data quality {(d.dataQuality.score * 100).toFixed(0)}/100</div>
       </div>
-      <div style={{ flex: 1, minWidth: 260 }}>
+      <dl className="decision-kpis">
+        <div><dt>Net present value</dt><dd className={k.npv >= 0 ? 'pos' : 'neg'}><small>OMR</small> {short(k.npv)}</dd></div>
+        <div><dt>Return vs minimum</dt><dd className={beats ? 'pos' : 'neg'}>{pct(k.irr)} <small>vs {pct(k.wacc)}</small></dd></div>
+        <div><dt>Payback</dt><dd>{yrs(k.paybackSimple)}</dd></div>
+        <div><dt>Total investment</dt><dd><small>OMR</small> {short(k.tci)}</dd></div>
+      </dl>
+      <div className="decision-why">
         <div className="small">{d.reasons.join(' ')}</div>
         {d.toBecomeFeasible.length > 0 && (
           <ul className="clean small" style={{ marginTop: 6 }}>

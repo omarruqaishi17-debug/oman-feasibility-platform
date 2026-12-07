@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.06d",
+ "dbVersion": "2026.12.07",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -792,17 +792,19 @@
   {
    "id": "pv.capex",
    "label": "Utility-scale PV installed cost (global weighted average 2023)",
-   "value": 758,
+   "value": 691,
    "unit": "USD/kW",
    "low": 600,
    "high": 950,
    "cls": "reference",
    "sources": [
-    "irena_rpgc2023"
+    "irena_rpgc2024"
    ],
    "confidence": "medium",
-   "verified": "2026-12-03",
-   "category": "renewable"
+   "verified": "2026-12-07",
+   "category": "renewable",
+   "method": "IRENA 2024 global weighted-average total installed cost for utility-scale PV (USD 691/kW; 758 in 2023). Ibri II (Oman, 500 MWac, 2019–21) cost USD 400–422 M ≈ USD 800–844 per kWac.",
+   "effective": "2024-12-31"
   },
   {
    "id": "pv.om",
@@ -2673,6 +2675,40 @@
    "verified": "2026-12-06",
    "effective": "2026-01-15",
    "category": "fuel"
+  },
+  {
+   "id": "case.ibri2_cost",
+   "label": "Ibri II solar IPP (Oman) – total project cost",
+   "value": 411,
+   "unit": "USD million",
+   "low": 400,
+   "high": 422,
+   "cls": "official",
+   "sources": [
+    "aiib_ibri2",
+    "acwa_ibri2"
+   ],
+   "method": "AIIB ~US$400 M (2020), PV Tech ~US$417 M, ACWA US$422 M; 500 MWac → USD 800–844 per kWac.",
+   "confidence": "high",
+   "verified": "2026-12-07",
+   "effective": "2021-06-01",
+   "category": "investment"
+  },
+  {
+   "id": "case.pv_lcoe_2024",
+   "label": "Solar PV global weighted-average LCOE and capacity factor (2024)",
+   "value": 0.043,
+   "unit": "USD/kWh",
+   "low": 0.033,
+   "high": 0.07,
+   "cls": "reference",
+   "sources": [
+    "irena_rpgc2024"
+   ],
+   "method": "IRENA 2024: USD 0.043/kWh, capacity factor 17%; China 0.033, India 0.038.",
+   "confidence": "high",
+   "verified": "2026-12-07",
+   "category": "renewable"
   }
  ]
 }

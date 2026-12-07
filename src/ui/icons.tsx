@@ -23,6 +23,7 @@ const ICONS: Record<string, ReactNode> = {
   layout: <><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" />{P('M3.5 10.5h7.5M11 3.5v17M11 15h9.5')}</>,
   database: <><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" />{P('M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13')}{P('M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5')}</>,
   sources: <>{P('M12 3l7.5 3v6c0 4.4-3.2 8.1-7.5 9-4.3-.9-7.5-4.6-7.5-9V6z')}{P('M8.8 12l2.3 2.3 4.2-4.6')}</>,
+  validation: <>{P('M4 20h16')}{P('M6 20V11M10 20V7M14 20v-6M18 20V4')}<circle cx="18" cy="4" r="1.6" /></>,
   settings: <>{P('M4 7h16M4 12h16M4 17h16')}<circle cx="9" cy="7" r="1.9" fill="var(--icon-bg, #fff)" /><circle cx="15" cy="12" r="1.9" fill="var(--icon-bg, #fff)" /><circle cx="8" cy="17" r="1.9" fill="var(--icon-bg, #fff)" /></>,
   menu: P('M4 7h16M4 12h16M4 17h16'),
   close: P('M6 6l12 12M18 6 6 18'),

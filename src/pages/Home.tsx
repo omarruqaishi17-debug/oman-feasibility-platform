@@ -1,3 +1,4 @@
+import { VALIDATION_CASES } from '../engine/validation';
 import { useState } from 'react';
 import { classifyIdea, type Classification } from '../ai/agents';
 import { DB_VERSION, LOCATIONS, SOURCES, allDatapoints } from '../data/db';
@@ -180,6 +181,14 @@ export default function Home() {
                 Open the case →
               </button>
             </div>
+            <button className="val-strip-card" onClick={() => go('validation')}>
+              <Icon name="validation" size={22} />
+              <span>
+                <b>Checked against {VALIDATION_CASES.length} real projects</b>
+                <span className="small muted"> Ibri II solar (Oman), Hassyan desalination, Ma’aden and Coromandel acid plants, a Sulphur 80 WDG plant and published benchmarks, each run live and compared with the published figure.</span>
+              </span>
+              <span className="val-strip-go">See results →</span>
+            </button>
             <div className="small muted" style={{ marginBottom: 6, marginTop: 14 }}>
               Course test cases (one click):
             </div>

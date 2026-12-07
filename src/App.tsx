@@ -29,6 +29,7 @@ const PAGES: Record<PageId, ComponentType> = {
   recommendations: page(() => import('./pages/Recommendations')),
   database: page(() => import('./pages/Database')),
   sources: page(() => import('./pages/Sources')),
+  validation: page(() => import('./pages/Validation')),
   reports: page(() => import('./pages/Reports')),
   saved: page(() => import('./pages/Saved')),
   settings: page(() => import('./pages/Settings')),
@@ -126,8 +127,8 @@ export default function App() {
           {spec && <span className="pill hide-mobile">{stale ? 'Recalculating…' : saved ? t('Saved') : 'Saving…'}</span>}
           <div className="spacer" />
           {ai && (
-            <span className={`pill ${ai.mode === 'offline' ? 'warn' : 'good'} hide-mobile`} title={ai.detail}>
-              AI: {ai.mode === 'artifact' ? 'Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'Gemini (live)' : 'Claude API') : 'offline'}
+            <span className={`pill ${ai.mode === 'offline' ? '' : 'good'} hide-mobile`} title={ai.detail}>
+              {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline mode · cited data'}
             </span>
           )}
           <Seg value={lang} onChange={setLang} options={[{ v: 'en', label: 'EN' }, { v: 'ar', label: 'ع' }]} />

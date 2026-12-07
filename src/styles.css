@@ -994,3 +994,53 @@ details.calc { border-radius: 14px; background: var(--glass-2); border-color: va
 .gas-in > span:first-child { font-weight: 600; font-size: 13px; display: flex; gap: 6px; align-items: center; }
 .gas-inline { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 4px; }
 .gas-inline-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 10px; }
+
+/* =====================================================================
+   Round 7 – decision banner with key figures; "Checked against real projects" page
+   ===================================================================== */
+.decision { display: grid; grid-template-columns: minmax(200px, auto) minmax(0, 1.4fr); grid-template-areas: 'main kpis' 'why why'; gap: 18px 28px; align-items: center; }
+.decision-main { grid-area: main; min-width: 0; }
+.decision-why { grid-area: why; min-width: 0; padding-top: 14px; border-top: 1px solid var(--glass-border); }
+.decision-kpis { grid-area: kpis; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.decision-kpis > div { min-width: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--glass); border: 1px solid var(--glass-border); }
+.decision-kpis dt { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.decision-kpis dd { margin: 0; font-size: 20px; font-weight: 400; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.decision-kpis dd small { font-size: 13px; color: var(--muted); }
+.decision-kpis dd.pos { color: var(--good); }
+.decision-kpis dd.neg { color: var(--bad); }
+@media (max-width: 1100px) { .decision { grid-template-columns: 1fr; grid-template-areas: 'main' 'kpis' 'why'; } }
+@media (max-width: 560px) { .decision-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .decision-kpis dd { font-size: 18px; } }
+
+.val-hero { display: flex; flex-wrap: wrap; gap: 18px 36px; align-items: center; padding: 22px 26px; margin-bottom: 18px; border-radius: var(--radius); background: radial-gradient(520px 200px at 0% 0%, color-mix(in srgb, var(--good) 18%, transparent), transparent 70%), linear-gradient(180deg, var(--glass), var(--glass-2)); border: 1px solid var(--glass-border); }
+.val-score { display: flex; flex-direction: column; min-width: 0; }
+.val-big { font-size: 64px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.val-big small { font-size: 28px; color: var(--muted); }
+.val-cap { color: var(--text-2); margin-top: 6px; }
+.val-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.val-legend li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.val-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-bottom: 18px; align-items: start; }
+.val-row { padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
+.val-row:last-of-type { border-bottom: 0; }
+.val-row-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 10px; }
+.val-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+.val-k { display: block; font-size: 12.5px; color: var(--muted); }
+.val-v { font-size: 20px; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.val-v.strong { font-weight: 500; color: var(--accent); }
+.val-v small { font-size: 12.5px; color: var(--muted); }
+.val-strip { width: 100%; max-width: 360px; height: 30px; display: block; }
+.val-band { fill: color-mix(in srgb, var(--good) 30%, transparent); }
+.val-band2 { fill: color-mix(in srgb, var(--info) 14%, transparent); }
+.val-zero { stroke: var(--text-2); stroke-width: 1.5; }
+.val-dot { stroke: var(--panel); stroke-width: 2; }
+.val-dot.match { fill: var(--good); }
+.val-dot.close { fill: var(--info); }
+.val-dot.explained { fill: var(--warn); }
+.val-pub { margin: 6px 0 0; }
+.val-why { margin: 8px 0 0; color: var(--text-2); }
+.val-src { padding-top: 10px; border-top: 1px solid var(--glass-border); color: var(--text-2); }
+.val-strip-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: start; margin-top: 12px; padding: 14px 18px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: linear-gradient(90deg, color-mix(in srgb, var(--good) 12%, transparent), var(--glass-2)); color: var(--text); font: inherit; cursor: pointer; }
+.val-strip-card:hover { border-color: color-mix(in srgb, var(--good) 45%, var(--glass-border)); }
+.val-strip-card > svg { color: var(--good); flex: none; }
+.val-strip-card > span:nth-child(2) { flex: 1; min-width: 0; }
+.val-strip-go { flex: none; color: var(--accent); font-weight: 600; white-space: nowrap; }
+@media (max-width: 560px) { .val-strip-go { display: none; } .val-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

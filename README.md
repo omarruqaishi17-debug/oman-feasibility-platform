@@ -12,7 +12,7 @@ SQU CHPE5412 Plant & Process Design – semester project, Fall 2026.
    **Step 2:** a structured project form, pre-filled from cited sources, with plain-language help on every field: product & market, capacity and operating days/shifts, location, workforce (roles, Omani/expat, salaries, Omanisation, minimum-wage check), raw materials & utilities, investment, financing, discount rate and tax incentives. A live result panel recalculates as values change.
    **Step 3:** the dashboard opens with the verdict and a plain-language reading of the result (how much money, is it profitable, is it worth it, when is the money back, how risky, how reliable).
 2. The idea is classified into one of 20 engineered archetypes (now including LNG, onshore oil production, sulphuric acid, sulphur 80% WDG fungicide, dairy, poultry and flour milling), or a new product is built from the closest one – offline with your own figures (*Define my own product*) or by Claude (marked *AI-generated*).
-3. Every other input is filled from the **cited Omani database** (177 datapoints, 103 sources, 14 locations, 46 world commodity prices incl. ammonia and polypropylene), including investor facts: wages, work-permit fees, Omanisation, personal income tax, excise, foreign ownership and company setup costs, and engineering references. Each value carries a provenance badge: *Official, Market, Reference, Estimate, AI, Customer*.
+3. Every other input is filled from the **cited Omani database** (180 datapoints, 110 sources, 14 locations, 46 world commodity prices incl. ammonia and polypropylene), including investor facts: wages, work-permit fees, Omanisation, personal income tax, excise, foreign ownership and company setup costs, and engineering references. Each value carries a provenance badge: *Official, Market, Reference, Estimate, AI, Customer*.
 4. A **deterministic engine** (pure TypeScript, no AI in the numbers) computes CAPEX, OPEX, revenue, Oman tax (CIT, VAT, customs, free-zone holidays, loss carry-forward), financing, 25-year cash flows and all KPIs: TCI, fixed/variable OPEX, net profit, unit cost, MSP, NPV, IRR, ROI, simple and discounted payback, break-even capacity, DSCR.
 5. Sensitivity (tornado, spider), scenarios (optimistic / realistic / pessimistic + custom + AI-suggested), Monte Carlo, a risk matrix and a 5-class feasibility verdict with the criteria shown.
 6. Engineering pages: mass/energy balance, editable process flow diagram (export SVG / PNG / PDF / draw.io), plant layout and land area, renewable-energy option, location comparison with a map.
@@ -36,7 +36,7 @@ Requires Node 22+.
 ```bash
 npm install
 npm run dev          # http://localhost:5173 – front end only, AI in offline mode
-npm test             # 244 tests: textbook finance benchmarks, Oman tax rules (incl. 55% petroleum), 20 archetypes, 7 course cases, Excel export, cross-checks
+npm test             # 254 tests: textbook finance benchmarks, Oman tax rules (incl. 55% petroleum), 20 archetypes, 7 course cases, 8 real-plant validation cases, Excel export, cross-checks
 npm run build        # type-check + production build to dist/
 ```
 

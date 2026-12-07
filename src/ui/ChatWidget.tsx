@@ -106,7 +106,7 @@ export default function ChatWidget() {
         <div className="chat-panel" role="dialog" aria-label="Assistant">
           <header>
             <b style={{ flex: 1 }}>Ask the assistant</b>
-            <span className={`pill ${offline ? 'warn' : 'good'}`} title={ai?.detail}>
+            <span className={`pill ${offline ? '' : 'good'}`} title={ai?.detail}>
               {offline ? 'database only' : ai?.research ? 'AI + trusted web' : 'AI + database'}
             </span>
             <button className="btn sm ghost" onClick={() => setMsgs([])} disabled={busy || !msgs.length} title="Clear the conversation">

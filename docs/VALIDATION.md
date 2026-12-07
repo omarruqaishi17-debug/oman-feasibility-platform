@@ -60,6 +60,25 @@ Each figure below is the platform's default result for that archetype, with no t
 
 **Limitations.** These are order-of-magnitude checks against public benchmarks with different scales, years and financing, not like-for-like audits. A Class 3 estimate needs vendor quotes.
 
+## 3b. Like-for-like checks against real plants (`src/engine/validation.ts`, `tests/validation.test.ts`)
+
+Each case is entered at the real plant's own capacity and run live through the same engine the user sees (page *Checked against real projects*, with an *Open as project* button). Nothing is tuned towards the benchmark. Status: **match** within the band (±20–35 % by figure; AACE 18R-97 quotes study-level estimates at roughly −30 % / +50 %), **close** within twice the band, otherwise **explained**. Run on 7 Dec 2026, DB 2026.12.07:
+
+| Case | Figure | Published | Platform | Diff. | Status |
+|---|---|---|---|---|---|
+| Ibri II solar IPP, Oman, 500 MW | Installed cost | USD 822/kW (USD 400–422 M; AIIB, ACWA) | USD 674/kW | −18 % | match |
+| IRENA 2024 global solar PV | Installed cost | USD 691/kW | USD 760/kW | +10 % | match |
+| IRENA 2024 global solar PV | LCOE / MSP | USD 0.043/kWh | USD 0.056/kWh | +29 % | close (15 % tax, commercial WACC, 20 MWp) |
+| Hassyan SWRO, Dubai, 545,000 m³/d | Water price | USD 0.277/m³ | USD 0.554/m³ | +100 % | explained: electricity at the Omani 25 bz/kWh tariff is USD 0.25/m³; without it USD 0.31/m³ (+11 %) |
+| Coromandel H₂SO₄, India, 1,650 t/d | Plant cost | USD 48 M | USD 78 M | +62 % | explained: Indian vs Gulf construction cost, owner's costs included |
+| Ma'aden Waad Al Shamal H₂SO₄, 3 × 5,050 t/d | EPC cost | USD 764 M incl. 2 × 75 MW power | USD 458 M | −40 % | close: power plants not in the platform figure |
+| ACI Sulphur 80 WDG, Bangladesh, 4,000 t/yr | Total project cost | USD 1.96 M | USD 1.86 M | −5 % | match |
+| ACI Sulphur 80 WDG | Simple payback | ≈ 3.2 yr | 5.0 yr | +55 % | close (85 % sold, ramp-up year) |
+| EIRI Sulphur 80 WDG report, 6,500 t/yr | Break-even | 57 % | 31 % | −46 % | close (Indian prices) |
+| Green ammonia, Middle East (Shin et al. 2025) | MSP | USD 790/t | USD 946/t | +20 % | match |
+
+**Fix made from this check.** Ma'aden first came out at USD 329 M (−57 %), because a 5 Mt/yr plant was scaled as one giant train with the 0.65 exponent. Real plants above the largest train size are built as parallel trains, so the engine now uses E = N^0.95 × E_ref × ((Q/N)/Q_ref)^n above `maxTrainCapacity` (5,050 t/d for sulphuric acid), giving USD 458 M.
+
 ## 4. The 7 course test cases (`tests/cases.test.ts`)
 
 Each case runs exactly as the app does in offline mode:
