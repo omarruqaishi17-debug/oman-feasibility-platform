@@ -1221,3 +1221,60 @@ table.t tbody tr:hover td { background: var(--panel-2); }
 .side-project-name { color: var(--side-text); }
 .side-project.empty .side-project-name { color: var(--accent); }
 .nav button.active .nav-label, .nav button .nav-label { color: inherit; }
+
+/* =====================================================================
+   Round 9 – professional menu and one control language
+   Menu rows like a system-settings sidebar: icon tile + label, accent tile when active,
+   hairline-separated groups, a lock on pages that need a project. Tabs, segmented controls,
+   the journey and the mobile tab bar use the same pill-track language.
+   ===================================================================== */
+.brand { padding: 20px 18px 16px; border-bottom: 1px solid var(--side-line); }
+.side-project { margin: 14px 14px 4px; }
+.nav { padding: 6px 12px 18px; gap: 0; }
+.nav-section { padding: 8px 0 6px; }
+.nav-section + .nav-section { border-top: 1px solid var(--side-line); }
+.nav-group { padding: 8px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--side-muted); }
+.nav button {
+  position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: 38px; padding: 5px 10px 5px 6px; margin: 1px 0;
+  border-radius: 11px; border: 0; background: transparent; color: var(--side-text); font-size: 14px; font-weight: 450; line-height: 1.25; text-align: start;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nav button::before, .nav button.active::before, .nav button.active::after { content: none; display: none; }
+.nav-tile {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  background: var(--panel-2); color: var(--text-2); border: 1px solid var(--border); transition: inherit;
+}
+.nav button .icon { color: inherit; }
+.nav button:hover:not(:disabled) { background: var(--side-active); }
+.nav button.active, [dir='rtl'] .nav button.active { background: var(--side-active); color: var(--side-text); font-weight: 600; box-shadow: none; }
+.nav button.active .nav-tile { background: var(--accent); border-color: var(--accent); color: #fff; }
+.nav button:disabled { opacity: 1; color: var(--side-muted); cursor: not-allowed; }
+.nav button:disabled .nav-tile { background: transparent; color: var(--side-muted); }
+.nav-lock { margin-inline-start: auto; color: var(--side-muted); opacity: 0.8; flex: none; }
+.nav-label { min-width: 0; }
+.side-foot { padding: 14px 18px 18px; font-size: 11.5px; line-height: 1.5; border-top: 1px solid var(--side-line); }
+
+/* one pill-track language for tabs, segmented controls and the journey */
+.tabs { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; margin: 14px 18px 0; max-width: calc(100% - 36px); border: 1px solid var(--border); border-radius: 999px; background: var(--panel-2); overflow-x: auto; }
+.panel > .tabs:first-child { margin-top: 16px; }
+.tabs button { border: 0; margin: 0; padding: 7px 15px; border-radius: 999px; color: var(--text-2); font-size: 13.5px; font-weight: 500; background: transparent; }
+.tabs button:hover:not(.on) { color: var(--text); background: color-mix(in srgb, var(--bg) 50%, transparent); }
+.tabs button.on, .tabs button.on:hover { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.08); border-bottom: 0; }
+.seg { padding: 3px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); }
+.seg button { border-radius: 999px; padding: 5px 12px; font-weight: 500; color: var(--text-2); }
+.seg button.on { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.08); }
+.journey { padding: 4px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); }
+.journey button { font-weight: 500; color: var(--text-2); }
+.journey li.on button, :root[data-theme='dark'] .journey li.on button { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .journey li.on button { background: var(--bg); color: var(--text); } }
+.journey li.on .j-n { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* mobile tab bar: same tiles as the menu */
+@media (max-width: 760px) {
+  .tabbar { background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--border); box-shadow: none; }
+  .tabbar button { color: var(--muted); font-weight: 500; }
+  .tabbar button.on { color: var(--text); font-weight: 600; }
+  .tabbar button.on .icon { color: var(--accent); filter: none; }
+}
+.nav button:hover:not(:disabled) { color: var(--side-text); }
+.nav button.active .nav-tile .icon, .nav button.active:hover .nav-tile .icon { color: #fff; }

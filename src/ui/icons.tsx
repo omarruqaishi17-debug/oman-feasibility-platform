@@ -26,6 +26,7 @@ const ICONS: Record<string, ReactNode> = {
   validation: <>{P('M4 20h16')}{P('M6 20V11M10 20V7M14 20v-6M18 20V4')}<circle cx="18" cy="4" r="1.6" /></>,
   settings: <>{P('M4 7h16M4 12h16M4 17h16')}<circle cx="9" cy="7" r="1.9" fill="var(--icon-bg, #fff)" /><circle cx="15" cy="12" r="1.9" fill="var(--icon-bg, #fff)" /><circle cx="8" cy="17" r="1.9" fill="var(--icon-bg, #fff)" /></>,
   menu: P('M4 7h16M4 12h16M4 17h16'),
+  lock: <><rect x="5" y="11" width="14" height="9.5" rx="2" />{P('M8 11V8a4 4 0 0 1 8 0v3')}</>,
   close: P('M6 6l12 12M18 6 6 18'),
   arrow: P('M5 12h14M13 6l6 6-6 6'),
   check: P('M5 12.5l4.5 4.5L19 7.5'),

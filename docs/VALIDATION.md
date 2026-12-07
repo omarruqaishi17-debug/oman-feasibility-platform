@@ -76,6 +76,13 @@ Each case is entered at the real plant's own capacity and run live through the s
 | ACI Sulphur 80 WDG | Simple payback | ≈ 3.2 yr | 5.0 yr | +55 % | close (85 % sold, ramp-up year) |
 | EIRI Sulphur 80 WDG report, 6,500 t/yr | Break-even | 57 % | 31 % | −46 % | close (Indian prices) |
 | Green ammonia, Middle East (Shin et al. 2025) | MSP | USD 790/t | USD 946/t | +20 % | match |
+| Barka 5 IWP, Oman, 100,000 m³/d (added 7 Dec) | Project cost | OMR 52 M | OMR 34 M | −35 % | close (reported cost includes an on-site solar plant and developer costs) |
+| Sohar Flour Mills phase 1, 550 t/d | Capex | OMR 15 M (2017) | OMR 23.9 M | +59 % | close (2017 cost; government silos built separately) |
+| Salalah Mills new 600 t/d mill | Investment | OMR 7.5 M (2015) | OMR 25.2 M | +236 % | explained (extension at an existing mill; only the milling line bought) |
+| PDO, Oman (2024) | Cash operating cost | USD 7.4/bbl | USD 9.0/bbl | +22 % | match |
+| OIES greenfield LNG benchmark | Capex per t/yr | USD 1,050/tpa | USD 858/tpa | −18 % | match |
+
+Mazoon Dairy (OMR 100 M) was considered and left out: its cost covers a 1,500 ha farm and up to 25,000 cows, while the dairy archetype is the processing plant only, so any agreement would be a coincidence.
 
 **Fix made from this check.** Ma'aden first came out at USD 329 M (−57 %), because a 5 Mt/yr plant was scaled as one giant train with the 0.65 exponent. Real plants above the largest train size are built as parallel trains, so the engine now uses E = N^0.95 × E_ref × ((Q/N)/Q_ref)^n above `maxTrainCapacity` (5,050 t/d for sulphuric acid), giving USD 458 M.
 

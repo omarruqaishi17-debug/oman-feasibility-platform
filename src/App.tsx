@@ -93,7 +93,7 @@ export default function App() {
         <nav className="nav">
           {NAV.map((g) => (
             <div key={g.group} className="nav-section">
-              <div className="nav-group">{t(g.group)}</div>
+              <div className="nav-group" title={t(g.hint)}>{t(g.group)}</div>
               {g.items.map((it) => (
                 <button
                   key={it.id}
@@ -103,8 +103,9 @@ export default function App() {
                   aria-current={shown === it.id ? 'page' : undefined}
                   onClick={() => open(it.id)}
                 >
-                  <Icon name={it.id} size={18} />
+                  <span className="nav-tile"><Icon name={it.id} size={16} /></span>
                   <span className="nav-label">{t(it.label)}</span>
+                  {it.needsProject && !spec && <Icon name="lock" size={13} className="nav-lock" />}
                 </button>
               ))}
             </div>

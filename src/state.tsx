@@ -104,11 +104,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!list.some((p) => p.id === SHOWCASE_ID)) await store.save(showcaseAmmonia());
           setPref('showcaseSeeded', true);
         }
-        if (!getPref<boolean>('validationSeeded', false)) {
+        if (!getPref<boolean>('validationSeeded.v2', false)) {
           const list = await store.list();
           const { validationProjects } = await import('./engine/validation');
           for (const p of validationProjects()) if (!list.some((x) => x.id === p.id)) await store.save(p);
-          setPref('validationSeeded', true);
+          setPref('validationSeeded.v2', true);
         }
       })
       .catch(() => {})

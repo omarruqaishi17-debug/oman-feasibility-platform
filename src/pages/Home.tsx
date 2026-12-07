@@ -191,7 +191,7 @@ export default function Home() {
               <Icon name="validation" size={22} />
               <span>
                 <b>Checked against {VALIDATION_CASES.length} real projects</b>
-                <span className="small muted"> Ibri II solar (Oman), Hassyan desalination, Ma’aden and Coromandel acid plants, a Sulphur 80 WDG plant and published benchmarks, each run live and compared with the published figure.</span>
+                <span className="small muted"> Omani plants (Ibri II solar, Barka 5 desalination, Sohar and Salalah flour mills, PDO oil), Ma’aden and Coromandel acid plants, a Sulphur 80 WDG plant and published benchmarks – each run live and compared with the published figure, and saved under Saved projects.</span>
               </span>
               <span className="val-strip-go">See results →</span>
             </button>

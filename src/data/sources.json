@@ -1130,6 +1130,50 @@
    "kind": "news_of_official",
    "retrievedInBuild": true,
    "notes": "120 MIGD (≈ 545,000 m³/day) SWRO; record levelised tariff USD 0.277/m³."
+  },
+  {
+   "id": "sgp_barka5_2024",
+   "title": "Oman inaugurates $135 million Phase 5 of Barka Water Desalination Plant",
+   "publisher": "Saudi Gulf Projects (reporting the official inauguration)",
+   "url": "https://www.saudigulfprojects.com/2024/12/oman-inagurates-135-million-phase-5-of-barka-water-desalination-plant/",
+   "published": "2024-12-11",
+   "retrieved": "2026-12-07",
+   "kind": "news_of_official",
+   "retrievedInBuild": true,
+   "notes": "Barka 5 IWP, Barka (South Al Batinah): 100,000 m³/day; \"The project cost approximately RO 52 million\" (headline USD 135 M, consistent at the peg); COD 22 June 2024."
+  },
+  {
+   "id": "zawya_salalah_mills_2015",
+   "title": "Salalah Mills to invest RO 7.5m in new 600 MTPD flour mill",
+   "publisher": "Oman Daily Observer via Zawya",
+   "url": "https://www.zawya.com/en/business/salalah-mills-to-invest-ro-75m-in-new-600mtpd-flour-mill-dw3mitfv",
+   "published": "2015",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "New 600 t/day mill for RO 7.5 M (50% supplier facilities, 50% new shares); production from Q1 2017; existing mills 1,500 t/day."
+  },
+  {
+   "id": "tov_sohar_flour_2017",
+   "title": "Sohar Flour’s OMR15m project to start operation next year",
+   "publisher": "Times of Oman (PressReader)",
+   "url": "https://www.pressreader.com/oman/times-of-oman/20170510/281745564302636",
+   "published": "2017-05-10",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Sohar Flour Mills (Atyab Investments / Al Ghurair): phase 1 550 t/day, expandable to 2,000 t/day; capital expenditure OMR 15 M; next to government silos."
+  },
+  {
+   "id": "meed_barka5_solar",
+   "title": "Oman’s Barka 5 IWP solar plant begins full operations",
+   "publisher": "MEED",
+   "url": "https://guest.meed.com/?p=16374",
+   "published": null,
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": false,
+   "notes": "Headline reports a solar plant at the Barka 5 IWP (seen in search results; page not re-retrieved)."
   }
  ]
 }

@@ -15,6 +15,11 @@ const expected: Record<string, string[]> = {
   aci_wdg: ['match', 'close'],
   eiri_wdg: ['close'],
   ammonia_me: ['match'],
+  barka5: ['close'],
+  sohar_flour: ['close'],
+  salalah_mills: ['explained'],
+  pdo_uoc: ['match'],
+  lng_oies: ['match'],
 };
 
 describe('validation against published cases', () => {

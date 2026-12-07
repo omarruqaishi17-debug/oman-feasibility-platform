@@ -98,6 +98,41 @@ export const VALIDATION_CASES: ValidationCase[] = [
       { label: 'Minimum selling price', unit: 'USD/t', published: 790, publishedText: 'Middle East average ≈ USD 790/t (range USD 550–2,660/t across 63 countries)', platform: (a) => (a.result.kpis.msp === null ? null : a.result.kpis.msp / usd()), band: 0.3, why: 'The platform uses commercial finance, 15 % tax and conservative electrolyser costs.' },
     ],
   },
+  {
+    id: 'barka5', title: 'Barka 5 desalination plant (IWP)', kind: 'Real plant', where: 'Barka, Oman', year: '2022–2024', sources: ['sgp_barka5_2024', 'meed_barka5_solar'],
+    templateId: 'swro', locationId: 'sohar_fz', capacity: 100_000 * 365, capacityText: '100,000 m³/day',
+    metrics: [
+      { label: 'Project cost', unit: 'OMR M', published: 52, publishedText: '“The project cost approximately RO 52 million” (≈ USD 135 M), official inauguration Dec 2024', platform: (a) => a.result.kpis.fci / 1e6, band: 0.25, why: 'The reported project cost covers more than the desalination plant the platform models: MEED reports an on-site solar plant at the Barka 5 IWP, and the price includes the developer’s financing and development costs during 2022–24 construction.' },
+    ],
+  },
+  {
+    id: 'sohar_flour', title: 'Sohar Flour Mills, phase 1', kind: 'Real plant', where: 'Sohar, Oman', year: '2017–2018', sources: ['tov_sohar_flour_2017'],
+    templateId: 'flour_mill', locationId: 'sohar_fz', capacity: Math.round(550 * 330 * 0.75), capacityText: '550 t wheat/day ≈ 136,000 t flour/yr (75 % extraction, 330 days)',
+    metrics: [
+      { label: 'Capital expenditure', unit: 'OMR M', published: 15, publishedText: 'Capital expenditure OMR 15 M (Times of Oman, May 2017)', platform: (a) => a.result.kpis.fci / 1e6, band: 0.3, why: 'The platform includes buildings, utilities and contingency at today’s prices; the reported figure is a 2017 cost and the mill uses government grain silos built separately.' },
+    ],
+  },
+  {
+    id: 'salalah_mills', title: 'Salalah Mills new 600 t/day flour mill', kind: 'Real plant', where: 'Raysut, Salalah, Oman', year: '2015–2017', sources: ['zawya_salalah_mills_2015'],
+    templateId: 'flour_mill', locationId: 'salalah_fz', capacity: Math.round(600 * 330 * 0.75), capacityText: '600 t wheat/day ≈ 149,000 t flour/yr (75 % extraction, 330 days)',
+    metrics: [
+      { label: 'Investment', unit: 'OMR M', published: 7.5, publishedText: 'RO 7.5 M for the new mill (Oman Daily Observer, 2015)', platform: (a) => a.result.kpis.fci / 1e6, band: 0.3, why: 'An extension at an existing mill: the site, silos, utilities and port link already existed, so only the milling line was bought. The platform prices a new stand-alone mill, so it is expected to be higher.' },
+    ],
+  },
+  {
+    id: 'pdo_uoc', title: 'PDO onshore oil production – unit operating cost', kind: 'Real plant', where: 'Oman (Block 6)', year: '2024', sources: ['observer_pdo_2024'],
+    templateId: 'oil_field', locationId: 'duqm', capacity: 3_650_000, capacityText: '10,000 bbl/day field (platform default)',
+    metrics: [
+      { label: 'Cash operating cost per barrel', unit: 'USD/bbl', published: 7.4, publishedText: 'PDO unit operating cost USD 7.4/bbl in 2024 (Oman Observer)', platform: (a) => a.result.kpis.cashUnitCost / usd(), band: 0.35, why: 'PDO produces about 650,000 bbl/day across shared infrastructure; a stand-alone 10,000 bbl/day field carries its own fixed staff, camp and facilities per barrel.' },
+    ],
+  },
+  {
+    id: 'lng_oies', title: 'Greenfield LNG liquefaction cost benchmark', kind: 'Published benchmark', where: 'World (US greenfield reference)', year: '2018', sources: ['oies_lng_cost_2018'],
+    templateId: 'lng_plant', locationId: 'sohar_fz', capacity: 3_800_000, capacityText: '3.8 Mt/yr (one large train, like an Oman LNG train)',
+    metrics: [
+      { label: 'Liquefaction plant cost per tonne/yr', unit: 'USD/tpa', published: 1050, publishedText: 'Greenfield lean-gas LNG ≈ USD 1,050 per t/yr (OIES NG 137, 2018)', platform: (a) => a.result.kpis.fci / usd() / a.result.inputs.capacity, band: 0.3, why: 'Costs differ by site and scope (jetty, storage, upstream gas treatment).' },
+    ],
+  },
 ];
 
 export interface CaseResult {

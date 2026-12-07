@@ -36,7 +36,7 @@ Requires Node 22+.
 ```bash
 npm install
 npm run dev          # http://localhost:5173 – front end only, AI in offline mode
-npm test             # 256 tests: textbook finance benchmarks, Oman tax rules (incl. 55% petroleum), 20 archetypes, 7 course cases, 8 real-plant validation cases, Excel export, cross-checks
+npm test             # 261 tests: textbook finance benchmarks, Oman tax rules (incl. 55% petroleum), 20 archetypes, 7 course cases, 13 real-plant validation cases, Excel export, cross-checks
 npm run build        # type-check + production build to dist/
 ```
 
