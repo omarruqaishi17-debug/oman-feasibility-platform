@@ -1,4 +1,4 @@
-import { addEdge, Background, BackgroundVariant, Controls, Panel as FlowPanel, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
+import { addEdge, Background, BackgroundVariant, BaseEdge, Controls, EdgeLabelRenderer, getSmoothStepPath, Panel as FlowPanel, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { currentDiagram, defaultDiagram } from '../lib/diagram';
 import { exportDiagram, type DEdge, type DNode } from '../lib/diagramExport';
@@ -17,18 +17,51 @@ const EDGE_STYLE: Record<string, { stroke: string; dash?: string }> = {
   info: { stroke: 'var(--muted)', dash: '2 3' },
 };
 
+const TERMINAL = new Set(['feed', 'product', 'waste', 'utility', 'customer']);
+// Turton-style node: equipment shows its tag only (names are in the legend strip above the drawing);
+// feeds and products show their stream name beside the half-filled terminal circle.
 function PfdNode({ data, selected }: NodeProps<Node<PNodeData>>) {
+  const term = TERMINAL.has(data.symbol) && !data.tag;
   return (
-    <div className={`pfd-node${selected ? ' sel' : ''}`}>
+    <div className={`pfd-node${selected ? ' sel' : ''}${term ? ' term' : ''}`} title={data.label}>
       <Handle type="target" position={Position.Left} style={{ top: 50 }} />
-      <div className="pfd-tag">{data.tag ?? '\u00a0'}</div>
+      <div className="pfd-tag">{term ? '\u00a0' : data.tag ?? '\u00a0'}</div>
       <SymbolIcon kind={data.symbol} size={80} />
-      <div className="pfd-label">{data.label}</div>
+      <div className="pfd-label">{term || !data.tag ? data.label : ''}</div>
       <Handle type="source" position={Position.Right} style={{ top: 50 }} />
     </div>
   );
 }
 const nodeTypes = { pfd: PfdNode };
+
+// Stream line with its number in a diamond (Turton convention); utility streams carry a short utility tag instead.
+function StreamEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style, markerEnd, data, selected }: EdgeProps) {
+  const [path, lx, ly] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 0 });
+  const d = (data ?? {}) as { kind?: string; label?: string; stream?: number };
+  const util = d.kind === 'utility' || d.kind === 'energy';
+  return (
+    <>
+      <BaseEdge id={id} path={path} style={{ ...style, strokeWidth: selected ? 2.6 : 1.6 }} markerEnd={markerEnd} />
+      <EdgeLabelRenderer>
+        <div className={`pfd-stream${util ? ' util' : ''}${selected ? ' sel' : ''}`} style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }} title={[d.stream ? `Stream ${d.stream}` : '', d.label].filter(Boolean).join(': ')}>
+          {util ? <i>{utilTag(d.label)}</i> : d.stream ? <span>{d.stream}</span> : null}
+        </div>
+      </EdgeLabelRenderer>
+    </>
+  );
+}
+const edgeTypes = { stream: StreamEdge };
+/** Short utility tag as on Turton drawings (cw, lps, mps, hps, el …). */
+function utilTag(label?: string): string {
+  const l = (label ?? '').toLowerCase();
+  if (/cool|cw\b|water/.test(l)) return 'cw';
+  if (/hp steam|high.?pres/.test(l)) return 'hps';
+  if (/mp steam/.test(l)) return 'mps';
+  if (/steam/.test(l)) return 'lps';
+  if (/power|electric|mw|kw/.test(l)) return 'el';
+  if (/gas|fuel/.test(l)) return 'fg';
+  return (label ?? 'util').split(/\s+/)[0].slice(0, 6);
+}
 
 const toFlow = (d: { nodes: DNode[]; edges: DEdge[] }) => ({
   nodes: d.nodes.map<Node<PNodeData>>((n) => ({ id: n.id, type: 'pfd', position: { x: n.x, y: n.y }, data: { label: n.label, symbol: n.symbol, tag: n.tag } })),
@@ -37,7 +70,8 @@ const toFlow = (d: { nodes: DNode[]; edges: DEdge[] }) => ({
 function edgeOf(e: DEdge): Edge {
   const st = EDGE_STYLE[e.kind ?? 'material'] ?? EDGE_STYLE.material;
   const text = [e.stream ? `⟨${e.stream}⟩` : '', e.label ?? ''].filter(Boolean).join(' ');
-  return { id: e.id, source: e.from, target: e.to, label: text || undefined, type: 'step', data: { kind: e.kind ?? 'material', label: e.label, stream: e.stream }, style: { stroke: st.stroke, strokeWidth: 1.8, strokeDasharray: st.dash }, markerEnd: { type: MarkerType.ArrowClosed, color: st.stroke, width: 16, height: 16 }, labelStyle: { fontSize: 11, fontWeight: 600, fill: 'var(--text)' }, labelBgStyle: { fill: 'var(--panel)' }, labelBgPadding: [4, 2], labelBgBorderRadius: 4 };
+  void text;
+  return { id: e.id, source: e.from, target: e.to, type: 'stream', data: { kind: e.kind ?? 'material', label: e.label, stream: e.stream }, style: { stroke: st.stroke, strokeWidth: 1.8, strokeDasharray: st.dash }, markerEnd: { type: MarkerType.ArrowClosed, color: st.stroke, width: 16, height: 16 } };
 }
 
 export default function Pfd() {
@@ -108,24 +142,34 @@ export default function Pfd() {
       />
       {msg && <Note tone="warn">{msg}</Note>}
       <div className={`pfd-duo ${duo}`}>
+        <div className="pfd-sheet">
+        <div className="pfd-legend" aria-label="Equipment list">
+          {nodes.filter((n) => n.data.tag).sort((a, b) => (a.data.tag ?? '').localeCompare(b.data.tag ?? '', 'en', { numeric: true })).map((n) => (
+            <button key={n.id} className={`pfd-leg${sel === n.id ? ' on' : ''}`} onClick={() => selectFrom3d(n.id)}>
+              <b>{n.data.tag}</b>
+              <span>{n.data.label}</span>
+            </button>
+          ))}
+        </div>
         <div className="pfd-wrap">
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onSelectionChange={({ nodes: ns, edges: es }) => setSel(ns[0]?.id ?? es[0]?.id ?? null)}
             fitView
-            fitViewOptions={{ padding: 0.06 }}
+            fitViewOptions={{ padding: 0.1 }}
             minZoom={0.2}
             snapToGrid
             snapGrid={[10, 10]}
             deleteKeyCode={['Delete', 'Backspace']}
             proOptions={{ hideAttribution: true }}
           >
-            <Background variant={BackgroundVariant.Lines} gap={40} color="var(--chart-grid)" />
+            <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="var(--chart-grid)" />
             <FlowPanel position="bottom-right" className="title-block">
               <div><span>Drawing</span><b>{tpl.pfd.diagramType === 'PFD' ? 'PFD-001' : 'WF-001'}</b></div>
               <div><span>Project</span><b>{spec.name}</b></div>
@@ -134,6 +178,7 @@ export default function Pfd() {
             </FlowPanel>
             <Controls showInteractive={false} />
           </ReactFlow>
+        </div>
         </div>
         <section className="pfd-3d" aria-labelledby="pfd3d-title">
           {duo === 'stack' && (
@@ -150,6 +195,28 @@ export default function Pfd() {
           </Suspense>
         </section>
       </div>
+      <Panel title="Stream table" sub="Numbered streams as on the drawing (diamonds). Mass balances are not computed at this screening stage.">
+        <div className="table-wrap">
+          <table className="t compact">
+            <thead><tr><th>Stream</th><th>From</th><th>To</th><th>Description</th><th>Type</th></tr></thead>
+            <tbody>
+              {[...edges].sort((x, y) => ((x.data as { stream?: number })?.stream ?? 999) - ((y.data as { stream?: number })?.stream ?? 999)).map((e) => {
+                const d = e.data as { stream?: number; label?: string; kind?: string };
+                const nm = (id: string) => { const n = nodes.find((q) => q.id === id); return n ? `${n.data.tag ? n.data.tag + ' ' : ''}${n.data.label}` : id; };
+                return (
+                  <tr key={e.id} className={sel === e.id ? 'sel' : ''}>
+                    <td><span className="pfd-diamond">{d.stream ?? '–'}</span></td>
+                    <td className="small">{nm(e.source)}</td>
+                    <td className="small">{nm(e.target)}</td>
+                    <td className="small">{d.label ?? '—'}</td>
+                    <td className="small muted">{d.kind ?? 'material'}{d.kind === 'utility' || d.kind === 'energy' ? ` (${utilTag(d.label)})` : ''}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
       <div className="pfd-grid">
         <div className="stack">
           <Panel title="Edit">

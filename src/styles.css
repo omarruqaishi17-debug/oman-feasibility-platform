@@ -1376,3 +1376,31 @@ table.t tbody tr:hover td { background: var(--panel-2); }
 @media (max-width: 600px) { .qr-band { flex-direction: column; text-align: center; padding: 24px 16px; } .qr-band .muted { margin-inline: auto; } }
 
 .chart-unit { font-size: 11px; color: var(--text-2); margin: 0 0 4px 4px; }
+
+/* PFD, Turton-style drawing sheet (7 Dec) */
+.pfd-sheet { display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1.5px solid var(--text); border-radius: 6px; background: var(--panel); overflow: hidden; min-width: 0; }
+.pfd-sheet .pfd-wrap { border: 0; border-radius: 0; }
+.pfd-legend { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1.5px solid var(--text); background: var(--panel); }
+.pfd-leg { all: unset; cursor: pointer; display: grid; gap: 1px; padding: 6px 10px; min-width: 84px; max-width: 132px; border-inline-end: 1px solid var(--border-strong); font-size: 10.5px; line-height: 1.2; color: var(--text); }
+.pfd-leg b { font-size: 11px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.pfd-leg span { color: var(--text-2); }
+.pfd-leg:hover, .pfd-leg.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pfd-leg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pfd-node .pfd-tag { color: var(--text); font-size: 12px; font-weight: 700; }
+.pfd-node.term .pfd-label { font-weight: 600; font-size: 12px; }
+.pfd-node .pfd-label { font-size: 10.5px; }
+.pfd-node svg path.solid { fill: currentColor !important; }
+.pfd-wrap .react-flow__handle { opacity: 0; transition: opacity .15s; width: 8px; height: 8px; }
+.pfd-wrap .react-flow__node:hover .react-flow__handle, .pfd-wrap .react-flow__node.selected .react-flow__handle { opacity: 1; }
+.pfd-stream { position: absolute; pointer-events: all; font-size: 10px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.pfd-stream span { display: grid; place-items: center; width: 20px; height: 20px; }
+.pfd-stream span::before { content: ""; position: absolute; inset: 2px; transform: rotate(45deg); border: 1.3px solid var(--text); background: var(--panel); z-index: -1; }
+.pfd-stream span { position: relative; z-index: 0; }
+.pfd-stream.util i { font-style: italic; font-weight: 600; font-size: 11px; padding: 0 3px; background: var(--panel); color: var(--chart-1); }
+.pfd-stream.sel span::before { border-color: var(--accent); border-width: 2px; }
+.pfd-diamond { position: relative; z-index: 0; display: inline-grid; place-items: center; width: 22px; height: 22px; font-size: 10.5px; font-weight: 700; }
+.pfd-diamond::before { content: ""; position: absolute; inset: 3px; transform: rotate(45deg); border: 1.3px solid var(--text); z-index: -1; }
+table.t tr.sel td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pfd-sheet .pfd-node { width: 92px; padding: 2px 0 4px; }
+.pfd-sheet .pfd-node svg { width: 80px; }
+.pfd-sheet .pfd-label { margin: 2px -26px 0; }

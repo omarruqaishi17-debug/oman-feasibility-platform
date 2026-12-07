@@ -12,8 +12,14 @@ const EDGE_COLOR: Record<string, string> = { material: '#1c2430', utility: '#0f5
 /** Standalone SVG drawing of the diagram (used for SVG/PNG/PDF export and in reports). */
 export function diagramSvg(nodes: DNode[], edges: DEdge[], title: string): { svg: string; width: number; height: number } {
   const minX = Math.min(...nodes.map((n) => n.x), 0) - 40;
-  const minY = Math.min(...nodes.map((n) => n.y), 0) - 60;
   const maxX = Math.max(...nodes.map((n) => n.x + NODE_W), 400) + 40;
+  // Turton-style equipment legend across the top: tag over name, one cell per item.
+  const TERM = new Set(['feed', 'product', 'waste', 'utility', 'customer']);
+  const legend = nodes.filter((n) => n.tag).sort((a, b) => (a.tag ?? '').localeCompare(b.tag ?? '', 'en', { numeric: true }));
+  const CELL = 116;
+  const perRow = Math.max(1, Math.floor((maxX - minX - 32) / CELL));
+  const legRows = Math.ceil(legend.length / perRow);
+  const minY = Math.min(...nodes.map((n) => n.y), 0) - 60 - legRows * 46;
   const maxY = Math.max(...nodes.map((n) => n.y + NODE_H), 200) + 60;
   const W = maxX - minX;
   const H = maxY - minY;
@@ -22,6 +28,12 @@ export function diagramSvg(nodes: DNode[], edges: DEdge[], title: string): { svg
   parts.push(`<defs>${Object.entries(EDGE_COLOR).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c}"/></marker>`).join('')}</defs>`);
   parts.push(`<rect x="${minX}" y="${minY}" width="${W}" height="${H}" fill="#ffffff"/>`);
   parts.push(`<text x="${minX + 16}" y="${minY + 26}" font-size="15" font-weight="600" fill="#1c2430" font-family="Arial, sans-serif">${esc(title)}</text>`);
+  legend.forEach((n, k) => {
+    const x = minX + 16 + (k % perRow) * CELL;
+    const y = minY + 48 + Math.floor(k / perRow) * 46;
+    const name = wrap(n.label, 18).slice(0, 2);
+    parts.push(`<text x="${x}" y="${y}" font-size="10.5" font-weight="700" fill="#1c2430" font-family="Arial, sans-serif">${esc(n.tag!)}</text>${name.map((l, j) => `<text x="${x}" y="${y + 12 + j * 11}" font-size="9.5" fill="#1c2430" font-family="Arial, sans-serif">${esc(l)}</text>`).join('')}`);
+  });
   for (const e of edges) {
     const a = byId.get(e.from);
     const b = byId.get(e.to);
@@ -38,10 +50,12 @@ export function diagramSvg(nodes: DNode[], edges: DEdge[], title: string): { svg
     const lx = back ? (a.x + b.x + NODE_W) / 2 : mx;
     const ly = back ? Math.max(a.y, b.y) + NODE_H + 24 : (ay + by) / 2;
     if (e.stream) parts.push(`<g transform="translate(${lx} ${ly})"><path d="M0 -8 L9 0 L0 8 L-9 0 Z" fill="#ffffff" stroke="${c}" stroke-width="1.2"/><text y="3.5" font-size="9" font-weight="700" text-anchor="middle" fill="#1c2430" font-family="Arial, sans-serif">${e.stream}</text></g>`);
-    if (e.label) parts.push(`<text x="${lx + 12}" y="${ly - 6}" font-size="10" fill="#4a5566" font-family="Arial, sans-serif">${esc(e.label)}</text>`);
+    // Descriptions live in the stream table; utility streams keep a short italic tag (cw, lps, hps …) like Turton.
+    if ((e.kind === 'utility' || e.kind === 'energy') && e.label) parts.push(`<text x="${lx + 12}" y="${ly - 6}" font-size="10" font-style="italic" fill="${c}" font-family="Arial, sans-serif">${esc(e.label.split(/\s+/).slice(0, 2).join(' '))}</text>`);
   }
   for (const n of nodes) {
-    parts.push(`<g transform="translate(${n.x} ${n.y})">${n.tag ? `<text x="${NODE_W / 2}" y="10" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0b2236" font-family="Arial, sans-serif">${esc(n.tag)}</text>` : ''}<g transform="translate(${(NODE_W - 78) / 2} 14) scale(1.3)">${symbolSvg(n.symbol, '#1c2430', '#ffffff')}</g><text x="${NODE_W / 2}" y="${NODE_H - 22}" font-size="10.5" text-anchor="middle" fill="#1c2430" font-family="Arial, sans-serif">${wrap(n.label)
+    const term = TERM.has(n.symbol) && !n.tag;
+    parts.push(`<g transform="translate(${n.x} ${n.y})">${n.tag && !term ? `<text x="${NODE_W / 2}" y="10" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0b2236" font-family="Arial, sans-serif">${esc(n.tag)}</text>` : ''}<g transform="translate(${(NODE_W - 78) / 2} 14) scale(1.3)">${symbolSvg(n.symbol, '#1c2430', '#ffffff')}</g><text x="${NODE_W / 2}" y="${NODE_H - 22}" font-size="10.5" text-anchor="middle" fill="#1c2430" font-family="Arial, sans-serif">${wrap(n.tag && !term ? '' : n.label)
       .map((l, k) => `<tspan x="${NODE_W / 2}" dy="${k ? 12 : 0}">${esc(l)}</tspan>`)
       .join('')}</text></g>`);
   }

@@ -19,20 +19,20 @@ export function symbolSvg(kind: string, stroke = '#1c2430', fill = 'none'): stri
       return `<path ${s} d="M12 14 L30 6 L48 14 V40 H12 Z"/><path ${f2} d="M12 14 H48"/>`;
     case 'silo': // silo with conical bottom
       return `<path ${s} d="M16 6 a14 3 0 0 1 28 0 V26 L34 38 H26 L16 26 Z"/><path ${f2} d="M16 26 H44"/>`;
-    case 'pump': // centrifugal pump
-      return `<circle ${s} cx="28" cy="22" r="12"/><path ${s} d="M28 10 H46"/><path ${s} d="M20 31 L16 40 H40 L36 31"/>`;
-    case 'compressor': // compressor: circle with converging lines
-      return `<circle ${s} cx="30" cy="22" r="15"/><path ${s} d="M17.5 14 L42.5 18 M17.5 30 L42.5 26"/>`;
-    case 'reactor': // vertical vessel, 2:1 heads, catalyst bed
-      return `<path ${s} d="M20 10 a10 5 0 0 1 20 0 V34 a10 5 0 0 1 -20 0 Z"/><path ${f2} d="M20 16 H40 M20 28 H40 M20 16 L40 28 M40 16 L20 28"/><path ${s} d="M30 0 V5"/>`;
-    case 'column': // distillation/absorption column with trays
-      return `<path ${s} d="M23 6 a7 4 0 0 1 14 0 V38 a7 4 0 0 1 -14 0 Z"/><path ${f2} d="M23 12 H33 M27 17 H37 M23 22 H33 M27 27 H37 M23 32 H33"/>`;
-    case 'hx': // shell-and-tube heat exchanger
-      return `<path ${s} d="M10 14 H46 a6 8 0 0 1 0 16 H10 Z"/><path ${f2} d="M14 14 V30 M14 18 H44 M14 22 H44 M14 26 H44"/><path ${s} d="M22 8 V14 M38 30 V36"/>`;
-    case 'furnace': // fired heater
-      return `<path ${s} d="M14 40 V16 L22 8 H38 L46 16 V40 Z"/><path ${s} d="M26 6 V2 M34 6 V2"/><path ${f2} d="M24 36 q6 -12 6 -4 q4 -8 6 4"/>`;
-    case 'separator': // horizontal pressure vessel with elliptical heads
-      return `<path ${s} d="M16 12 H44 a8 10 0 0 1 0 20 H16 a8 10 0 0 1 0 -20 Z"/><path ${f2} d="M22 12 V32"/><path ${s} d="M30 32 V38"/>`;
+    case 'pump': // centrifugal pump (Turton): casing, tangential discharge, base
+      return `<circle ${s} cx="28" cy="24" r="11"/><path ${s} d="M28 13 H44 V18"/><path ${s} d="M20 32 L15 41 H41 L36 32"/><circle ${f2} cx="28" cy="24" r="3"/>`;
+    case 'compressor': // compressor (Turton/ISO 10628): trapezoid, wide at suction
+      return `<path ${s} d="M16 6 L44 14 V30 L16 38 Z"/><path ${f2} d="M44 22 H52 M8 22 H16"/>`;
+    case 'reactor': // packed-bed reactor (Turton R-101): vessel with crossed catalyst bed
+      return `<path ${s} d="M21 9 a9 5 0 0 1 18 0 V35 a9 5 0 0 1 -18 0 Z"/><path ${f2} d="M21 14 H39 M21 30 H39 M21 14 L39 30 M39 14 L21 30"/><path ${s} d="M30 1 V4 M30 40 V44"/>`;
+    case 'column': // tray column (Turton T-101): tall shell, dashed trays, top and bottom nozzles
+      return `<path ${s} d="M24 6 a6 4 0 0 1 12 0 V38 a6 4 0 0 1 -12 0 Z"/><path ${f2} stroke-dasharray="2 1.6" d="M24 11 H36 M24 15 H36 M24 19 H36 M24 23 H36 M24 27 H36 M24 31 H36 M24 35 H36"/><path ${s} d="M30 0 V2 M30 42 V44"/>`;
+    case 'hx': // heat exchanger (Turton E-101 style): circle crossed by the service-side zigzag
+      return `<circle ${s} cx="30" cy="22" r="13"/><path ${s} d="M14 34 L24 24 L30 28 L36 16 L46 10"/><path ${s} d="M41 10 H46 V15"/>`;
+    case 'furnace': // fired heater (Turton H-101): radiant box, convection section, stack, coil
+      return `<path ${s} d="M14 42 V22 L24 14 V4 H36 V14 L46 22 V42 Z"/><path ${f2} d="M18 38 L42 26 M18 32 L36 23 M24 38 L42 30"/><path ${s} d="M20 44 V42 M40 44 V42"/>`;
+    case 'separator': // vertical flash drum (Turton V-102): heads, demister pad, inlet baffle
+      return `<path ${s} d="M22 8 a8 5 0 0 1 16 0 V36 a8 5 0 0 1 -16 0 Z"/><path ${f2} d="M22 12 H38 M22 14 H38"/><path ${f2} d="M22 24 L29 28"/>`;
     case 'filter':
       return `<path ${s} d="M18 6 a12 4 0 0 1 24 0 V36 a12 4 0 0 1 -24 0 Z"/><path ${f2} d="M18 20 H42" stroke-dasharray="3 2"/>`;
     case 'dryer': // rotary dryer
@@ -53,14 +53,14 @@ export function symbolSvg(kind: string, stroke = '#1c2430', fill = 'none'): stri
       return `<rect ${s} x="12" y="8" width="36" height="28"/><path ${s} d="M12 36 L48 8"/><path ${f2} d="M17 16 h9 M32 28 q3 -4 6 0 t6 0"/>`;
     case 'grid':
       return `<path ${s} d="M30 4 l-12 36 M30 4 l12 36 M20 16 h20 M16 28 h28"/>`;
-    case 'cooler': // air cooler / chiller
-      return `<rect ${s} x="10" y="14" width="40" height="18"/><path ${f2} d="M14 23 H46"/><circle ${s} cx="30" cy="8" r="5"/><path ${f2} d="M25 8 H35 M30 3 V13"/>`;
+    case 'cooler': // air cooler (fin-fan): tube bundle with fan
+      return `<rect ${s} x="10" y="20" width="40" height="10"/><path ${f2} d="M14 25 H46"/><path ${s} d="M22 12 L30 16 L38 12 M22 20 L30 16 L38 20"/><path ${s} d="M30 16 V20"/>`;
     case 'package':
       return `<path ${s} d="M12 14 l18 -8 l18 8 v18 l-18 8 l-18 -8 z M12 14 l18 8 l18 -8 M30 22 v18"/>`;
-    case 'product': // off-sheet connector (outgoing)
-      return `<path ${s} d="M10 12 h30 l10 10 l-10 10 h-30 z"/>`;
-    case 'feed': // off-sheet connector (incoming)
-      return `<path ${s} d="M20 12 h30 v20 h-30 l-10 -10 z"/>`;
+    case 'product': // product terminal (Turton): circle, right half filled
+      return `<circle ${s} cx="30" cy="22" r="12"/><path class="solid" d="M30 10 a12 12 0 0 1 0 24 Z" fill="${stroke}"/>`;
+    case 'feed': // feed terminal (Turton): circle, left half filled
+      return `<circle ${s} cx="30" cy="22" r="12"/><path class="solid" d="M30 10 a12 12 0 0 0 0 24 Z" fill="${stroke}"/>`;
     case 'utility':
       return `<circle ${s} cx="30" cy="22" r="13"/><path ${s} d="M24 22 h12 M30 16 v12"/>`;
     case 'waste':
