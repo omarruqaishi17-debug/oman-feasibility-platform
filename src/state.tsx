@@ -5,7 +5,7 @@ import { newSpec, type ProjectSpec, type ValueOverride } from './engine/builder'
 import { analyse, type FullAnalysis } from './engine/engineering';
 import { setLang as setI18nLang, type Lang } from './lib/i18n';
 import { getPref, setPref, store, type StorageMode } from './lib/storage';
-import { SHOWCASE_ID, showcaseAmmonia } from './data/showcase';
+import { showcaseAmmonia } from './data/showcase';
 
 export type PageId =
   | 'home' | 'guide' | 'assistant' | 'dashboard' | 'market' | 'technical' | 'pfd' | 'layout' | 'locations' | 'renewable'
@@ -99,10 +99,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Seed the showcase project once per browser so it is always available under Saved projects.
     store.ready
       .then(async () => {
-        if (!getPref<boolean>('showcaseSeeded.v2', false)) {
-          const list = await store.list();
-          if (!list.some((p) => p.id === SHOWCASE_ID)) await store.save(showcaseAmmonia());
-          setPref('showcaseSeeded.v2', true);
+        // v3 (7 Dec 2026): the case was corrected to realistic inputs, so the old seeded copy is replaced.
+        if (!getPref<boolean>('showcaseSeeded.v3', false)) {
+          await store.save(showcaseAmmonia());
+          setPref('showcaseSeeded.v3', true);
         }
         if (!getPref<boolean>('validationSeeded.v2', false)) {
           const list = await store.list();

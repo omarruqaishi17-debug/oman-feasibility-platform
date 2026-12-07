@@ -26,6 +26,6 @@ test('a priced by-product is counted and adds to revenue and NPV', () => {
 
 test('the showcase result is unchanged by the by-product assessment', () => {
   const a = analyse(showcaseAmmonia(), 10);
-  expect(a.decision.cls).toBe('Feasible');
+  expect(a.decision.cls).toBe('Currently not feasible');
   expect(assessByProducts(a.result.inputs).totalNpvAdded).toBe(0);
 });

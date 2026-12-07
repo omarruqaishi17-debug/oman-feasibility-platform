@@ -1174,6 +1174,39 @@
    "kind": "news",
    "retrievedInBuild": false,
    "notes": "Headline reports a solar plant at the Barka 5 IWP (seen in search results; page not re-retrieved)."
+  },
+  {
+   "id": "aea_h2global_seci_2025",
+   "title": "Renewable ammonia price discoveries: a closer look at the H2Global and SECI auctions (Fertiglobe FOB bid EUR 811/t + EUR 189/t transport/duties; SECI ≈ USD 591–641/t delivered)",
+   "publisher": "Ammonia Energy Association",
+   "url": "https://ammoniaenergy.org/articles/renewable-ammonia-price-discoveries-a-closer-look-at-the-h2global-and-seci-auctions",
+   "published": "2025-08-06",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Intro also quotes a EUR 1,153/t delivery price that does not reconcile with FOB 811 + 189; BMWK headline is EUR 1,000/t delivered. H2Global is a CfD: the bid price excludes subsidies, the intermediary covers the gap."
+  },
+  {
+   "id": "acwa_neom_fc",
+   "title": "NEOM Green Hydrogen Company completes financial close at a total investment value of USD 8.4 billion (up to 4 GW solar and wind, up to 600 t/d hydrogen as green ammonia)",
+   "publisher": "ACWA Power",
+   "url": "https://acwapower.com/en/media-center/latest-news/neom-green-hydrogen-company-completes-financial-close-at-a-total-investment-value-of-usd-84-billion-in-the-world-s-largest-carbon-free-green-hydrogen-plant/",
+   "published": "2023-05-22",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "USD 6.1 bn non-recourse debt, 23 lenders; Air Products EPC USD 6.7 bn and 30-year offtake."
+  },
+  {
+   "id": "masdar_rtc_2026",
+   "title": "Masdar reaches financial close for world-first USD 6.1 billion gigascale 24/7 clean energy project (5.2 GW PV + 19 GWh BESS, 1 GW continuous)",
+   "publisher": "Masdar",
+   "url": "https://masdar.ae/en/news/newsroom/masdar-reaches-financial-close-world-first-gigascale-clean-energy-project",
+   "published": "2026-07-13",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "No tariff published (PV Tech, 14 Jul 2026: no formal offtake announced). Platform derives a capital charge of ≈ USD 65/MWh at CRF(8%, 25 y)."
   }
  ]
 }

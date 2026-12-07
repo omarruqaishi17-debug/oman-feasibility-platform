@@ -13,7 +13,7 @@ export function decisionTone(cls: string): 'good' | 'warn' | 'bad' | 'info' {
   return cls.startsWith('Highly') || cls === 'Feasible' ? 'good' : cls.startsWith('Conditionally') ? 'warn' : cls.startsWith('Currently') ? 'bad' : 'info';
 }
 
-const short = (v: number) => (Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(2)} B` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)} M` : omr(v));
+const short = (v: number) => (Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(2)} B` : Math.abs(v) >= 1e8 ? `${(v / 1e6).toFixed(0)} M` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)} M` : omr(v));
 
 export function DecisionCard() {
   const { analysis } = useProject();

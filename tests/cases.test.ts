@@ -35,16 +35,19 @@ test('7 course cases reproduce their documented verdicts', () => {
   if (process.env.CASES_OUT) writeFileSync(process.env.CASES_OUT, rows.map((r) => `| ${r} |`).join('\n') + '\n');
 });
 
-test('showcase: 400 kt/yr green ammonia in Duqm is feasible with its two cited customer choices', async () => {
-  const { showcaseAmmonia } = await import('../src/data/showcase');
+test('showcase: realistic 400 kt/yr green ammonia in Duqm is not feasible today (cited FOB price, firm power, full equipment cost)', async () => {
+  const { showcaseAmmonia, rtcCapitalChargeUsdPerMwh } = await import('../src/data/showcase');
   const s = showcaseAmmonia();
   const a = analyse(s, 300);
   expect(s.capacity).toBe(400000);
   expect(s.locationId).toBe('duqm');
-  expect(Object.keys(s.overrides).sort()).toEqual(['equipmentCost', 'price']);
-  expect(a.result.kpis.npv).toBeGreaterThan(0);
-  expect(['Feasible', 'Highly feasible']).toContain(a.decision.cls);
-  // Without the two choices the same plant is not feasible – the assumptions carry the result.
-  const plain = analyse({ ...s, overrides: {} }, 300);
-  expect(plain.result.kpis.npv).toBeLessThan(0);
+  expect(Object.keys(s.overrides).sort()).toEqual(['electricityPrice', 'price']);
+  expect(s.overrides.price!.value).toBe(343); // EUR 811/t FOB × 1.0989 × 0.3845
+  // Masdar RTC capital charge ≈ USD 65/MWh ≈ 25 bz/kWh, the value used for firm power.
+  expect(rtcCapitalChargeUsdPerMwh()).toBeGreaterThan(64);
+  expect(rtcCapitalChargeUsdPerMwh()).toBeLessThan(66.5);
+  expect(a.result.kpis.npv).toBeLessThan(0);
+  expect(a.decision.cls).toBe('Currently not feasible');
+  // The minimum selling price sits above the cited FOB price (≈ USD 1,270/t).
+  expect(a.result.kpis.msp!).toBeGreaterThan(s.overrides.price!.value);
 });
