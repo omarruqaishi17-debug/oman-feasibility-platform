@@ -41,3 +41,20 @@ describe('validation against published cases', () => {
     expect(three.built.prov.equipmentCost.note).toMatch(/3 parallel trains/);
   });
 });
+
+describe('validation cases as saved projects', () => {
+  it('each case becomes a saved project with a stable id, its capacity and the published figures in its notes', async () => {
+    const { validationProjects } = await import('../src/engine/validation');
+    const ps = validationProjects();
+    expect(ps).toHaveLength(VALIDATION_CASES.length);
+    expect(new Set(ps.map((p) => p.id)).size).toBe(ps.length);
+    ps.forEach((p, i) => {
+      const c = VALIDATION_CASES[i];
+      expect(p.id).toBe(`validation_${c.id}`);
+      expect(p.capacity).toBe(c.capacity);
+      expect(p.locationId).toBe(c.locationId);
+      expect(p.notes).toMatch(/published/);
+      expect(Number.isFinite(analyse(p, 0).result.kpis.npv)).toBe(true);
+    });
+  });
+});

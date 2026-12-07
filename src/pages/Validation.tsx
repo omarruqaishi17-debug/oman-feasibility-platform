@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { source } from '../data/db';
 import { useApp } from '../state';
-import { VALIDATION_CASES, caseSpec, runValidationCase, type CaseResult, type CaseStatus } from '../engine/validation';
+import { VALIDATION_CASES, caseProjectId, caseSpec, runValidationCase, type CaseResult, type CaseStatus } from '../engine/validation';
 import { Note, PageHead, Panel } from '../ui/components';
 
 const STATUS: Record<CaseStatus, { label: string; tone: string; hint: string }> = {
@@ -31,7 +31,8 @@ function DiffStrip({ diff, band, status }: { diff: number | null; band: number; 
 }
 
 export default function Validation() {
-  const { setSpec, go, dbVersions } = useApp();
+  const { setSpec, go, dbVersions, projects } = useApp();
+  const openCase = (c: (typeof VALIDATION_CASES)[number]) => { const saved = projects.find((p) => p.id === caseProjectId(c)); setSpec(saved ?? caseSpec(c)); go('dashboard'); };
   const results: CaseResult[] = useMemo(() => VALIDATION_CASES.map((c) => runValidationCase(c)), [dbVersions]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = results.flatMap((r) => r.rows);
   const n = (s: CaseStatus) => rows.filter((x) => x.status === s).length;
@@ -39,7 +40,7 @@ export default function Validation() {
     <div className="page">
       <PageHead
         title="Checked against real projects"
-        desc="Each case below is a real plant or a published benchmark. The platform runs it live, with the same engine and Omani data you use, and compares its answer with the published figure. Nothing is tuned to hit the benchmark."
+        desc="Each case below is a real plant or a published benchmark. The platform runs it live, with the same engine and Omani data you use, and compares its answer with the published figure. Nothing is tuned to hit the benchmark. Every case is also kept under Saved projects (“Check case – …”), so you can open it, change any parameter and present it."
       />
       <div className="val-hero">
         <div className="val-score">
@@ -59,7 +60,7 @@ export default function Validation() {
             key={c.id}
             title={c.title}
             sub={<>{c.kind} · {c.where} · {c.year} · {c.capacityText}</>}
-            actions={<button className="btn sm" onClick={() => { setSpec(caseSpec(c)); go('dashboard'); }}>Open as project</button>}
+            actions={<button className="btn sm" onClick={() => openCase(c)}>Open saved case</button>}
           >
             {rs.map(({ m, value, diff, status }) => (
               <div className="val-row" key={m.label}>

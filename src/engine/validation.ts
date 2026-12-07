@@ -106,9 +106,23 @@ export interface CaseResult {
 }
 
 /** The project the case is run as – the same spec a user gets by choosing this archetype, site and capacity. */
+export const caseProjectId = (c: ValidationCase) => `validation_${c.id}`;
+
 export function caseSpec(c: ValidationCase) {
-  return newSpec({ idea: c.title, templateId: c.templateId, name: `Validation – ${c.title}`, capacity: c.capacity, budget: null, locationId: c.locationId, dbVersion: DB_VERSION });
+  const at = '2026-12-07T00:00:00.000Z';
+  const s = newSpec({ idea: `${c.title} – ${c.capacityText}`, templateId: c.templateId, name: `Check case – ${c.title}`, capacity: c.capacity, budget: null, locationId: c.locationId, dbVersion: DB_VERSION });
+  const pub = c.metrics.map((m) => `${m.label}: published ${m.published.toLocaleString('en-US')} ${m.unit} (${m.publishedText}).`).join(' ');
+  return {
+    ...s,
+    id: caseProjectId(c),
+    createdAt: at,
+    updatedAt: at,
+    notes: `Validation case (${c.kind}, ${c.where}, ${c.year}), entered at the real plant's capacity: ${c.capacityText}. ${pub} Compare on the page “Checked against real projects”. All other inputs are database defaults and can be changed.`,
+  };
 }
+
+/** Saved-project copies of every case, seeded once per browser like the showcase. */
+export const validationProjects = () => VALIDATION_CASES.map(caseSpec);
 
 export function runValidationCase(c: ValidationCase, mcRuns = 0): CaseResult {
   const a = analyse(caseSpec(c), mcRuns);

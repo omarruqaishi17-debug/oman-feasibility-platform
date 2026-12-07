@@ -99,10 +99,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Seed the showcase project once per browser so it is always available under Saved projects.
     store.ready
       .then(async () => {
-        if (getPref<boolean>('showcaseSeeded', false)) return;
-        const list = await store.list();
-        if (!list.some((p) => p.id === SHOWCASE_ID)) await store.save(showcaseAmmonia());
-        setPref('showcaseSeeded', true);
+        if (!getPref<boolean>('showcaseSeeded', false)) {
+          const list = await store.list();
+          if (!list.some((p) => p.id === SHOWCASE_ID)) await store.save(showcaseAmmonia());
+          setPref('showcaseSeeded', true);
+        }
+        if (!getPref<boolean>('validationSeeded', false)) {
+          const list = await store.list();
+          const { validationProjects } = await import('./engine/validation');
+          for (const p of validationProjects()) if (!list.some((x) => x.id === p.id)) await store.save(p);
+          setPref('validationSeeded', true);
+        }
       })
       .catch(() => {})
       .then(() => refreshProjects())
