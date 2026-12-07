@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.07b",
+ "dbVersion": "2026.12.07c",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -2711,6 +2711,52 @@
    "confidence": "high",
    "verified": "2026-12-07",
    "category": "renewable"
+  },
+  {
+   "id": "commodity.methanol_me",
+   "label": "Methanol (Middle East spot, May 2026)",
+   "value": 373,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "intratec_methanol_2026"
+   ],
+   "category": "commodity",
+   "confidence": "medium",
+   "verified": "2026-12-07",
+   "effective": "2026-05-31",
+   "notes": "Intratec monthly price page. Methanol is volatile: Methanex Asia posted USD 360/t (Jan 2026) and 740/t (Apr 2026). Convert with the OMR peg."
+  },
+  {
+   "id": "commodity.alumina",
+   "label": "Alumina (FOB Western Australia, trade 26 Oct 2026)",
+   "value": 394.5,
+   "unit": "USD/t",
+   "cls": "market",
+   "sources": [
+    "smm_alumina_2026"
+   ],
+   "category": "commodity",
+   "confidence": "medium",
+   "verified": "2026-12-07",
+   "effective": "2026-10-26",
+   "notes": "Single reported trade of 30,000 t for November shipment (SMM). Freight to Oman not included."
+  },
+  {
+   "id": "market.cement_oman",
+   "label": "Cement average realised price, Oman Cement Company (2025)",
+   "value": 20.3,
+   "unit": "OMR/t",
+   "cls": "market",
+   "sources": [
+    "stockanalysis_occ",
+    "cemnet_occ_2025"
+   ],
+   "category": "market",
+   "confidence": "medium",
+   "verified": "2026-12-07",
+   "effective": "2025-12-31",
+   "notes": "Derived: 2025 revenue OMR 69.85 M ÷ 3.45 Mt sold (3.39 Mt cement + 0.06 Mt clinker). Mix of bagged/bulk and ex-works/delivered."
   }
  ]
 }

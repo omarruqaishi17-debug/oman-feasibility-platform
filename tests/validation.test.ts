@@ -20,6 +20,7 @@ const expected: Record<string, string[]> = {
   salalah_mills: ['explained'],
   pdo_uoc: ['match'],
   lng_oies: ['match'],
+  omifco: ['close'],
 };
 
 describe('validation against published cases', () => {

@@ -13,7 +13,7 @@
   },
   {
    "id": "pwc_cit",
-   "title": "Oman – Corporate – Taxes on corporate income",
+   "title": "Oman \u2013 Corporate \u2013 Taxes on corporate income",
    "publisher": "PwC Worldwide Tax Summaries",
    "url": "https://taxsummaries.pwc.com/oman/corporate/taxes-on-corporate-income",
    "published": "2026-07-07",
@@ -23,7 +23,7 @@
   },
   {
    "id": "pwc_ded",
-   "title": "Oman – Corporate – Deductions (tax depreciation)",
+   "title": "Oman \u2013 Corporate \u2013 Deductions (tax depreciation)",
    "publisher": "PwC Worldwide Tax Summaries",
    "url": "https://taxsummaries.pwc.com/oman/corporate/deductions",
    "published": "2026-07-07",
@@ -33,7 +33,7 @@
   },
   {
    "id": "pwc_other",
-   "title": "Oman – Corporate – Other taxes (VAT, customs, excise)",
+   "title": "Oman \u2013 Corporate \u2013 Other taxes (VAT, customs, excise)",
    "publisher": "PwC Worldwide Tax Summaries",
    "url": "https://taxsummaries.pwc.com/oman/corporate/other-taxes",
    "published": "2026-07-07",
@@ -63,7 +63,7 @@
   },
   {
    "id": "tradegov_tariffs",
-   "title": "Oman Country Commercial Guide – Import Tariffs",
+   "title": "Oman Country Commercial Guide \u2013 Import Tariffs",
    "publisher": "U.S. International Trade Administration",
    "url": "https://www.trade.gov/country-commercial-guides/oman-import-tariffs",
    "published": "2025-12-18",
@@ -94,7 +94,7 @@
   },
   {
    "id": "apsr_tariffs",
-   "title": "Authority for Public Services Regulation – Tariffs (primary source for electricity/CRT)",
+   "title": "Authority for Public Services Regulation \u2013 Tariffs (primary source for electricity/CRT)",
    "publisher": "APSR",
    "url": "https://apsr.om/en/tariffs",
    "retrieved": "2026-12-03",
@@ -114,7 +114,7 @@
   },
   {
    "id": "tot_water_2020",
-   "title": "Drinking water supply tariff rules changed in Oman (PSRA decision, 2021–2024 path)",
+   "title": "Drinking water supply tariff rules changed in Oman (PSRA decision, 2021\u20132024 path)",
    "publisher": "Times of Oman",
    "url": "https://timesofoman.com/article/96309-drinking-water-supply-tariff-rules-changed-in-oman",
    "published": "2020-12-20",
@@ -135,7 +135,7 @@
   },
   {
    "id": "sfz_utilities",
-   "title": "Utilities – Salalah Free Zone",
+   "title": "Utilities \u2013 Salalah Free Zone",
    "publisher": "Salalah Free Zone Co.",
    "url": "https://sfzco.com/utilities",
    "retrieved": "2026-12-03",
@@ -144,7 +144,7 @@
   },
   {
    "id": "opaz_faq",
-   "title": "OPAZ – Frequently asked questions",
+   "title": "OPAZ \u2013 Frequently asked questions",
    "publisher": "Public Authority for Special Economic Zones and Free Zones",
    "url": "https://www.opaz.gov.om/en/support/faq",
    "retrieved": "2026-12-03",
@@ -153,7 +153,7 @@
   },
   {
    "id": "opaz_duqm",
-   "title": "Special Economic Zone at Duqm – incentives",
+   "title": "Special Economic Zone at Duqm \u2013 incentives",
    "publisher": "OPAZ",
    "url": "https://www.opaz.gov.om/en/zones/special-economic-zone-at-duqm",
    "retrieved": "2026-12-03",
@@ -162,7 +162,7 @@
   },
   {
    "id": "opaz_sohar",
-   "title": "Sohar Free Zone – incentives",
+   "title": "Sohar Free Zone \u2013 incentives",
    "publisher": "OPAZ",
    "url": "https://www.opaz.gov.om/en/zones/sohar-free-zone",
    "retrieved": "2026-12-03",
@@ -171,7 +171,7 @@
   },
   {
    "id": "opaz_salalah",
-   "title": "Salalah Free Zone – incentives",
+   "title": "Salalah Free Zone \u2013 incentives",
    "publisher": "OPAZ",
    "url": "https://www.opaz.gov.om/en/zones/salalah-free-zone",
    "retrieved": "2026-12-03",
@@ -180,7 +180,7 @@
   },
   {
    "id": "opaz_mazunah",
-   "title": "Al Mazunah Free Zone – incentives",
+   "title": "Al Mazunah Free Zone \u2013 incentives",
    "publisher": "OPAZ",
    "url": "https://www.opaz.gov.om/en/zones/al-mazunah-free-zone",
    "retrieved": "2026-12-03",
@@ -198,7 +198,7 @@
   },
   {
    "id": "opaz_madayn",
-   "title": "Industrial Estates (Madayn) – incentives and land lease",
+   "title": "Industrial Estates (Madayn) \u2013 incentives and land lease",
    "publisher": "OPAZ",
    "url": "https://www.opaz.gov.om/en/zones/industrial-estates-madayn",
    "retrieved": "2026-12-03",
@@ -238,7 +238,7 @@
   },
   {
    "id": "yalla_fuel_nov2026",
-   "title": "Fuel Prices in Oman – November 2026 Update",
+   "title": "Fuel Prices in Oman \u2013 November 2026 Update",
    "publisher": "YallaMotor",
    "url": "https://www.yallamotor.com/news/fuel-prices-oman-november-2026-en-55835",
    "published": "2026-11-01",
@@ -285,7 +285,7 @@
    "retrieved": "2026-12-03",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "Last published official schedule found: USD 3/MMBtu by 2015. No 2024–2026 public tariff was found; industrial gas is negotiated with IGC/MEM."
+   "notes": "Last published official schedule found: USD 3/MMBtu by 2015. No 2024\u20132026 public tariff was found; industrial gas is negotiated with IGC/MEM."
   },
   {
    "id": "marzouk2021",
@@ -299,7 +299,7 @@
   },
   {
    "id": "opwp_solar2012",
-   "title": "Solar Energy – Solar Data Collection (site-selection insolation ratings, Manah/Adam stations)",
+   "title": "Solar Energy \u2013 Solar Data Collection (site-selection insolation ratings, Manah/Adam stations)",
    "publisher": "OPWP",
    "url": "https://omanpwp.om/PDF/Solar%20Data%20Webpack%20v8%20clean.pdf",
    "published": "2012-02-25",
@@ -397,7 +397,7 @@
    "retrieved": "2026-12-04",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "Annual increment on 1 January, by performance rating: excellent 5%, very good 4%, good 3%, acceptable 2%, weak 0% of basic salary; ≥6 months' service; Omanis in the private sector only."
+   "notes": "Annual increment on 1 January, by performance rating: excellent 5%, very good 4%, good 3%, acceptable 2%, weak 0% of basic salary; \u22656 months' service; Omanis in the private sector only."
   },
   {
    "id": "observer_ncsi_wages_2026",
@@ -408,18 +408,18 @@
    "retrieved": "2026-12-04",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "374,903 insured Omanis in the private sector (2025); 42.4% earn RO 325–<400 basic; 66.5% earn below RO 600. Lowest band starts at RO 325."
+   "notes": "374,903 insured Omanis in the private sector (2025); 42.4% earn RO 325\u2013<400 basic; 66.5% earn below RO 600. Lowest band starts at RO 325."
   },
   {
    "id": "observer_omifco_gas_2026",
-   "title": "Gas deal emerges as key test of OMIFCO's IPO story (IGC–OMIFCO gas supply agreement terms)",
+   "title": "Gas deal emerges as key test of OMIFCO's IPO story (IGC\u2013OMIFCO gas supply agreement terms)",
    "publisher": "Oman Observer",
    "url": "https://www.omanobserver.om/article/1191125/business/economy/gas-deal-emerges-as-key-test-of-omifcos-ipo-story",
    "published": "2026-06-12",
    "retrieved": "2026-12-04",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "Agreement signed Sept 2025, effective 15 July 2025 to 2035: base gas price USD 5.25/MMBtu (GHV), +3%/yr compounded → USD 5.41/MMBtu in 2026; feasibility study for a new train assumes USD 7.1/MMBtu. Company-specific contract, the latest disclosed industrial gas price in Oman."
+   "notes": "Agreement signed Sept 2025, effective 15 July 2025 to 2035: base gas price USD 5.25/MMBtu (GHV), +3%/yr compounded \u2192 USD 5.41/MMBtu in 2026; feasibility study for a new train assumes USD 7.1/MMBtu. Company-specific contract, the latest disclosed industrial gas price in Oman."
   },
   {
    "id": "observer_igc_pricing_2026",
@@ -455,7 +455,7 @@
   },
   {
    "id": "iea_cn_electrolysers",
-   "title": "What explains the cost advantage of Chinese electrolysers? (alkaline CAPEX USD 500–1,100/kW in China vs USD 1,900–2,500/kW elsewhere, 2025)",
+   "title": "What explains the cost advantage of Chinese electrolysers? (alkaline CAPEX USD 500\u20131,100/kW in China vs USD 1,900\u20132,500/kW elsewhere, 2025)",
    "publisher": "IEA",
    "url": "https://www.iea.org/commentaries/what-explains-the-cost-advantage-of-chinese-electrolysers",
    "published": "2026",
@@ -485,7 +485,7 @@
   },
   {
    "id": "pwc_ind_other",
-   "title": "Oman – Individual – Other taxes (social security contributions)",
+   "title": "Oman \u2013 Individual \u2013 Other taxes (social security contributions)",
    "publisher": "PwC Worldwide Tax Summaries",
    "url": "https://taxsummaries.pwc.com/oman/individual/other-taxes",
    "published": "2026-07-07",
@@ -623,7 +623,7 @@
    "retrieved": "2026-12-05",
    "kind": "peer_reviewed",
    "retrievedInBuild": true,
-   "notes": "Industrial oxygen 0.08–0.10 EUR/kg (Swedish market, recent years); 8 kg O2 per kg H2; liquid-oxygen trucking viable up to ~200–300 km; buyers: steel, wastewater, aquaculture, medical (higher purity)."
+   "notes": "Industrial oxygen 0.08\u20130.10 EUR/kg (Swedish market, recent years); 8 kg O2 per kg H2; liquid-oxygen trucking viable up to ~200\u2013300 km; buyers: steel, wastewater, aquaculture, medical (higher purity)."
   },
   {
    "id": "irena_o2_byproduct",
@@ -649,7 +649,7 @@
    "retrieved": "2026-12-05",
    "retrievedInBuild": true,
    "id": "wb_pink_2026_10",
-   "title": "World Bank Commodity Price Data (The Pink Sheet), October 2026 edition – September 2026 monthly averages",
+   "title": "World Bank Commodity Price Data (The Pink Sheet), October 2026 edition \u2013 September 2026 monthly averages",
    "publisher": "World Bank",
    "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf",
    "published": "2026-10-02",
@@ -665,13 +665,13 @@
    "url": "https://www.omanobserver.om/article/1196345/business/markets/cbo-raises-repo-rate-to-45-in-first-increase-since-july-2023",
    "published": "2026-09-17",
    "kind": "news_of_official",
-   "notes": "Repo rate 4.5% effective 17 Sep 2026 (4.25% since 11 Dec 2025). Oman CPI 3.4% y/y in August 2026; Jan–Aug 2026 average 2.9% (NCSI)."
+   "notes": "Repo rate 4.5% effective 17 Sep 2026 (4.25% since 11 Dec 2025). Oman CPI 3.4% y/y in August 2026; Jan\u2013Aug 2026 average 2.9% (NCSI)."
   },
   {
    "retrieved": "2026-12-05",
    "retrievedInBuild": true,
    "id": "investoman_why",
-   "title": "Why Oman – investment incentives",
+   "title": "Why Oman \u2013 investment incentives",
    "publisher": "Invest Oman (Ministry of Commerce, Industry and Investment Promotion)",
    "url": "https://investoman.om/why-oman",
    "kind": "official",
@@ -681,7 +681,7 @@
    "retrieved": "2026-12-05",
    "retrievedInBuild": true,
    "id": "issa_oman_2024",
-   "title": "Social Security Country Profile – Oman (policies as of 1 January 2024)",
+   "title": "Social Security Country Profile \u2013 Oman (policies as of 1 January 2024)",
    "publisher": "International Social Security Association (ISSA)",
    "url": "https://www.issa.int/sites/default/files/documents/2025-10/Oman.pdf",
    "published": "2025-10-01",
@@ -703,7 +703,7 @@
    "retrieved": "2026-12-05",
    "retrievedInBuild": true,
    "id": "yalla_fuel_dec2026",
-   "title": "Fuel Prices in Oman – December 2026 Update",
+   "title": "Fuel Prices in Oman \u2013 December 2026 Update",
    "publisher": "YallaMotor",
    "url": "https://www.yallamotor.com/news/fuel-prices-oman-december-2026-en-55975",
    "published": "2026-11-30",
@@ -711,7 +711,7 @@
   },
   {
    "id": "pwc_cit_petroleum",
-   "title": "Oman – Corporate – Taxes on corporate income (petroleum income)",
+   "title": "Oman \u2013 Corporate \u2013 Taxes on corporate income (petroleum income)",
    "publisher": "PwC Worldwide Tax Summaries",
    "url": "https://taxsummaries.pwc.com/oman/corporate/taxes-on-corporate-income",
    "published": "2026-07-07",
@@ -741,7 +741,7 @@
   },
   {
    "id": "observer_pdo_2024",
-   "title": "PDO’s contribution climbs to $22.5 billion in 2024",
+   "title": "PDO\u2019s contribution climbs to $22.5 billion in 2024",
    "publisher": "Oman Observer",
    "url": "https://www.omanobserver.om/article/1173469/business/energy/pdos-contribution-climbs-to-225-billion-in-2024",
    "published": "2025-07-14",
@@ -751,7 +751,7 @@
   },
   {
    "id": "usitc_oman_oilgas",
-   "title": "Oman – Oil and Gas (Country Commercial Guide)",
+   "title": "Oman \u2013 Oil and Gas (Country Commercial Guide)",
    "publisher": "U.S. International Trade Administration",
    "url": "https://www.trade.gov/country-commercial-guides/oman-oil-gas",
    "published": "2025-12-18",
@@ -761,9 +761,9 @@
   },
   {
    "id": "oies_lng_cost_2018",
-   "title": "LNG Plant Cost Reduction 2014–18 (NG 137)",
+   "title": "LNG Plant Cost Reduction 2014\u201318 (NG 137)",
    "publisher": "Oxford Institute for Energy Studies",
-   "url": "https://www.oxfordenergy.org/wpcms/wp-content/uploads/2018/10/LNG-Plant-Cost-Reduction-2014–18-NG137.pdf",
+   "url": "https://www.oxfordenergy.org/wpcms/wp-content/uploads/2018/10/LNG-Plant-Cost-Reduction-2014\u201318-NG137.pdf",
    "published": "2018-10-01",
    "retrieved": "2026-12-05",
    "kind": "academic_dataset",
@@ -771,7 +771,7 @@
   },
   {
    "id": "gecf_liquefaction_2026",
-   "title": "Marginal cost of liquefaction – Expert Commentary",
+   "title": "Marginal cost of liquefaction \u2013 Expert Commentary",
    "publisher": "Gas Exporting Countries Forum (GECF)",
    "url": "https://www.gecf.org/Portals/0/xBlog/uploads/2026/5/7/2026-05-04MarginalcostliquefactionECFINAL.pdf",
    "published": "2026-05-04",
@@ -781,7 +781,7 @@
   },
   {
    "id": "intratec_nh3_2026",
-   "title": "Ammonia Price – Current & Forecasts (fob Middle East)",
+   "title": "Ammonia Price \u2013 Current & Forecasts (fob Middle East)",
    "publisher": "Intratec",
    "url": "https://www.intratec.us/solutions/primary-commodity-prices/commodity/ammonia-prices",
    "published": "2026-12-03",
@@ -791,7 +791,7 @@
   },
   {
    "id": "intratec_pp_2026",
-   "title": "Polypropylene Price – Current & Forecasts (Raffia, Middle East)",
+   "title": "Polypropylene Price \u2013 Current & Forecasts (Raffia, Middle East)",
    "publisher": "Intratec",
    "url": "https://www.intratec.us/solutions/primary-commodity-prices/commodity/polypropylene-prices",
    "published": "2026-12-03",
@@ -811,7 +811,7 @@
   },
   {
    "id": "observer_mazoon_2026",
-   "title": "Mazoon Dairy strengthens Oman’s food security drive",
+   "title": "Mazoon Dairy strengthens Oman\u2019s food security drive",
    "publisher": "Oman Observer",
    "url": "https://www.omanobserver.om/article/1191905/business/economy/mazoon-dairy-strengthens-omans-food-security-drive",
    "published": "2026-06-27",
@@ -841,7 +841,7 @@
   },
   {
    "id": "madayn_sohar_ic",
-   "title": "Suhar Industrial City – industrial annual rent",
+   "title": "Suhar Industrial City \u2013 industrial annual rent",
    "publisher": "Madayn (Public Establishment for Industrial Estates)",
    "url": "https://madayn.om/suhar-industrial-city/",
    "published": "2026-04-27",
@@ -871,7 +871,7 @@
   },
   {
    "id": "cavendish_zones_2025",
-   "title": "Building the Future: The Role of Special Zones in Achieving Oman’s Vision 2040",
+   "title": "Building the Future: The Role of Special Zones in Achieving Oman\u2019s Vision 2040",
    "publisher": "Cavendish Maxwell",
    "url": "https://cavendishmaxwell.com/insights/opinion/building-the-future-the-role-of-special-zones-in-achieving-omans-vision-2040",
    "published": "2025-05-01",
@@ -881,7 +881,7 @@
   },
   {
    "id": "pwp_bst_dhofar_2026",
-   "title": "Bulk Supply Tariff for desalinated water – Dhofar network, 2026",
+   "title": "Bulk Supply Tariff for desalinated water \u2013 Dhofar network, 2026",
    "publisher": "Oman Power and Water Procurement Co. (Nama PWP)",
    "url": "https://omanpwp.om/storage/files/1/bst-water/6978a465b70ca.pdf",
    "published": "2026-01-01",
@@ -920,7 +920,7 @@
    "retrieved": "2026-12-06",
    "kind": "international_agency",
    "retrievedInBuild": true,
-   "notes": "Table 1.2: Natural gas NCV 48.0 TJ/Gg (46.5–50.4); LPG 47.3 (44.8–52.2). Section 1.4.1.2: for natural gas the NCV is about 10% less than the GCV. Read via an automated text extract; table values match the published defaults."
+   "notes": "Table 1.2: Natural gas NCV 48.0 TJ/Gg (46.5\u201350.4); LPG 47.3 (44.8\u201352.2). Section 1.4.1.2: for natural gas the NCV is about 10% less than the GCV. Read via an automated text extract; table values match the published defaults."
   },
   {
    "id": "vinachem_sulphur_2026_11",
@@ -931,18 +931,18 @@
    "retrieved": "2026-12-06",
    "kind": "market_aggregator",
    "retrievedInBuild": true,
-   "notes": "\"Adnoc cut its October selling price by USD 70 to USD 890 per tonne.\" \"spot prices in the Middle East fell to USD 740-790 per tonne by mid-October\" (Kpler). CRU forecasts acid delivered to Chile could fall to USD 215/t from this year's record USD 451/t. Pre-conflict sulphur ≈ USD 500/t."
+   "notes": "\"Adnoc cut its October selling price by USD 70 to USD 890 per tonne.\" \"spot prices in the Middle East fell to USD 740-790 per tonne by mid-October\" (Kpler). CRU forecasts acid delivered to Chile could fall to USD 215/t from this year's record USD 451/t. Pre-conflict sulphur \u2248 USD 500/t."
   },
   {
    "id": "cru_sulphur_426",
-   "title": "Sulphur magazine No. 426 (Sept–Oct 2026) – sulphur and sulphuric acid price trends, late August 2026",
+   "title": "Sulphur magazine No. 426 (Sept\u2013Oct 2026) \u2013 sulphur and sulphuric acid price trends, late August 2026",
    "publisher": "CRU / BCInsight",
    "url": "https://www.bcinsight.crugroup.com/wp-content/uploads/sites/7/2026/09/Sulphur_426.pdf",
    "published": "2026-09-30",
    "retrieved": "2026-12-06",
    "kind": "market_aggregator",
    "retrievedInBuild": true,
-   "notes": "Middle East sulphur $865–900/t FOB (late Aug). Acid: European FOB $300–320/t; Japan/Korea FOB $310–320/t; North Africa CFR $330–350; India CFR $370–380; Chile CFR $370–390; Saudi Maaden purchase $340–350 CFR (unconfirmed)."
+   "notes": "Middle East sulphur $865\u2013900/t FOB (late Aug). Acid: European FOB $300\u2013320/t; Japan/Korea FOB $310\u2013320/t; North Africa CFR $330\u2013350; India CFR $370\u2013380; Chile CFR $370\u2013390; Saudi Maaden purchase $340\u2013350 CFR (unconfirmed)."
   },
   {
    "id": "icn_coromandel_2023",
@@ -964,11 +964,11 @@
    "retrieved": "2026-12-06",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "Three-line 15,150 t/d sulphuric acid plant with two 75 MW heat-recovery power plants; total contract value ≈ USD 764 million (EPC contract value, not total project cost)."
+   "notes": "Three-line 15,150 t/d sulphuric acid plant with two 75 MW heat-recovery power plants; total contract value \u2248 USD 764 million (EPC contract value, not total project cost)."
   },
   {
    "id": "eiri_wdg_6500",
-   "title": "Detailed Project Report on Sulphur 80% WDG and Sulphur 90% WDG powder (code 3539) – cost estimation",
+   "title": "Detailed Project Report on Sulphur 80% WDG and Sulphur 90% WDG powder (code 3539) \u2013 cost estimation",
    "publisher": "EIRI Project Consultants (Engineers India Research Institute), New Delhi",
    "url": "https://www.eiriindia.org/detailed-project-report-on-sulphur-wdg-powder-and-sulphur-wdg-powder",
    "published": "2026-01-01",
@@ -979,25 +979,25 @@
   },
   {
    "id": "eiri_wdg_100tpd",
-   "title": "Detailed Project Report on Sulphur 80% WDG powder – production rate 100 MT/day (EIRI/EDPR/4752)",
+   "title": "Detailed Project Report on Sulphur 80% WDG powder \u2013 production rate 100 MT/day (EIRI/EDPR/4752)",
    "publisher": "EIRI Project Consultants (via Slideshare)",
    "url": "https://www.slideshare.net/slideshow/detailed-project-report-on-sulphur-wdg-powder-production-rate-100-mt-day/283788862",
    "published": "2026-01-01",
    "retrieved": "2026-12-06",
    "kind": "recognized_advisor",
    "retrievedInBuild": true,
-   "notes": "100 t/day: land & building (10,000 m²) Rs 4.60 Cr; plant & machinery Rs 10.00 Cr; working capital 2 months Rs 12.58 Cr; TCI Rs 28.64 Cr; RoR 22%; break-even 71%. Other EIRI listings: 10 t/d P&M Rs 0.43 Cr; 15 t/d P&M Rs 2.43 Cr; 28 t/d P&M US$ 12.31 lakh."
+   "notes": "100 t/day: land & building (10,000 m\u00b2) Rs 4.60 Cr; plant & machinery Rs 10.00 Cr; working capital 2 months Rs 12.58 Cr; TCI Rs 28.64 Cr; RoR 22%; break-even 71%. Other EIRI listings: 10 t/d P&M Rs 0.43 Cr; 15 t/d P&M Rs 2.43 Cr; 28 t/d P&M US$ 12.31 lakh."
   },
   {
    "id": "aksh_wdg_plant",
-   "title": "Sulphur WDG plant – turnkey (250 to 3,000+ kg/h)",
+   "title": "Sulphur WDG plant \u2013 turnkey (250 to 3,000+ kg/h)",
    "publisher": "AKSH Engineering, Ahmedabad (equipment supplier)",
    "url": "https://www.akshengineering.com/product/sulphur-wdg",
    "published": "2026-01-01",
    "retrieved": "2026-12-06",
    "kind": "market_aggregator",
    "retrievedInBuild": true,
-   "notes": "\"Starting From ₹65,00,000\", ex-works Ahmedabad, GST extra, configuration-based. Process: dosing & premix → horizontal bead mill (2–5 µm) → spray-drying granulation tower → vibrating fluid-bed cooler & screens (fines/oversize recycled). SS304/316, flame-proof motors, explosion relief, optional N₂ blanketing. Suspensibility ≥ 80%."
+   "notes": "\"Starting From \u20b965,00,000\", ex-works Ahmedabad, GST extra, configuration-based. Process: dosing & premix \u2192 horizontal bead mill (2\u20135 \u00b5m) \u2192 spray-drying granulation tower \u2192 vibrating fluid-bed cooler & screens (fines/oversize recycled). SS304/316, flame-proof motors, explosion relief, optional N\u2082 blanketing. Suspensibility \u2265 80%."
   },
   {
    "id": "dailystar_aci_2008",
@@ -1012,14 +1012,14 @@
   },
   {
    "id": "kisanshop_thionutri",
-   "title": "Syngenta Thionutri fungicide – Sulphur 80% WG, 5 kg",
+   "title": "Syngenta Thionutri fungicide \u2013 Sulphur 80% WG, 5 kg",
    "publisher": "KisanShop (India agri-input retailer)",
    "url": "https://www.kisanshop.in/product/syngenta-thionutri-fungicide",
    "published": "2026-05-02",
    "retrieved": "2026-12-06",
    "kind": "market_aggregator",
    "retrievedInBuild": true,
-   "notes": "₹1,144 per 5 kg (list ₹1,329) retail incl. GST. BigHaat lists the 500 g pack at ₹144 (list ₹210)."
+   "notes": "\u20b91,144 per 5 kg (list \u20b91,329) retail incl. GST. BigHaat lists the 500 g pack at \u20b9144 (list \u20b9210)."
   },
   {
    "id": "armuro_thiovit",
@@ -1030,7 +1030,7 @@
    "retrieved": "2026-12-06",
    "kind": "market_aggregator",
    "retrievedInBuild": true,
-   "notes": "€5.34 per 1 kg; 800 g/kg sulphur; dose 3–5 kg/ha (vines 3 kg/ha). Microthiol Special WDG 1 kg €5.20."
+   "notes": "\u20ac5.34 per 1 kg; 800 g/kg sulphur; dose 3\u20135 kg/ha (vines 3 kg/ha). Microthiol Special WDG 1 kg \u20ac5.20."
   },
   {
    "id": "gov_om_pesticide_reg",
@@ -1046,7 +1046,7 @@
   {
    "id": "customs_pesticide_permit",
    "title": "Permit to import pesticides",
-   "publisher": "Royal Oman Police – Directorate General of Customs (Bayan)",
+   "publisher": "Royal Oman Police \u2013 Directorate General of Customs (Bayan)",
    "url": "https://customs.gov.om/en/business-services/permit/permit-to-import-pesticides",
    "published": "2026-01-01",
    "retrieved": "2026-12-06",
@@ -1089,7 +1089,7 @@
   },
   {
    "id": "acwa_ibri2",
-   "title": "Ibri 2 PV IPP – project page",
+   "title": "Ibri 2 PV IPP \u2013 project page",
    "publisher": "ACWA Power",
    "url": "https://acwapower.com/en/what-we-do/projects/ibri-2-pv-ipp/",
    "published": "2022-01-25",
@@ -1100,7 +1100,7 @@
   },
   {
    "id": "aiib_ibri2",
-   "title": "Oman Ibri II 500MW Solar PV Independent Power Plant Project – project summary",
+   "title": "Oman Ibri II 500MW Solar PV Independent Power Plant Project \u2013 project summary",
    "publisher": "Asian Infrastructure Investment Bank",
    "url": "https://www.aiib.org/en/projects/proposed/2020/_download/oman/Oman-Ibri-II-500MW-Solar-PV-Independent-Power-Plant-Project.pdf",
    "published": "2020-02-11",
@@ -1118,7 +1118,7 @@
    "retrieved": "2026-12-03",
    "kind": "peer_reviewed",
    "retrievedInBuild": true,
-   "notes": "Levelised cost of renewable ammonia across 63 countries USD 550–2,660/t; Middle East average ≈ USD 790/t (2022 USD)."
+   "notes": "Levelised cost of renewable ammonia across 63 countries USD 550\u20132,660/t; Middle East average \u2248 USD 790/t (2022 USD)."
   },
   {
    "id": "thenational_hassyan_2021",
@@ -1129,7 +1129,7 @@
    "retrieved": "2026-12-03",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "120 MIGD (≈ 545,000 m³/day) SWRO; record levelised tariff USD 0.277/m³."
+   "notes": "120 MIGD (\u2248 545,000 m\u00b3/day) SWRO; record levelised tariff USD 0.277/m\u00b3."
   },
   {
    "id": "sgp_barka5_2024",
@@ -1140,7 +1140,7 @@
    "retrieved": "2026-12-07",
    "kind": "news_of_official",
    "retrievedInBuild": true,
-   "notes": "Barka 5 IWP, Barka (South Al Batinah): 100,000 m³/day; \"The project cost approximately RO 52 million\" (headline USD 135 M, consistent at the peg); COD 22 June 2024."
+   "notes": "Barka 5 IWP, Barka (South Al Batinah): 100,000 m\u00b3/day; \"The project cost approximately RO 52 million\" (headline USD 135 M, consistent at the peg); COD 22 June 2024."
   },
   {
    "id": "zawya_salalah_mills_2015",
@@ -1155,7 +1155,7 @@
   },
   {
    "id": "tov_sohar_flour_2017",
-   "title": "Sohar Flour’s OMR15m project to start operation next year",
+   "title": "Sohar Flour\u2019s OMR15m project to start operation next year",
    "publisher": "Times of Oman (PressReader)",
    "url": "https://www.pressreader.com/oman/times-of-oman/20170510/281745564302636",
    "published": "2017-05-10",
@@ -1166,7 +1166,7 @@
   },
   {
    "id": "meed_barka5_solar",
-   "title": "Oman’s Barka 5 IWP solar plant begins full operations",
+   "title": "Oman\u2019s Barka 5 IWP solar plant begins full operations",
    "publisher": "MEED",
    "url": "https://guest.meed.com/?p=16374",
    "published": null,
@@ -1177,7 +1177,7 @@
   },
   {
    "id": "aea_h2global_seci_2025",
-   "title": "Renewable ammonia price discoveries: a closer look at the H2Global and SECI auctions (Fertiglobe FOB bid EUR 811/t + EUR 189/t transport/duties; SECI ≈ USD 591–641/t delivered)",
+   "title": "Renewable ammonia price discoveries: a closer look at the H2Global and SECI auctions (Fertiglobe FOB bid EUR 811/t + EUR 189/t transport/duties; SECI \u2248 USD 591\u2013641/t delivered)",
    "publisher": "Ammonia Energy Association",
    "url": "https://ammoniaenergy.org/articles/renewable-ammonia-price-discoveries-a-closer-look-at-the-h2global-and-seci-auctions",
    "published": "2025-08-06",
@@ -1206,11 +1206,11 @@
    "retrieved": "2026-12-07",
    "kind": "news",
    "retrievedInBuild": true,
-   "notes": "No tariff published (PV Tech, 14 Jul 2026: no formal offtake announced). Platform derives a capital charge of ≈ USD 65/MWh at CRF(8%, 25 y)."
+   "notes": "No tariff published (PV Tech, 14 Jul 2026: no formal offtake announced). Platform derives a capital charge of \u2248 USD 65/MWh at CRF(8%, 25 y)."
   },
   {
    "id": "aea_acme_electrolysers_2025",
-   "title": "Shuangliang, Sungrow to provide electrolysers for ACME’s Oman mega-project (alkaline units, phase 1 Duqm, 100,000 t/yr RFNBO ammonia, Yara offtake)",
+   "title": "Shuangliang, Sungrow to provide electrolysers for ACME\u2019s Oman mega-project (alkaline units, phase 1 Duqm, 100,000 t/yr RFNBO ammonia, Yara offtake)",
    "publisher": "Ammonia Energy Association",
    "url": "https://ammoniaenergy.org/articles/shuangliang-sungrow-to-provide-electrolysers-for-acmes-oman-mega-project",
    "published": "2025-02-19",
@@ -1242,7 +1242,7 @@
   },
   {
    "id": "pwc_sez_er_2026",
-   "title": "Oman issues Executive Regulation of the SEZ and Free Zones Law – tax provisions (Decision 81/2026 under RD 38/2025)",
+   "title": "Oman issues Executive Regulation of the SEZ and Free Zones Law \u2013 tax provisions (Decision 81/2026 under RD 38/2025)",
    "publisher": "PwC Middle East",
    "url": "https://www.pwc.com/m1/en/tax/documents/2026/oman-sez-executive-regulation-tax.pdf",
    "published": "2026-09",
@@ -1250,6 +1250,135 @@
    "kind": "recognized_advisor",
    "retrievedInBuild": true,
    "notes": "Official Gazette 1666 (20 Sep 2026), in force 21 Sep 2026. 10-year exemption, renewable twice for special-nature activities."
+  },
+  {
+   "id": "zawya_omifco_2006",
+   "title": "Oman: $1bn OMIFCO plant inaugurated in Sur",
+   "publisher": "Zawya",
+   "url": "https://www.zawya.com/en/business/oman-1bn-omifco-plant-inaugurated-in-sur-pn053sd7",
+   "published": "2006-01-29",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "USD 1 bn complex: 1.65 Mt/yr urea + 0.24 Mt/yr ammonia (2 trains), with power, cooling and jetty."
+  },
+  {
+   "id": "zawya_omifco_expansion",
+   "title": "OMIFCO mulls expansion of Sur plant with $1bln investment",
+   "publisher": "Zawya Projects",
+   "url": "https://www.zawya.com/en/projects/omifco-mulls-expansion-of-sur-plant-with-1bln-investment-x13nmxzc",
+   "published": "2024",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Third urea stream \u2248 1.3 Mt/yr, around USD 1 bn (planned, not built)."
+  },
+  {
+   "id": "zawya_sohar_al_2009",
+   "title": "$2.4bn Sohar Aluminium project set to form new global benchmark",
+   "publisher": "Zawya",
+   "url": "https://www.zawya.com/en/business/24bn-sohar-aluminium-project-set-to-form-new-global-benchmark-jd9eudl0",
+   "published": "2009",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "USD 2.4 bn, 360,000 t/yr. Whether the figure includes the captive power plant is not stated clearly."
+  },
+  {
+   "id": "bechtel_sohar",
+   "title": "Sohar Aluminium Smelter (project page)",
+   "publisher": "Bechtel",
+   "url": "https://www.bechtel.com/projects/sohar-aluminium-smelter/",
+   "published": "n.d.",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Lists 375,000 t/yr capacity."
+  },
+  {
+   "id": "zawya_salalah_meoh_2009",
+   "title": "Commissioning of $900m Salalah Methanol project gets under way",
+   "publisher": "Zawya",
+   "url": "https://www.zawya.com/en/business/commissioning-of-900m-salalah-methanol-project-gets-under-way-dyomfb2s",
+   "published": "2009",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "3,000 t/d; EPC \u2248 USD 720 M; headline USD 900 M incl. owner's costs; gas \u2248 4 MSm\u00b3/d."
+  },
+  {
+   "id": "globalcement_occ_2021",
+   "title": "Oman Cement Company announces investment in Rusayl cement plant's new line",
+   "publisher": "Global Cement",
+   "url": "https://globalcement.com/news/13780-oman-cement-company-announces-investment-in-rusayl-cement-plant-s-new-line",
+   "published": "2021",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "USD 300 M, 10,000 t/d clinker line (brownfield)."
+  },
+  {
+   "id": "observer_occ_line_2021",
+   "title": "Oman Cement unveils $300m expansion project",
+   "publisher": "Oman Observer",
+   "url": "https://www.omanobserver.om/article/1106826/business/economy/oman-cement-unveils-300m-expansion-project",
+   "published": "2021",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "cemnet_occ_2025",
+   "title": "Oman Cement reported stable operational performance in CY25",
+   "publisher": "CemNet (International Cement Review)",
+   "url": "https://www.cemnet.com/News/story/181069/oman-cement-reported-stable-operational-performance-in-cy25.html",
+   "published": "2026",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "2025 sales 3.39 Mt cement + clinker; capacity \u2248 3.6 Mt cement."
+  },
+  {
+   "id": "stockanalysis_occ",
+   "title": "Oman Cement Company (MSM: OCOI) financials",
+   "publisher": "StockAnalysis",
+   "url": "https://stockanalysis.com/quote/msm/OCOI/",
+   "published": "2026",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "2025 revenue OMR 69.85 M."
+  },
+  {
+   "id": "smm_alumina_2026",
+   "title": "30,000 mt alumina traded at $394.5/mt FOB WA for November shipment",
+   "publisher": "Shanghai Metals Market (SMM)",
+   "url": "https://news.metal.com/newscontent/104185495-30000-mt-alumina-traded-at-3945mt-fob-wa-for-november-shipment",
+   "published": "2026-10-26",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "intratec_methanol_2026",
+   "title": "Methanol prices (monthly, by region)",
+   "publisher": "Intratec",
+   "url": "https://www.intratec.us/solutions/primary-commodity-prices/commodity/methanol-prices",
+   "published": "2026-05",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "methanex_mar2026",
+   "title": "Methanex posted contract prices (price sheet, 31 Mar 2026)",
+   "publisher": "Methanex",
+   "url": "https://www.methanex.com/wp-content/uploads/Mx-Price-Sheet-March-31-2026.pdf",
+   "published": "2026-03-31",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Asia 740, China 590 USD/t for April 2026; Jan 2026 Asia 360, China 330 (Methanex pricing page)."
   }
  ]
 }

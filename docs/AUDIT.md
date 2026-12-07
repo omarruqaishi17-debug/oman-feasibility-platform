@@ -1,6 +1,6 @@
 # Calculation and data audit – 7 December 2026
 
-Scope: every formula in the financial model and every value in the database (DB 2026.12.07b, 180 datapoints, 121 sources).
+Scope: every formula in the financial model and every value in the database (DB 2026.12.07b, 180 datapoints, 121 sources). Update 7 Dec: DB 2026.12.07c adds 3 datapoints (methanol, alumina, Omani cement price) and 12 sources for the new heavy-industry archetypes – 183 datapoints, 133 sources.
 
 ## Formulas (checked by `tests/verify.test.ts` for the showcase and every archetype)
 

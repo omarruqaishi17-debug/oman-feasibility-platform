@@ -133,6 +133,13 @@ export const VALIDATION_CASES: ValidationCase[] = [
       { label: 'Liquefaction plant cost per tonne/yr', unit: 'USD/tpa', published: 1050, publishedText: 'Greenfield lean-gas LNG ≈ USD 1,050 per t/yr (OIES NG 137, 2018)', platform: (a) => a.result.kpis.fci / usd() / a.result.inputs.capacity, band: 0.3, why: 'Costs differ by site and scope (jetty, storage, upstream gas treatment).' },
     ],
   },
+  {
+    id: 'omifco', title: 'OMIFCO ammonia–urea complex (2 trains)', kind: 'Real plant', where: 'Sur, Oman', year: '2002–2005', sources: ['zawya_omifco_2006'],
+    templateId: 'urea_plant', locationId: 'sur', capacity: 1_650_000, capacityText: '1.65 Mt/yr urea (+ 0.24 Mt/yr surplus ammonia)',
+    metrics: [
+      { label: 'Plant cost', unit: 'USD M', published: 1000, publishedText: '“$1bn OMIFCO plant inaugurated in Sur” (Zawya, Jan 2006): two ammonia–urea trains with power, cooling water and a jetty', platform: (a) => a.result.kpis.fci / usd() / 1e6, band: 0.25, why: 'The platform prices the plant at today’s costs (its cost basis is OMIFCO’s own ≈ USD 1 bn third-train estimate for ≈ 1.3 Mt/yr), while the 2006 figure is a 2002–05 construction cost. Process-plant costs have risen substantially since then, so a higher platform figure is expected.' },
+    ],
+  },
 ];
 
 export interface CaseResult {

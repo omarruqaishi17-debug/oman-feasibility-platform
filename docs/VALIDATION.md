@@ -81,6 +81,7 @@ Each case is entered at the real plant's own capacity and run live through the s
 | Salalah Mills new 600 t/d mill | Investment | OMR 7.5 M (2015) | OMR 25.2 M | +236 % | explained (extension at an existing mill; only the milling line bought) |
 | PDO, Oman (2024) | Cash operating cost | USD 7.4/bbl | USD 9.0/bbl | +22 % | match |
 | OIES greenfield LNG benchmark | Capex per t/yr | USD 1,050/tpa | USD 858/tpa | −18 % | match |
+| OMIFCO, Sur, 2 trains, 1.65 Mt/yr urea (added 7 Dec) | Plant cost | USD 1,000 M (2006) | USD 1,453 M | +45 % | close (2002–05 construction cost vs today's prices) |
 
 Mazoon Dairy (OMR 100 M) was considered and left out: its cost covers a 1,500 ha farm and up to 25,000 cows, while the dairy archetype is the processing plant only, so any agreement would be a coincidence.
 
@@ -146,3 +147,16 @@ Sohar Freezone, 1,500 t/d (495 kt/yr), sulphur-burning DCDA: FCI ≈ OMR 28.1 M 
 ## Sulphur 80% WDG case (6 Dec 2026)
 
 Sohar Freezone, 5,000 t/yr: TCI ≈ OMR 0.82 M (USD 2.1 M) vs ACI Bangladesh USD 2 M for 4,000 t/yr (2008). Unit cost ≈ OMR 529/t vs price 634/t (≈ 17 % margin); IRR ≈ 33 %, payback ≈ 3.8 yr, break-even ≈ 37 % of capacity – in line with EIRI's 32 % rate of return and ACI's ~3-year payback. The result depends mostly on the product price and the share of output that can be sold, since the Omani market is small.
+
+## Heavy industry archetypes (7 Dec 2026, DB 2026.12.07c)
+
+Four archetypes added: ammonia–urea, methanol, cement and primary aluminium. Each capital cost is anchored on a published Omani project, so these projects are **calibration points, not independent checks**. They are not listed as validation cases (except OMIFCO's original 2006 complex, which is independent of the third-train estimate used for calibration).
+
+| Archetype | Cost anchor | Price | Default result (10-run MC) |
+|---|---|---|---|
+| Ammonia–urea 1.3 Mt/yr | OMIFCO third train ≈ USD 1 bn (Zawya; planned) | WB urea USD 407.5/t (Sep 2026) | IRR 19.6 %, NPV ≈ OMR +542 M |
+| Methanol 1 Mt/yr | Salalah Methanol EPC ≈ USD 720 M (2009, no escalation – low confidence) | Intratec ME spot USD 373/t (May 2026) | IRR 12.7 %, NPV ≈ OMR +143 M |
+| Cement 3.9 Mt/yr | Oman Cement 10,000 t/d line USD 300 M (2021, brownfield) | OMR 20.3/t (OCC 2025 revenue ÷ tonnes) | IRR 1.1 %, NPV ≈ OMR −104 M |
+| Aluminium smelter 360 kt/yr | Sohar Aluminium USD 2.4 bn (2009; power plant scope unclear – low confidence) | WB/LME USD 3,283/t (Sep 2026) | IRR 15.0 %, NPV ≈ OMR +749 M |
+
+Estimates still in use (marked in the app): limestone/gypsum cost, coke and pitch price, cement and aluminium price ranges, energy use per tonne from typical values. The greenfield cement result is weak because the Omani cement market price is low (≈ OMR 20/t) relative to a new plant's capital charge; existing, depreciated plants are profitable.
