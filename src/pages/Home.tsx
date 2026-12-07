@@ -1,8 +1,9 @@
 import { VALIDATION_CASES } from '../engine/validation';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { classifyIdea, type Classification } from '../ai/agents';
 import { DB_VERSION, LOCATIONS, SOURCES, allDatapoints } from '../data/db';
 import HeroScene from '../ui/HeroScene';
+const HeroPlant3D = lazy(() => import('../ui/HeroPlant3D'));
 import { SHOWCASE_ID, showcaseAmmonia } from '../data/showcase';
 import { Icon } from '../ui/icons';
 import { TEMPLATES, findTemplate } from '../data/templates';
@@ -93,7 +94,7 @@ export default function Home() {
   return (
     <div className="page">
       <section className={`hero${spec ? ' compact' : ''}`}>
-        <div className="hero-art" aria-hidden="true"><HeroScene /></div>
+        <div className="hero-art"><Suspense fallback={<HeroScene />}><HeroPlant3D /></Suspense></div>
         <div className="hero-text">
           <div className="eyebrow on-dark">
             <span className="eyebrow-icon"><Icon name="home" size={16} /></span>
@@ -102,7 +103,12 @@ export default function Home() {
           <h1>{t('Oman Feasibility Platform')}</h1>
           <p className="hero-lead">{t('AI techno-economic assessment')}</p>
           <p className="hero-desc"><>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</></p>
+          <div className="hero-cta">
+            <button className="btn light" onClick={() => { const el = document.getElementById('idea'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 400); }}>Start your feasibility study</button>
+            <button className="btn dark" onClick={() => go('validation')}>Checked against {VALIDATION_CASES.length} real projects</button>
+          </div>
         </div>
+        <span className="hero-render-note">Live 3D render · illustrative</span>
         <dl className="hero-stats">
           <div><dt>{allDatapoints().length}</dt><dd>{t('cited Omani datapoints')}</dd></div>
           <div><dt>{SOURCES.length}</dt><dd>{t('sources')}</dd></div>
