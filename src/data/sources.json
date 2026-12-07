@@ -1207,6 +1207,38 @@
    "kind": "news",
    "retrievedInBuild": true,
    "notes": "No tariff published (PV Tech, 14 Jul 2026: no formal offtake announced). Platform derives a capital charge of ≈ USD 65/MWh at CRF(8%, 25 y)."
+  },
+  {
+   "id": "aea_acme_electrolysers_2025",
+   "title": "Shuangliang, Sungrow to provide electrolysers for ACME’s Oman mega-project (alkaline units, phase 1 Duqm, 100,000 t/yr RFNBO ammonia, Yara offtake)",
+   "publisher": "Ammonia Energy Association",
+   "url": "https://ammoniaenergy.org/articles/shuangliang-sungrow-to-provide-electrolysers-for-acmes-oman-mega-project",
+   "published": "2025-02-19",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Electrolyser MW and cost not stated."
+  },
+  {
+   "id": "mees_acme_yara_2024",
+   "title": "Oman green ammonia liftoff as ACME inks 100,000 t/y offtake deal (phase 1 output from 1 GW of solar, slated for 2027)",
+   "publisher": "MEES",
+   "url": "https://www.mees.com/2024/3/8/power-water/oman-green-ammonia-liftoff-as-acme-inks-100000-ty-offtake-deal/7d734b20-dd57-11ee-af0a-d9fb09808931",
+   "published": "2024-03-08",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Paywalled after the opening; price, investment and contract length not visible."
+  },
+  {
+   "id": "sp_acme_yara_2024",
+   "title": "ACME, Yara sign binding deal for 100,000 mt/year renewable ammonia supply from Oman (expansion to 1.2 mil mt/year in phases)",
+   "publisher": "S&P Global Commodity Insights",
+   "url": "https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/030124-acme-yara-sign-binding-deal-for-100000-mtyear-renewable-ammonia-supply-from-oman",
+   "published": "2024-03-01",
+   "retrieved": "2026-12-07",
+   "kind": "news",
+   "retrievedInBuild": true
   }
  ]
 }

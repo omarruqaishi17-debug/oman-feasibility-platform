@@ -51,3 +51,17 @@ test('showcase: realistic 400 kt/yr green ammonia in Duqm is not feasible today 
   // The minimum selling price sits above the cited FOB price (≈ USD 1,270/t).
   expect(a.result.kpis.msp!).toBeGreaterThan(s.overrides.price!.value);
 });
+
+test('feasible case – ACME-style terms: 1.2 Mt/yr, Chinese electrolysers, captive power, 73 % debt is feasible; firm power at 25 bz is not', async () => {
+  const { showcaseAmmoniaFeasible, showcaseAmmonia } = await import('../src/data/showcase');
+  const s = showcaseAmmoniaFeasible();
+  const a = analyse(s, 300);
+  expect(s.capacity).toBe(1_200_000);
+  expect(Object.keys(s.overrides).sort()).toEqual(['debtFraction', 'electricityPrice', 'equipmentCost', 'price']);
+  expect(s.overrides.price!.value).toBe(showcaseAmmonia().overrides.price!.value);
+  expect(a.result.kpis.npv).toBeGreaterThan(0);
+  expect(['Feasible', 'Highly feasible']).toContain(a.decision.cls);
+  // The result rests on cheap captive power: at the Masdar 24/7 benchmark it fails.
+  const firm = analyse({ ...s, overrides: { ...s.overrides, electricityPrice: { ...s.overrides.electricityPrice!, value: 0.025 } } }, 300);
+  expect(firm.result.kpis.npv).toBeLessThan(0);
+});
