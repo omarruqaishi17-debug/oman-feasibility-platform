@@ -4,7 +4,6 @@ import { classifyIdea, type Classification } from '../ai/agents';
 import { DB_VERSION, LOCATIONS, SOURCES, allDatapoints } from '../data/db';
 import HeroScene from '../ui/HeroScene';
 const HeroPlant3D = lazy(() => import('../ui/HeroPlant3D'));
-import { SHOWCASE_ID, showcaseAmmonia } from '../data/showcase';
 import { Icon } from '../ui/icons';
 import { TEMPLATES, findTemplate } from '../data/templates';
 import { newSpec, type ProjectSpec } from '../engine/builder';
@@ -177,16 +176,6 @@ export default function Home() {
             </Note>
           )}
           <div>
-            <div className="showcase-card">
-              <div>
-                <div className="small muted">Saved showcase project</div>
-                <b>Green ammonia 400,000 t/yr – Duqm (feasible case)</b>
-                <div className="small muted">Database defaults plus two cited customer choices: a green-premium offtake price and Chinese alkaline electrolysers.</div>
-              </div>
-              <button className="btn primary" disabled={!!busy} onClick={() => { const existing = projects.find((p) => p.id === SHOWCASE_ID); setSpec(existing ?? showcaseAmmonia()); go('dashboard'); }}>
-                Open the case →
-              </button>
-            </div>
             <button className="val-strip-card" onClick={() => go('validation')}>
               <Icon name="validation" size={22} />
               <span>
