@@ -7,7 +7,7 @@ import { newSpec } from '../src/engine/builder';
 // Locks the published-case comparison shown on the "Checked against real projects" page.
 // If an engine or data change moves a case out of its status, this test makes the change visible.
 const expected: Record<string, string[]> = {
-  ibri2: ['match'],
+  ibri2: ['close'],
   irena_pv: ['match', 'close'],
   hassyan: ['explained'],
   coromandel: ['explained'],
@@ -16,11 +16,11 @@ const expected: Record<string, string[]> = {
   eiri_wdg: ['close'],
   ammonia_me: ['match'],
   barka5: ['close'],
-  sohar_flour: ['close'],
+  sohar_flour: ['explained'],
   salalah_mills: ['explained'],
   pdo_uoc: ['match'],
-  lng_oies: ['match'],
-  omifco: ['close'],
+  lng_oies: ['close'],
+  omifco: ['explained'],
 };
 
 describe('validation against published cases', () => {
@@ -70,8 +70,9 @@ describe('customer equipment list', () => {
     const { suggestedEquipment, equipmentTotal } = await import('../src/engine/builder');
     const base = newSpec({ idea: 'acid', templateId: 'sulphuric_acid', capacity: 495_000, budget: null, locationId: 'sohar_fz' });
     const a0 = analyse(base, 0);
-    const sug = suggestedEquipment(a0.built.template.equipmentList, a0.result.inputs.equipmentCost, a0.result.inputs.importedEquipmentShare);
-    expect(Math.abs(equipmentTotal(sug) - a0.result.inputs.equipmentCost)).toBeLessThan(sug.length); // equal split keeps E
+    const sug = suggestedEquipment(a0.built.equipmentLines, a0.result.inputs.equipmentCost);
+    expect(Math.abs(equipmentTotal(sug) - a0.result.inputs.equipmentCost) / a0.result.inputs.equipmentCost).toBeLessThan(1e-4); // realistic split keeps E
+    expect(new Set(sug.map((x) => x.unitCost * x.qty)).size).toBeGreaterThan(3); // not an equal split
     const edited = sug.map((x, k) => (k === 0 ? { ...x, unitCost: x.unitCost + 1_000_000, imported: false, basis: 'Vendor quote' } : x));
     const a1 = analyse({ ...base, equipmentEdit: edited }, 0);
     expect(a1.result.inputs.equipmentCost).toBeCloseTo(equipmentTotal(edited), 0);

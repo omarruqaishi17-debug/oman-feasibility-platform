@@ -108,10 +108,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           await store.save(showcaseAmmoniaFeasible());
           setPref('showcaseFeasibleSeeded.v1', true);
         }
-        if (!getPref<boolean>('demoSeeded.v1', false)) {
+        if (!getPref<boolean>('demoSeeded.v2', false)) {
           const { demoCase } = await import('./data/demo');
           await store.save(demoCase());
-          setPref('demoSeeded.v1', true);
+          setPref('demoSeeded.v2', true);
         }
         if (!getPref<boolean>('gccSeeded.v1', false)) {
           const { calciumCarbonateCase } = await import('./data/demo');

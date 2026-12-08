@@ -1456,6 +1456,28 @@
    "kind": "news",
    "retrievedInBuild": true,
    "notes": "Gulf Mining Group planned a 120,000 t/yr calcium carbonate plant at Sohar Industrial Estate using limestone from its own licensed mine."
+  },
+  {
+   "id": "smith2005",
+   "title": "Chemical Process Design and Integration, Chapter 2 Process Economics, Table 2.1 Typical equipment capacity\u2013delivered capital cost correlations",
+   "publisher": "R. Smith, John Wiley & Sons",
+   "url": "https://fenix.ciencias.ulisboa.pt/downloadFile/1970462275930926/Process%20Economics%20in%20R%20Smith_%20Chemical%20Process%20%20Design%20and%20Integration_%20John%20Wiley%20and%20Sons%202005.pdf",
+   "published": "2005",
+   "retrieved": "2026-12-08",
+   "kind": "textbook",
+   "retrievedInBuild": true,
+   "notes": "C = C_B (Q/Q_B)^M. Exponents: agitated reactor 0.45, pump (large) 0.55, compressor 0.46 (250\u201310,000 kW), fan 0.76, shell-and-tube HX 0.68, air cooler 0.89, large atmospheric tank 0.53, silo 0.70, dryer 0.65, water-tube boiler 0.81, cooling tower 0.63."
+  },
+  {
+   "id": "kingsbury2012",
+   "title": "Dimensional cost exponents for novel processing equipment (Project Evaluation 2012, pp 189\u2013194)",
+   "publisher": "Kingsbury, M\u00f6nch & Bland \u2013 AusIMM",
+   "url": "https://ausimm.com/publications/conference-proceedings/project-evaluation-2012-/dimensional-cost-exponents-for-novel-processing-equipment",
+   "published": "2012",
+   "retrieved": "2026-12-08",
+   "kind": "peer_reviewed",
+   "retrievedInBuild": true,
+   "notes": "Abstract: exponents based on mass flow rate, power, volume and volumetric flow closely follow the six-tenths rule."
   }
  ]
 }

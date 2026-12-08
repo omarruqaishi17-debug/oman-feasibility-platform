@@ -44,7 +44,7 @@ export const VALIDATION_CASES: ValidationCase[] = [
     id: 'ibri2', title: 'Ibri II solar PV IPP', kind: 'Real plant', where: 'Ibri, Oman', year: '2019–2021', sources: ['aiib_ibri2', 'acwa_ibri2'],
     templateId: 'solar_pv', locationId: 'ibri', capacity: 500 * 1714, capacityText: '500 MW × 1,714 kWh/kW = 857 GWh/yr',
     metrics: [
-      { label: 'Installed cost per kW', unit: 'USD/kW', published: 822, publishedText: 'USD 400–422 M for 500 MWac (AIIB, ACWA)', platform: perKw, band: 0.2, why: 'Ibri II was priced in 2019; module prices have fallen since, and its cost is per kW AC (DC capacity is higher).' },
+      { label: 'Installed cost per kW', unit: 'USD/kW', published: 822, publishedText: 'USD 400–422 M for 500 MWac (AIIB, ACWA)', platform: perKw, band: 0.2, why: 'Ibri II was priced in 2019; module prices have fallen since, and its cost is per kW AC (DC capacity is higher). With item-by-item scaling, the substation, controls and cleaning system grow less than the modules, so the platform’s cost per kW falls at 500 MW.' },
     ],
   },
   {
@@ -130,7 +130,7 @@ export const VALIDATION_CASES: ValidationCase[] = [
     id: 'lng_oies', title: 'Greenfield LNG liquefaction cost benchmark', kind: 'Published benchmark', where: 'World (US greenfield reference)', year: '2018', sources: ['oies_lng_cost_2018'],
     templateId: 'lng_plant', locationId: 'sohar_fz', capacity: 3_800_000, capacityText: '3.8 Mt/yr (one large train, like an Oman LNG train)',
     metrics: [
-      { label: 'Liquefaction plant cost per tonne/yr', unit: 'USD/tpa', published: 1050, publishedText: 'Greenfield lean-gas LNG ≈ USD 1,050 per t/yr (OIES NG 137, 2018)', platform: (a) => a.result.kpis.fci / usd() / a.result.inputs.capacity, band: 0.3, why: 'Costs differ by site and scope (jetty, storage, upstream gas treatment).' },
+      { label: 'Liquefaction plant cost per tonne/yr', unit: 'USD/tpa', published: 1050, publishedText: 'Greenfield lean-gas LNG ≈ USD 1,050 per t/yr (OIES NG 137, 2018)', platform: (a) => a.result.kpis.fci / usd() / a.result.inputs.capacity, band: 0.3, why: 'Costs differ by site and scope (jetty, storage, upstream gas treatment). With item-by-item scaling (large compressors and process units n = 0.6, LNG tank 0.53, jetty largely fixed) one 3.8 Mt/yr train costs less per tonne than the 1 Mt/yr reference; the OIES figure averages trains of different sizes.' },
     ],
   },
   {

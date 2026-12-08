@@ -1,5 +1,6 @@
 // "Extract values from a file": upload a quotation, datasheet, report or simulation export; the values found are
 // listed with the text they came from, and only the ones the user ticks are applied (as the user's own inputs).
+import { EQUIPMENT_TYPES, guessType } from '../engine/equipment';
 import { useEffect, useRef, useState } from 'react';
 import { aiStatus, type AiStatus } from '../ai/client';
 import { extractOffline, extractWithAi, readDocument, type DocText, type Extraction } from '../ai/docExtract';
@@ -94,13 +95,13 @@ export function DocImport() {
     }
     let eqMsg = '';
     if (pickEq && res.equipment.length) {
-      const items: EquipmentItem[] = res.equipment.map((e) => ({ name: e.name, qty: e.qty, unitCost: Math.round(e.unitCost), imported: true, basis: `${src}: ${e.snippet}` }));
+      const items: EquipmentItem[] = res.equipment.map((e) => ({ name: e.name, qty: e.qty, unitCost: Math.round(e.unitCost), imported: true, n: EQUIPMENT_TYPES[guessType(e.name)].n, basis: `${src}: ${e.snippet}` }));
       update((s) => {
-        const keep = (s.equipmentEdit ?? []).filter((x) => x.basis && !/^Equal split|^Demo: equal split/.test(x.basis));
+        const keep = (s.equipmentEdit ?? []).filter((x) => x.basis && !/^Equal split|^Demo: equal split|^Estimate:|^Demo estimate:/.test(x.basis));
         const overrides = { ...s.overrides };
         delete overrides.equipmentCost;
         delete overrides.importedEquipmentShare;
-        return { ...s, overrides, equipmentEdit: [...keep, ...items] };
+        return { ...s, overrides, equipmentEdit: [...keep, ...items], equipmentEditCapacity: s.equipmentEditCapacity ?? analysis.result.inputs.capacity };
       });
       eqMsg = ` ${items.length} equipment item${items.length === 1 ? '' : 's'} (OMR ${full(equipmentTotal(items))}) added to the equipment list.`;
     }

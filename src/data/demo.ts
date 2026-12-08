@@ -3,7 +3,6 @@
 import { assessByProducts } from '../engine/byproducts';
 import { buildInputs, newSpec, suggestedEquipment, type ProjectSpec } from '../engine/builder';
 import { DB_VERSION } from './db';
-import { findTemplate } from './templates';
 
 export const DEMO_ID = 'demo_sulphuric_acid_sohar';
 
@@ -36,13 +35,10 @@ export function demoCase(): ProjectSpec {
   });
   const spec: ProjectSpec = { ...base, id: DEMO_ID, createdAt: at, updatedAt: at, notes: DEMO_NOTES, financing: { debtFraction: 0.65, tenor: 10, grace: 2 } };
 
-  // Equipment list from the tagged units of the process diagram, starting from the scaled estimate.
+  // Equipment list: the archetype's items with their realistic cost share and cost–capacity exponent.
   const built = buildInputs(spec);
-  const t = findTemplate(spec.templateId)!;
-  const names = (t.pfd?.nodes ?? []).filter((n) => n.equipment).map((n) => `${n.equipment} ${n.label}`);
-  spec.equipmentEdit = suggestedEquipment(names, built.inputs.equipmentCost, built.inputs.importedEquipmentShare).map((e) =>
-    /storage/i.test(e.name) ? { ...e, imported: false, basis: 'Demo: equal split of the scaled estimate; tanks assumed fabricated in Oman – replace with a quotation' } : { ...e, basis: 'Demo: equal split of the scaled estimate – replace with a quotation' },
-  );
+  spec.equipmentEdit = suggestedEquipment(built.equipmentLines, built.inputs.equipmentCost).map((e) => ({ ...e, basis: e.basis!.replace(/^Estimate:/, 'Demo estimate:') }));
+  spec.equipmentEditCapacity = built.inputs.capacity;
 
   // By-product: count the waste-heat electricity as sold at the low end of its cited value (demo choice).
   const row = assessByProducts(built.inputs).rows.find((r) => r.verdict === 'buyer_needed' && r.marketPrice !== undefined);

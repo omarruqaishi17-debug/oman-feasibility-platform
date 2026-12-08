@@ -1,5 +1,6 @@
 // Turns the customer's minimal inputs + database + archetype + AI estimates + user overrides
 // into a fully specified, provenance-tagged ModelInputs object for the deterministic engine.
+import { scaledEquipment, type EqLine } from './equipment';
 import { dp, location as getLocation, provOf, val, type Location } from '../data/db';
 import { FACTOR_PRESETS, findTemplate, type Template } from '../data/templates';
 import { capexBreakdown, labourAnnual } from './model';
@@ -42,18 +43,22 @@ export interface ProjectSpec {
   gasSupply?: GasSupply; // natural gas supply route (pipeline default)
   equipmentEdit?: EquipmentItem[]; // customer-itemised equipment list (replaces the scaled estimate of E when set)
   feedBasis?: { rmName: string; perYear: number }; // capacity was sized from the raw material the customer has
+  equipmentEditCapacity?: number; // capacity at which the customer's equipment list was entered (items rescale from it)
 }
 
 /** One line of the customer's equipment list (delivered cost, OMR, ex-VAT). */
-export interface EquipmentItem { name: string; qty: number; unitCost: number; imported: boolean; basis?: string }
+export interface EquipmentItem { name: string; qty: number; unitCost: number; imported: boolean; basis?: string; n?: number /* cost–capacity exponent */ }
 
 export const equipmentTotal = (items: EquipmentItem[]) => items.reduce((s, x) => s + Math.max(0, x.qty) * Math.max(0, x.unitCost), 0);
 
 /** Starting list: the archetype's main equipment, with the scaled estimate split equally – a placeholder to replace with quotations. */
-export function suggestedEquipment(names: string[], estimate: number, importedShare: number): EquipmentItem[] {
-  const list = names.length ? names : ['Main equipment package'];
-  const each = Math.round(estimate / list.length);
-  return list.map((name) => ({ name, qty: 1, unitCost: each, imported: importedShare >= 0.5, basis: 'Equal split of the scaled estimate – replace with a quotation' }));
+/** Suggested list: the archetype's items with their realistic share of E at this capacity (not an equal split). */
+export function suggestedEquipment(lines: EqLine[], total: number): EquipmentItem[] {
+  const sum = lines.reduce((s, l) => s + l.cost, 0) || 1;
+  return lines.map((l) => {
+    const cost = (l.cost / sum) * total;
+    return { name: l.name, qty: l.qty, unitCost: Math.round(cost / l.qty), imported: !l.local, n: l.n, basis: `Estimate: ${(l.share).toFixed(0)}% of E at reference size; scales with capacity^${l.n} (${l.basis.split(':')[0]}) – replace with a quotation` };
+  });
 }
 
 export function newSpec(partial: Partial<ProjectSpec> & { idea: string; templateId: string }): ProjectSpec {
@@ -97,6 +102,7 @@ export interface Built {
   template: Template;
   location: Location;
   notes: string[]; // rules applied / eligibility conditions
+  equipmentLines: EqLine[]; // archetype items with their cost at this capacity (sum = E unless the customer list replaces it)
   derived: { mwp?: number; pvLcoeOmrPerKwh?: number; annualKwh: number; employees: number; recommendedCapacity: boolean };
 }
 
@@ -157,12 +163,11 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   // Above the largest single train built in practice, the plant is N identical parallel trains:
   // E = N^0.95 × E_ref × ((Q/N)/Q_ref)^n  (duplicated units scale almost linearly – Garrett 1989; Peters et al. 2003).
   const trains = t.maxTrainCapacity && t.kind !== 'energy' ? Math.max(1, Math.ceil(capacity / t.maxTrainCapacity - 1e-9)) : 1;
-  const equipmentCost = trains > 1
-    ? Math.pow(trains, 0.95) * t.equipmentCostRef * Math.pow(ratio / trains, t.scaleExponent)
-    : t.equipmentCostRef * Math.pow(ratio, t.scaleExponent);
-  prov.equipmentCost = est(trains > 1
-    ? `${t.costBasisNote} ${trains} parallel trains (largest single train ≈ ${t.maxTrainCapacity!.toLocaleString()} ${t.unit}/yr): E = ${trains}^0.95 × E_ref × ((Q/${trains})/Q_ref)^${t.scaleExponent}.`
-    : `${t.costBasisNote} Scaled: E = E_ref × (Q/Q_ref)^${t.scaleExponent}.`, 'low');
+  // Item by item: each equipment type scales with its own published cost–capacity exponent (src/engine/equipment.ts).
+  const eq = scaledEquipment(t, ratio, trains);
+  const equipmentCost = eq.total;
+  const nList = [...new Set(eq.lines.map((l) => l.n))].sort().join(', ');
+  prov.equipmentCost = est(`${t.costBasisNote} Itemised: E = Σ share_i × E_ref × (Q/Q_ref)^n_i over ${eq.lines.length} items with exponents ${nList} by equipment type (Smith 2005 Table 2.1; six-tenths rule otherwise)${trains > 1 ? `; ${trains} parallel trains (largest single train ≈ ${t.maxTrainCapacity!.toLocaleString()} ${t.unit}/yr), each item × ${trains}^0.95` : ''}. ${eq.fromSplit ? 'Cost split per item: typical cost structure for this industry (engineering estimate).' : 'Cost split by equipment type (no industry split available).'}`, 'low');
   prov.factors = ref(preset.label, ['peters2003'], 'medium');
   const landArea = Math.round(t.landAreaRef * Math.pow(ratio, t.landScaleExponent));
   prov.landArea = est('Plot area from archetype reference area scaled with capacity (see Plant Layout page for the functional breakdown).', 'low');
@@ -420,7 +425,8 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   // Operating time changed by the user: the same annual output in fewer hours needs bigger equipment
   // (equipment is sized on the hourly rate), so E scales with (h_ref / h)^n. Not for solar (sized on MWp).
   if (spec.overrides.operatingHours && spec.overrides.equipmentCost === undefined && t.kind !== 'energy' && inputs.operatingHours > 0 && t.operatingHours > 0) {
-    const f = Math.pow(t.operatingHours / inputs.operatingHours, t.scaleExponent);
+    const hr = t.operatingHours / inputs.operatingHours;
+    const f = scaledEquipment(t, ratio * hr, trains).total / (equipmentCost || 1);
     if (Math.abs(f - 1) > 1e-9) {
       inputs.equipmentCost *= f;
       prov.equipmentCost = { ...prov.equipmentCost, note: `${prov.equipmentCost?.note ?? ''} Adjusted ×${f.toFixed(3)} for your operating time (${Math.round(inputs.operatingHours).toLocaleString()} h/yr vs ${t.operatingHours.toLocaleString()} h/yr reference): equipment is sized on the hourly production rate.`.trim() };
@@ -428,12 +434,15 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   }
   // Customer-itemised equipment list: E is the sum of the lines; the imported share follows the lines marked imported.
   if (spec.equipmentEdit?.length) {
-    const total = equipmentTotal(spec.equipmentEdit);
-    const imp = spec.equipmentEdit.reduce((s, x) => s + (x.imported ? Math.max(0, x.qty) * Math.max(0, x.unitCost) : 0), 0);
-    const quoted = spec.equipmentEdit.filter((x) => x.basis && !/^Equal split/.test(x.basis)).length;
+    // A customer list entered at one capacity rescales item by item when the capacity changes.
+    const capF = (x: EquipmentItem) => (spec.equipmentEditCapacity && spec.equipmentEditCapacity > 0 ? Math.pow(inputs.capacity / spec.equipmentEditCapacity, x.n ?? 0.6) : 1);
+    const total = spec.equipmentEdit.reduce((s, x) => s + Math.max(0, x.qty) * Math.max(0, x.unitCost) * capF(x), 0);
+    const imp = spec.equipmentEdit.reduce((s, x) => s + (x.imported ? Math.max(0, x.qty) * Math.max(0, x.unitCost) * capF(x) : 0), 0);
+    const rescaled = spec.equipmentEditCapacity && Math.abs(inputs.capacity / spec.equipmentEditCapacity - 1) > 1e-6;
+    const quoted = spec.equipmentEdit.filter((x) => x.basis && !/^(Equal split|Estimate:|Demo estimate:)/.test(x.basis)).length;
     inputs.equipmentCost = total;
     inputs.importedEquipmentShare = total > 0 ? imp / total : 0;
-    prov.equipmentCost = { cls: 'user', sources: [], confidence: quoted === spec.equipmentEdit.length ? 'high' : 'medium', note: `Sum of your equipment list (${spec.equipmentEdit.length} items, ${quoted} with your own basis or quotation). Fixed at this capacity – it does not rescale if the capacity changes.` };
+    prov.equipmentCost = { cls: 'user', sources: [], confidence: quoted === spec.equipmentEdit.length ? 'high' : 'medium', note: `Sum of your equipment list (${spec.equipmentEdit.length} items, ${quoted} with your own basis or quotation). ${rescaled ? `Entered at ${spec.equipmentEditCapacity!.toLocaleString()} ${t.unit}/yr and rescaled item by item to ${Math.round(inputs.capacity).toLocaleString()} ${t.unit}/yr with each item's exponent.` : 'Rescales item by item with each item’s exponent if the capacity changes.'}` };
     prov.importedEquipmentShare = { cls: 'user', sources: [], confidence: 'high', note: 'From the items you marked as imported (customs applies unless exempt).' };
   }
   // Construction period changed by an override: spread CAPEX evenly over the new period.
@@ -442,7 +451,8 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     inputs.constructionYears = n;
     inputs.capexPhasing = sCurve(n);
   }
-  return { inputs, prov, template: t, location: loc, notes, derived: { mwp, pvLcoeOmrPerKwh: pvLcoe(loc), annualKwh: inputs.electricityKwhPerUnit * inputs.capacity, employees: inputs.labour.reduce((s, l) => s + l.count, 0), recommendedCapacity } };
+  const eqScale = inputs.equipmentCost / (equipmentCost || 1);
+  return { inputs, prov, template: t, location: loc, notes, equipmentLines: eq.lines.map((l) => ({ ...l, cost: l.cost * eqScale })), derived: { mwp, pvLcoeOmrPerKwh: pvLcoe(loc), annualKwh: inputs.electricityKwhPerUnit * inputs.capacity, employees: inputs.labour.reduce((s, l) => s + l.count, 0), recommendedCapacity } };
 }
 
 /** Set a numeric value on a dotted path, e.g. "price", "rawMaterials.0.price", "labour.2.monthlySalary". */

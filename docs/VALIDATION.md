@@ -62,30 +62,55 @@ Each figure below is the platform's default result for that archetype, with no t
 
 ## 3b. Like-for-like checks against real plants (`src/engine/validation.ts`, `tests/validation.test.ts`)
 
-Each case is entered at the real plant's own capacity and run live through the same engine the user sees (page *Checked against real projects*, with an *Open as project* button). Nothing is tuned towards the benchmark. Status: **match** within the band (±20–35 % by figure; AACE 18R-97 quotes study-level estimates at roughly −30 % / +50 %), **close** within twice the band, otherwise **explained**. Run on 7 Dec 2026, DB 2026.12.07:
+Each case is entered at the real plant's own capacity and run live through the same engine the user sees (page *Checked against real projects*, with an *Open as project* button). Nothing is tuned towards the benchmark. Status: **match** within the band (±20–35 % by figure; AACE 18R-97 quotes study-level estimates at roughly −30 % / +50 %), **close** within twice the band, otherwise **explained**. Re-run on 8 Dec 2026 (DB 2026.12.08) after the switch to item-by-item equipment scaling (section 3a below):
 
 | Case | Figure | Published | Platform | Diff. | Status |
 |---|---|---|---|---|---|
-| Ibri II solar IPP, Oman, 500 MW | Installed cost | USD 822/kW (USD 400–422 M; AIIB, ACWA) | USD 674/kW | −18 % | match |
-| IRENA 2024 global solar PV | Installed cost | USD 691/kW | USD 760/kW | +10 % | match |
+| Ibri II solar IPP, Oman, 500 MW | Installed cost | USD 822/kW (USD 400–422 M; AIIB, ACWA) | USD 644/kW | −22 % | close (2019 prices, per kW AC; substation and controls scale less than modules) |
+| IRENA 2024 global solar PV | Installed cost | USD 691/kW | USD 759/kW | +10 % | match |
 | IRENA 2024 global solar PV | LCOE / MSP | USD 0.043/kWh | USD 0.056/kWh | +29 % | close (15 % tax, commercial WACC, 20 MWp) |
-| Hassyan SWRO, Dubai, 545,000 m³/d | Water price | USD 0.277/m³ | USD 0.554/m³ | +100 % | explained: electricity at the Omani 25 bz/kWh tariff is USD 0.25/m³; without it USD 0.31/m³ (+11 %) |
+| Hassyan SWRO, Dubai, 545,000 m³/d | Water price | USD 0.277/m³ | USD 0.53/m³ | +91 % | explained: electricity at the Omani 25 bz/kWh tariff is USD 0.25/m³; without it USD 0.31/m³ (+11 %) |
 | Coromandel H₂SO₄, India, 1,650 t/d | Plant cost | USD 48 M | USD 78 M | +62 % | explained: Indian vs Gulf construction cost, owner's costs included |
-| Ma'aden Waad Al Shamal H₂SO₄, 3 × 5,050 t/d | EPC cost | USD 764 M incl. 2 × 75 MW power | USD 458 M | −40 % | close: power plants not in the platform figure |
+| Ma'aden Waad Al Shamal H₂SO₄, 3 × 5,050 t/d | EPC cost | USD 764 M incl. 2 × 75 MW power | USD 459 M | −40 % | close: power plants not in the platform figure |
 | ACI Sulphur 80 WDG, Bangladesh, 4,000 t/yr | Total project cost | USD 1.96 M | USD 1.86 M | −5 % | match |
 | ACI Sulphur 80 WDG | Simple payback | ≈ 3.2 yr | 5.0 yr | +55 % | close (85 % sold, ramp-up year) |
 | EIRI Sulphur 80 WDG report, 6,500 t/yr | Break-even | 57 % | 31 % | −46 % | close (Indian prices) |
-| Green ammonia, Middle East (Shin et al. 2025) | MSP | USD 790/t | USD 946/t | +20 % | match |
-| Barka 5 IWP, Oman, 100,000 m³/d (added 7 Dec) | Project cost | OMR 52 M | OMR 34 M | −35 % | close (reported cost includes an on-site solar plant and developer costs) |
-| Sohar Flour Mills phase 1, 550 t/d | Capex | OMR 15 M (2017) | OMR 23.9 M | +59 % | close (2017 cost; government silos built separately) |
-| Salalah Mills new 600 t/d mill | Investment | OMR 7.5 M (2015) | OMR 25.2 M | +236 % | explained (extension at an existing mill; only the milling line bought) |
+| Green ammonia, Middle East (Shin et al. 2025) | MSP | USD 790/t | USD 882/t | +12 % | match |
+| Barka 5 IWP, Oman, 100,000 m³/d (added 7 Dec) | Project cost | OMR 52 M | OMR 30 M | −42 % | close (reported cost includes an on-site solar plant and developer costs) |
+| Sohar Flour Mills phase 1, 550 t/d | Capex | OMR 15 M (2017) | OMR 24.1 M | +61 % | explained (2017 cost; government silos built separately) |
+| Salalah Mills new 600 t/d mill | Investment | OMR 7.5 M (2015) | OMR 25.5 M | +240 % | explained (extension at an existing mill; only the milling line bought) |
 | PDO, Oman (2024) | Cash operating cost | USD 7.4/bbl | USD 9.0/bbl | +22 % | match |
-| OIES greenfield LNG benchmark | Capex per t/yr | USD 1,050/tpa | USD 858/tpa | −18 % | match |
-| OMIFCO, Sur, 2 trains, 1.65 Mt/yr urea (added 7 Dec) | Plant cost | USD 1,000 M (2006) | USD 1,453 M | +45 % | close (2002–05 construction cost vs today's prices) |
+| OIES greenfield LNG benchmark | Capex per t/yr | USD 1,050/tpa | USD 715/tpa | −32 % | close (one 3.8 Mt/yr train; item-by-item scaling gives stronger economies of scale than the OIES average) |
+| OMIFCO, Sur, 2 trains, 1.65 Mt/yr urea (added 7 Dec) | Plant cost | USD 1,000 M (2006) | USD 1,528 M | +53 % | explained (2002–05 construction cost vs today's prices) |
 
 Mazoon Dairy (OMR 100 M) was considered and left out: its cost covers a 1,500 ha farm and up to 25,000 cows, while the dairy archetype is the processing plant only, so any agreement would be a coincidence.
 
 **Fix made from this check.** Ma'aden first came out at USD 329 M (−57 %), because a 5 Mt/yr plant was scaled as one giant train with the 0.65 exponent. Real plants above the largest train size are built as parallel trains, so the engine now uses E = N^0.95 × E_ref × ((Q/N)/Q_ref)^n above `maxTrainCapacity` (5,050 t/d for sulphuric acid), giving USD 458 M.
+
+
+### 3a. Item-by-item equipment scaling (8 Dec 2026)
+
+The delivered equipment cost is no longer split equally or scaled with one exponent. Each archetype item has a typical share of E at the reference size (`src/data/equipmentSplit.ts`; engineering estimates of cost structure, the GCC split follows the NIIR machinery list) and its own cost–capacity exponent, C_i = share_i × E_ref × (Q/Q_ref)^n_i (`src/engine/equipment.ts`):
+
+| Equipment type | n | Basis |
+|---|---|---|
+| Centrifugal pump | 0.55 | Smith 2005, Table 2.1 (4–700 kW) |
+| Compressor (motor-driven) | 0.46 | Smith 2005, Table 2.1 (250–10,000 kW) |
+| Large turbine-driven compressor | 0.60 | above Smith's range, six-tenths rule |
+| Fan / blower | 0.76 | Smith 2005 |
+| Shell-and-tube exchanger | 0.68 | Smith 2005 |
+| Water-tube boiler | 0.81 | Smith 2005 |
+| Atmospheric storage tank | 0.53 | Smith 2005 |
+| Silo | 0.70 | Smith 2005 |
+| Agitated vessel | 0.45 | Smith 2005 |
+| Dryer | 0.65 | Smith 2005 |
+| Cooling tower | 0.63 | Smith 2005 |
+| Other process equipment (crushers, mills, reactors, columns, packing lines…) | 0.60 | six-tenths rule (Peters et al. 2003; Kingsbury et al. 2012) |
+| Modular units (PV modules, extrusion lines, wells, houses, vehicles, floor area) | 1.00 | identical units in parallel |
+| Electrolyser | 0.90 | stacks modular, balance of plant six-tenths (estimate) |
+| Labs, controls, software, jetties | 0.30 | largely fixed (estimate) |
+
+At the reference capacity E is unchanged, so every calibration point holds. The 14 check cases were re-run: 10 keep their status; Ibri II (−22 %) and the OIES LNG benchmark (−32 %) move from match to close because fixed items (substation, jetty, tank) now scale more weakly; Sohar Flour (+61 %) and OMIFCO (+53 %) cross from close to explained by 2 and 8 points. A customer's own equipment list now also rescales item by item (each line has an editable n) when the capacity changes.
 
 ## 4. The 7 course test cases (`tests/cases.test.ts`)
 
@@ -111,9 +136,9 @@ The test locks in each verdict, so a data or engine change that flips one is cau
 
 **Changes since the first version (4 Dec 2026).** Three data and model updates lowered NPVs slightly: Omani salaries now escalate at the mandatory 3 %/yr increment (MR 317/2025); the cost of equity is a CAPM build-up (13.3 % instead of a 13 % estimate); and the industrial gas price is the 2026 IGC–OMIFCO contract price (USD 5.41/MMBtu instead of a USD 3.5 estimate). HDPE and date processing now have slightly negative base-case NPVs but stay *conditionally feasible* because the optimistic scenario is positive. No verdict changed class.
 
-**Showcase: 400,000 t/yr green ammonia in Duqm (realistic case, corrected 7 Dec 2026).** Saved in every browser under Saved projects. It uses the database defaults (including the full equipment cost, electrolysers at IEA's USD 1,900–2,500/kW outside China) plus two cited customer inputs: an FOB price of OMR 343/t (Fertiglobe's FOB bid of EUR 811/t in the H2Global pilot auction; the EUR 1,000/t headline is delivered to Rotterdam, Ammonia Energy Association 2025) and firm 24/7 renewable power at 25 bz/kWh (capital charge of Masdar's USD 6.1 bn, 1 GW round-the-clock solar + battery project, equal to Oman's non-residential tariff). Result: TCI ≈ OMR 659 M (USD 1.71 bn), NPV ≈ OMR −501 M, IRR ≈ −2.8 % vs WACC 8.7 %, MSP ≈ USD 1,274/t, verdict *Currently not feasible*. The earlier "feasible" version used the delivered price as a plant-gate price, daytime-only solar power cost for 8,000 h/yr operation, and a 32 % Chinese-electrolyser discount. `tests/cases.test.ts` locks the new result.
+**Showcase: 400,000 t/yr green ammonia in Duqm (realistic case, corrected 7 Dec 2026).** Saved in every browser under Saved projects. It uses the database defaults (including the full equipment cost, electrolysers at IEA's USD 1,900–2,500/kW outside China) plus two cited customer inputs: an FOB price of OMR 343/t (Fertiglobe's FOB bid of EUR 811/t in the H2Global pilot auction; the EUR 1,000/t headline is delivered to Rotterdam, Ammonia Energy Association 2025) and firm 24/7 renewable power at 25 bz/kWh (capital charge of Masdar's USD 6.1 bn, 1 GW round-the-clock solar + battery project, equal to Oman's non-residential tariff). Result (8 Dec 2026, item-by-item equipment scaling): TCI ≈ OMR 602 M (USD 1.56 bn), NPV ≈ OMR −430 M, IRR ≈ −1.7 % vs WACC 8.7 %, MSP ≈ USD 1,222/t, verdict *Currently not feasible*. The earlier "feasible" version used the delivered price as a plant-gate price, daytime-only solar power cost for 8,000 h/yr operation, and a 32 % Chinese-electrolyser discount. `tests/cases.test.ts` locks the new result.
 
-**Showcase: 1.2 Mt/yr green ammonia in Duqm (feasible case – ACME-style terms).** Saved beside the realistic case. Same site and price (OMR 343/t FOB), built the way ACME is building its Duqm project: 1.2 Mt/yr expansion scale (S&P Global, Mar 2024), Chinese alkaline electrolysers as ACME uses (Shuangliang and Sungrow, Ammonia Energy Association, Feb 2025; −32 % equipment per IEA), captive renewable power at the database Duqm generation cost ≈ 15.5 bz/kWh (ACME builds its own solar, MEES), and 73 % project debt as at NEOM (USD 6.1 bn of 8.4 bn). Result: TCI ≈ OMR 1,141 M (USD 2.97 bn), NPV ≈ OMR +671 M, IRR ≈ 13.0 % vs WACC 7.7 %, MSP ≈ USD 738/t, verdict *Feasible*. The cost of firming power for 8,000 h/yr is not included: the case stays feasible up to about 17 bz/kWh and becomes not feasible at the Masdar 24/7 solar + battery benchmark of ≈ 25 bz/kWh (`tests/cases.test.ts`).
+**Showcase: 1.2 Mt/yr green ammonia in Duqm (feasible case – ACME-style terms).** Saved beside the realistic case. Same site and price (OMR 343/t FOB), built the way ACME is building its Duqm project: 1.2 Mt/yr expansion scale (S&P Global, Mar 2024), Chinese alkaline electrolysers as ACME uses (Shuangliang and Sungrow, Ammonia Energy Association, Feb 2025; −32 % equipment per IEA), captive renewable power at the database Duqm generation cost ≈ 15.5 bz/kWh (ACME builds its own solar, MEES), and 73 % project debt as at NEOM (USD 6.1 bn of 8.4 bn). Result (8 Dec 2026, item-by-item equipment scaling): TCI ≈ OMR 998 M (USD 2.59 bn), NPV ≈ OMR +848 M, IRR ≈ 15.1 % vs WACC 7.7 %, MSP ≈ USD 698/t. The cost of firming power for 8,000 h/yr is not included: the case stays feasible up to about 17 bz/kWh and becomes not feasible at the Masdar 24/7 solar + battery benchmark of ≈ 25 bz/kWh (`tests/cases.test.ts`).
 
 **Reading the results.** The "not feasible" verdicts are honest outcomes, not errors. The model reports them along with what would have to change:
 - Green ammonia needs about USD 1,221/t, against the model's offtake assumption of about USD 750/t (OMR 288/t, an estimate flagged for verification with offtake term sheets).
