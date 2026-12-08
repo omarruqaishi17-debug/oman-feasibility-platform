@@ -58,3 +58,18 @@ export function demoCase(): ProjectSpec {
   }
   return spec;
 }
+
+/** Calcium carbonate (GCC) case requested on 8 Dec 2026: 100,000 t/yr in Sohar Industrial Estate, archetype defaults. */
+export const GCC_ID = 'case_calcium_carbonate_sohar';
+export function calciumCarbonateCase(): ProjectSpec {
+  const at = '2026-12-08T00:00:00.000Z';
+  const base = newSpec({
+    idea: 'Ground calcium carbonate (GCC) plant grinding Omani limestone to 45/75 µm filler grades, 100,000 t/yr',
+    templateId: 'calcium_carbonate',
+    name: 'Calcium carbonate (GCC) plant 100,000 t/yr – Sohar Industrial Estate',
+    capacity: 100_000,
+    locationId: 'sohar_ic',
+    dbVersion: DB_VERSION,
+  });
+  return { ...base, id: GCC_ID, createdAt: at, updatedAt: at };
+}

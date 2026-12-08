@@ -113,6 +113,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
           await store.save(demoCase());
           setPref('demoSeeded.v1', true);
         }
+        if (!getPref<boolean>('gccSeeded.v1', false)) {
+          const { calciumCarbonateCase } = await import('./data/demo');
+          await store.save(calciumCarbonateCase());
+          setPref('gccSeeded.v1', true);
+        }
         if (!getPref<boolean>('validationSeeded.v3', false)) {
           const list = await store.list();
           const { validationProjects } = await import('./engine/validation');

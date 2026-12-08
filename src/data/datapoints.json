@@ -1,5 +1,5 @@
 {
- "dbVersion": "2026.12.07c",
+ "dbVersion": "2026.12.08",
  "datapoints": [
   {
    "id": "tax.cit_standard",
@@ -2757,6 +2757,53 @@
    "verified": "2026-12-07",
    "effective": "2025-12-31",
    "notes": "Derived: 2025 revenue OMR 69.85 M ÷ 3.45 Mt sold (3.39 Mt cement + 0.06 Mt clinker). Mix of bagged/bulk and ex-works/delivered."
+  },
+  {
+   "id": "market.gcc_malaysia_fob",
+   "label": "Ground calcium carbonate (GCC), industrial grade, FOB Johor Malaysia (Q3 2026 average)",
+   "value": 86.33,
+   "unit": "USD/t",
+   "low": 76,
+   "high": 154,
+   "cls": "market",
+   "sources": [
+    "chemanalyst_caco3_2026"
+   ],
+   "category": "commodity",
+   "confidence": "medium",
+   "verified": "2026-12-08",
+   "effective": "2026-09-30",
+   "notes": "Q3 2026 average; Sep 2026 spot Malaysia 76, China 154 USD/t. Asian export benchmark for the filler grades Oman imports. Europe FOB Spain 250–294 USD/t is a higher (finer/whiter) grade."
+  },
+  {
+   "id": "capex.gcc_investoman",
+   "label": "GCC plant total investment, Invest Oman opportunity profile (77,000 t/yr)",
+   "value": 2.099,
+   "unit": "OMR million",
+   "cls": "official",
+   "sources": [
+    "investoman_gcc"
+   ],
+   "category": "investment",
+   "confidence": "medium",
+   "verified": "2026-12-08",
+   "effective": "2024-12-31",
+   "notes": "45 and 75 µm GCC from limestone or marble waste; land 10,000 m²; IRR 12.7% in the profile. Used to calibrate the calcium carbonate archetype."
+  },
+  {
+   "id": "market.gcc_oman_demand",
+   "label": "Oman calcium carbonate demand incl. imports",
+   "value": 220000,
+   "unit": "t/yr",
+   "cls": "official",
+   "sources": [
+    "investoman_gcc"
+   ],
+   "category": "market",
+   "confidence": "medium",
+   "verified": "2026-12-08",
+   "effective": "2024-12-31",
+   "notes": "Invest Oman profile. Oman still imports because of mining restrictions; existing producer Northern Minerals, Sohar, 120,000 t/yr (USGS 2021)."
   }
  ]
 }
