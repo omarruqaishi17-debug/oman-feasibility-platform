@@ -8,6 +8,7 @@ import { NAV, JOURNEY, groupOf, itemOf, journeyStep } from './nav';
 import { decisionTone } from './pages/Dashboard';
 import { omr } from './lib/format';
 import ChatWidget from './ui/ChatWidget';
+import NeedProject from './ui/NeedProject';
 
 const page = (f: () => Promise<{ default: ComponentType }>) => lazy(f);
 const PAGES: Record<PageId, ComponentType> = {
@@ -53,8 +54,8 @@ export default function App() {
   }, [mega]);
   const item = itemOf(page);
   const blocked = item.needsProject && (!spec || !analysis);
-  const Page = blocked ? PAGES.home : PAGES[page];
-  const shown = blocked ? 'home' : page;
+  const Page = PAGES[page];
+  const shown = page;
   const group = groupOf(shown);
   const step = journeyStep(shown, !!spec);
   const stepIdx = JOURNEY.findIndex((j) => j.key === step);
@@ -109,7 +110,7 @@ export default function App() {
                 <button
                   key={it.id}
                   className={shown === it.id ? 'active' : ''}
-                  disabled={it.needsProject && !spec}
+                 
                   title={it.needsProject && !spec ? 'Create or open a project first' : t(it.label)}
                   aria-current={shown === it.id ? 'page' : undefined}
                   onClick={() => open(it.id)}
@@ -166,7 +167,7 @@ export default function App() {
                 <ul className="gnav-items">
                   {megaGroup.items.map((it, n) => (
                     <li key={it.id}>
-                      <button role="menuitem" disabled={it.needsProject && !spec} className={shown === it.id ? 'on' : ''} onClick={() => open(it.id)} title={it.needsProject && !spec ? 'Create or open a project first' : undefined}>
+                      <button role="menuitem" className={shown === it.id ? 'on' : ''} onClick={() => open(it.id)} title={it.needsProject && !spec ? 'Create or open a project first' : undefined}>
                         <span className="gnav-n">{String(n + 1).padStart(2, '0')}</span>
                         <span className="gnav-l">{t(it.label)}</span>
                         {it.needsProject && !spec ? <Icon name="lock" size={14} className="gnav-lock" /> : <span className="gnav-arrow" aria-hidden>→</span>}
@@ -199,7 +200,7 @@ export default function App() {
             <span className="subnav-title">{group ? t(group.group) : t('Home & projects')}</span>
             <div className="subnav-links">
               {group?.items.map((it) => (
-                <button key={it.id} className={shown === it.id ? 'on' : ''} disabled={it.needsProject && !spec} onClick={() => open(it.id)}>{t(it.label)}</button>
+                <button key={it.id} className={shown === it.id ? 'on' : ''} onClick={() => open(it.id)}>{t(it.label)}</button>
               ))}
             </div>
             <div className="spacer" />
@@ -247,7 +248,7 @@ export default function App() {
           {analysisError && spec && <div className="note bad" style={{ maxWidth: 1320, margin: '0 auto 12px' }}>Model error: {analysisError}. Check the advanced inputs for invalid values.</div>}
           <ErrorBoundary resetKey={`${page}:${spec?.id ?? ''}`}>
             <Suspense fallback={<div className="empty"><Spinner /> Loading…</div>}>
-              <Page />
+              {blocked ? <NeedProject page={page} /> : <Page />}
             </Suspense>
           </ErrorBoundary>
         </div>
@@ -255,7 +256,7 @@ export default function App() {
           {TABS.map((id) => {
             const it = itemOf(id);
             return (
-              <button key={id} className={shown === id ? 'on' : ''} disabled={it.needsProject && !spec} onClick={() => open(id)}>
+              <button key={id} className={shown === id ? 'on' : ''} onClick={() => open(id)}>
                 <Icon name={id} size={21} />
                 <span>{t({ home: 'Home', dashboard: 'Result', financial: 'Money', reports: 'Report' }[id])}</span>
               </button>
