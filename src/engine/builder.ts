@@ -41,6 +41,7 @@ export interface ProjectSpec {
   layoutEdit?: Record<string, { x: number; y: number }>;
   gasSupply?: GasSupply; // natural gas supply route (pipeline default)
   equipmentEdit?: EquipmentItem[]; // customer-itemised equipment list (replaces the scaled estimate of E when set)
+  feedBasis?: { rmName: string; perYear: number }; // capacity was sized from the raw material the customer has
 }
 
 /** One line of the customer's equipment list (delivered cost, OMR, ex-VAT). */

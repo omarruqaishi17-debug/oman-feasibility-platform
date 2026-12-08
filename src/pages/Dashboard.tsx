@@ -7,6 +7,7 @@ import { useProject } from '../state';
 import { plainReading } from '../engine/insight';
 import { CashFlowChart, GroupBarChart } from '../ui/charts';
 import ByProductsPanel from '../ui/ByProducts';
+import OmanFitPanel from '../ui/OmanFitPanel';
 import { ClassBadge, Kpi, Note, PageHead, Panel, Spinner } from '../ui/components';
 
 export function decisionTone(cls: string): 'good' | 'warn' | 'bad' | 'info' {
@@ -207,6 +208,8 @@ export default function Dashboard() {
           ))}
         </ul>
       </Panel>
+
+      <OmanFitPanel analysis={analysis} />
     </div>
   );
 }

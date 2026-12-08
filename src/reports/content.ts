@@ -1,3 +1,4 @@
+import { omanMarketFit } from '../engine/omanFit';
 import { assessByProducts } from '../engine/byproducts';
 // Report content model shared by the PDF and Word generators, so both say exactly the same thing.
 import { deterministicNarrative } from '../ai/agents';
@@ -179,6 +180,11 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
         { head: ['Scenario', 'NPV (OMR)', 'IRR', 'Payback'], rows: a.scen.map((s) => [s.def.label, full(s.result.kpis.npv), pct(s.result.kpis.irr), yrs(s.result.kpis.paybackSimple)]) },
       ],
     });
+  }
+  if (on('recommendations')) {
+    const f = omanMarketFit(a);
+    const lbl = { pass: 'Yes', warn: 'Watch', fail: 'No', check: 'Confirm' } as const;
+    S.push({ title: 'Validity for the Omani market', paras: [`${f.headline}. ${f.summary}`], tables: [{ head: ['What was checked', 'Answer', 'Reason'], rows: f.criteria.map((c) => [c.title, lbl[c.status], c.reason]) }] });
   }
   if (on('recommendations')) S.push({ title: 'Conclusions & recommendations', paras: [`The project is assessed as “${a.decision.cls}”.`], bullets: [...a.decision.toBecomeFeasible, 'Obtain vendor quotations for major equipment and an offtake letter of intent for the product price.', 'Confirm land allocation, utility connections and incentive eligibility with the zone authority and the Tax Authority.'], tables: [{ head: ['Criterion', 'Value', 'Rule', 'Result'], rows: a.decision.criteria.map((c) => [c.label, c.value, c.rule, c.pass === null ? 'n/a' : c.pass ? 'pass' : 'fail']) }] });
   if (on('assumptions')) {

@@ -1,3 +1,4 @@
+import { capacityFromFeed, mainRawMaterialIndex, operatingDays } from '../engine/feedSizing';
 import { VALIDATION_CASES } from '../engine/validation';
 import { lazy, Suspense, useState } from 'react';
 import { classifyIdea, type Classification } from '../ai/agents';
@@ -8,7 +9,7 @@ import { Icon } from '../ui/icons';
 import { TEMPLATES, findTemplate } from '../data/templates';
 import { newSpec, type ProjectSpec } from '../engine/builder';
 import { compareLocations } from '../engine/engineering';
-import { omr, pct, yrs } from '../lib/format';
+import { full, omr, pct, yrs } from '../lib/format';
 import { t } from '../lib/i18n';
 import { useApp } from '../state';
 import { Note, Panel, Spinner } from '../ui/components';
@@ -31,10 +32,14 @@ export default function Home() {
   const [idea, setIdea] = useState('');
   const [desc, setDesc] = useState('');
   const [capacity, setCapacity] = useState('');
-  const [aiCap, setAiCap] = useState(true);
+  const [sizing, setSizing] = useState<'ai' | 'product' | 'feed'>('ai');
+  const [feedQty, setFeedQty] = useState('');
+  const [feedPer, setFeedPer] = useState<'year' | 'day'>('year');
+  const [feedRm, setFeedRm] = useState('');
   const [loc, setLoc] = useState('');
   const [budget, setBudget] = useState('');
   const [archetype, setArchetype] = useState('');
+  const archTpl = archetype ? findTemplate(archetype) : undefined;
   const [busy, setBusy] = useState('');
   const [result, setResult] = useState<Classification | null>(null);
   const [err, setErr] = useState('');
@@ -53,7 +58,20 @@ export default function Home() {
       else cls = await classifyIdea(theIdea, ex ? '' : desc);
       setResult(cls);
       const tpl = cls.customTemplate ?? findTemplate(cls.templateId)!;
-      const cap = ex ? (ex.capacity ?? null) : !aiCap && capacity ? Number(capacity) : null;
+      let cap = ex ? (ex.capacity ?? null) : sizing === 'product' && capacity ? Number(capacity) : null;
+      let feedNote = '';
+      let feedBasis: ProjectSpec['feedBasis'];
+      if (!ex && sizing === 'feed') {
+        const qty = Number(feedQty) * (feedPer === 'day' ? operatingDays(tpl.operatingHours) : 1);
+        const rmIdx = Math.max(0, tpl.rawMaterials.findIndex((m) => m.name === feedRm));
+        const idx = feedRm && tpl.rawMaterials.some((m) => m.name === feedRm) ? rmIdx : mainRawMaterialIndex(tpl.rawMaterials);
+        if (idx < 0 || !(qty > 0)) throw new Error(idx < 0 ? `“${tpl.name}” has no purchased raw material, so it cannot be sized from one. Enter the product capacity instead.` : 'Enter the amount of raw material you have.');
+        const rm = tpl.rawMaterials[idx];
+        const fs = capacityFromFeed({ feedPerYear: qty, rm, utilisation: tpl.utilisation, salesFraction: tpl.salesFraction, range: tpl.capacityRange, unit: tpl.unit });
+        cap = Math.round(fs.capacity);
+        feedBasis = { rmName: rm.name, perYear: qty };
+        feedNote = `Capacity sized from the customer's raw material: ${full(qty)} ${rm.unit}/yr of ${rm.name} ÷ (${rm.qtyPerUnit} ${rm.unit}/${tpl.unit} × ${Math.round(tpl.utilisation * 100)}% utilisation × ${Math.round(tpl.salesFraction * 100)}% sold) = ${full(cap)} ${tpl.unit}/yr design capacity. ${fs.warnings.join(' ')}`;
+      }
       const bud = ex ? (ex.budget ?? null) : budget ? Number(budget) : null;
       let s: ProjectSpec = newSpec({
         idea: theIdea,
@@ -67,6 +85,10 @@ export default function Home() {
         dbVersion: DB_VERSION,
       });
       s.aiLog = [{ at: new Date().toISOString(), task: 'classification', summary: `${cls.by === 'ai' ? 'AI' : cls.by === 'keywords' ? 'Keyword classifier' : 'Customer'}: ${tpl.name}. ${cls.reasoning}` }];
+      if (feedBasis) {
+        s.feedBasis = feedBasis;
+        s.aiLog.push({ at: new Date().toISOString(), task: 'capacity', summary: feedNote });
+      }
       if (!s.locationId) {
         setBusy('Ranking Omani locations with the full model…');
         await new Promise((r) => setTimeout(r, 20));
@@ -130,11 +152,42 @@ export default function Home() {
           </div>
           <div className="grid g4">
             <div className="field">
-              <label>{t('Capacity')} (optional)</label>
-              <label className="check">
-                <input type="checkbox" checked={aiCap} onChange={(e) => setAiCap(e.target.checked)} /> {t('Let AI recommend')}
-              </label>
-              {!aiCap && <input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="units per year" />}
+              <label htmlFor="sizing">{t('Capacity')} (optional)</label>
+              <select id="sizing" value={sizing} onChange={(e) => setSizing(e.target.value as typeof sizing)}>
+                <option value="ai">{t('Let AI recommend')}</option>
+                <option value="product">I know the product capacity</option>
+                <option value="feed">I know the raw material I have</option>
+              </select>
+              {sizing === 'product' && <input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder={archTpl ? `${archTpl.unit} of product per year` : 'units of product per year'} aria-label="Product capacity per year" />}
+              {sizing === 'feed' && (
+                <div className="feed-size">
+                  <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                    <input id="feed-qty" type="number" min={0} value={feedQty} onChange={(e) => setFeedQty(e.target.value)} placeholder="amount, e.g. 103000" aria-label="Raw material available" />
+                    <select value={feedPer} onChange={(e) => setFeedPer(e.target.value as 'year' | 'day')} aria-label="Per" style={{ width: 'auto', minWidth: 104 }}>
+                      <option value="year">{archTpl?.rawMaterials[0]?.unit ?? 't'}/year</option>
+                      <option value="day">{archTpl?.rawMaterials[0]?.unit ?? 't'}/day</option>
+                    </select>
+                  </div>
+                  {archTpl && archTpl.rawMaterials.length > 1 && (
+                    <select value={feedRm} onChange={(e) => setFeedRm(e.target.value)} aria-label="Which raw material">
+                      <option value="">Main raw material ({archTpl.rawMaterials[Math.max(0, mainRawMaterialIndex(archTpl.rawMaterials))]?.name.split(/[(,]/)[0].trim()})</option>
+                      {archTpl.rawMaterials.map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
+                    </select>
+                  )}
+                  <div className="tiny muted">
+                    {archTpl
+                      ? (() => {
+                          const ix = feedRm ? archTpl.rawMaterials.findIndex((m) => m.name === feedRm) : mainRawMaterialIndex(archTpl.rawMaterials);
+                          const rm = archTpl.rawMaterials[ix];
+                          if (!rm) return 'This industry has no purchased raw material – enter the product capacity instead.';
+                          const q = Number(feedQty) * (feedPer === 'day' ? operatingDays(archTpl.operatingHours) : 1);
+                          const fs = q > 0 ? capacityFromFeed({ feedPerYear: q, rm, utilisation: archTpl.utilisation, salesFraction: archTpl.salesFraction, range: archTpl.capacityRange, unit: archTpl.unit }) : null;
+                          return fs ? `→ about ${full(fs.capacity)} ${archTpl.unit}/yr design capacity (${rm.qtyPerUnit} ${rm.unit} of ${rm.name.split(/[(,]/)[0].trim()} per ${archTpl.unit}). ${fs.warnings.join(' ')}` : `Uses ${rm.qtyPerUnit} ${rm.unit} of ${rm.name.split(/[(,]/)[0].trim()} per ${archTpl.unit} of product.`;
+                        })()
+                      : 'The plant is sized from the main raw material of the detected industry. Choose the industry archetype to pick a specific raw material.'}
+                  </div>
+                </div>
+              )}
             </div>
             <div className="field">
               <label>{t('Preferred location')} (optional)</label>

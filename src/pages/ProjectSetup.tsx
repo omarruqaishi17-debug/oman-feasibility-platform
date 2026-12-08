@@ -17,6 +17,7 @@ import type { Template } from '../data/templates';
 import { decisionTone } from './Dashboard';
 import GasPanel from '../ui/GasPanel';
 import EquipmentList from '../ui/EquipmentList';
+import FeedSizer from '../ui/FeedSizer';
 import ScheduleTimeline from '../ui/ScheduleTimeline';
 import MyProductForm from '../ui/MyProduct';
 import { NumInput, Note, ProvBadge } from '../ui/components';
@@ -204,12 +205,13 @@ export default function ProjectSetup() {
               prov={b.prov.capacity}
               changed={spec.capacity !== null}
               onCommit={(v) => update((s) => ({ ...s, capacity: Math.max(1, v) }))}
-              onReset={() => update((s) => ({ ...s, capacity: null }))}
+              onReset={() => update((s) => ({ ...s, capacity: null, feedBasis: undefined }))}
             />
             <Field label="Operating days per year" unit="days" help="Days the plant runs. Continuous process plants run ≈ 330–350 days (the rest is planned shutdown)." value={days} changed={spec.overrides.operatingHours?.by === 'user'} onCommit={(v) => setOperation(Math.min(366, v), shifts)} onReset={() => clearOverride('operatingHours')} min={1} max={366} />
             <Field label="Shifts per day (8 h each)" unit="shifts" help="3 shifts = 24-hour operation. More shifts need more operators." value={shifts} changed={spec.overrides.operatingHours?.by === 'user'} onCommit={(v) => setOperation(days, Math.min(3, Math.max(1, v)))} onReset={() => clearOverride('operatingHours')} min={1} max={3} step={1} />
             {F('utilisation', 'Average capacity utilisation', '%', 'Real plants rarely run at 100%: breakdowns, maintenance and demand. 85–92% is typical once running.', { frac: true, min: 1, max: 100 })}
           </div>
+          <FeedSizer key={spec.id} spec={spec} inputs={i} range={t.capacityRange} update={update} />
           <div className="tiny muted" style={{ marginTop: 6 }}>
             Operating time {full(hours)} h/yr → production rate {perHour >= 1 ? full(perHour, 2) : perHour.toPrecision(3)} {i.unit}/h, {full(prod)} {i.unit} sold per year at steady state.
           </div>

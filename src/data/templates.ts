@@ -59,6 +59,8 @@ export interface Template {
   priceRange: [number, number];
   priceBasis: string;
   priceDp?: string; // cited datapoint behind the selling price, when one exists
+  /** Published annual demand in Oman (same unit as capacity), with its cited datapoint – used by the Omani-market check. */
+  omanDemand?: { value: number; dp: string; note: string };
   priceKind: 'commodity benchmark' | 'wholesale' | 'producer (ex-works)' | 'retail' | 'regulated tariff' | 'contract (PPA/WPA)';
   salesFraction: number;
   labourRef: LabourLine[];
@@ -1097,7 +1099,7 @@ export const TEMPLATES: Template[] = [
     ],
     electricityKwhPerUnit: 60, electricityTariff: 'nonres', waterM3PerUnit: 0.05, gasMMBtuPerUnit: 0, fuelLPerUnit: 1, consumablesPerUnit: 1, packagingPerUnit: 1.2, transportTonnesPerUnit: 1, market: 'domestic',
     byProducts: [{ name: 'Coarse rejects / crusher fines (−6 mm)', qtyPerUnit: 0.03, unit: 't', price: 0, basis: 'Can be sold as aggregate or to cement plants; small value, not counted.' }],
-    price: 33.19, priceDp: 'market.gcc_malaysia_fob', priceRange: [17, 59], priceBasis: 'GCC industrial grade USD 86.33/t FOB Johor, Malaysia (ChemAnalyst, Q3 2026 average) × 0.3845 = OMR 33.19/t. Asian export grades are what Oman imports today, so an Omani mill must sell near this level. Low end ≈ USD 44/t Indian ex-works coarse GCC (NIIR sample ₹3,880/t); high end USD 154/t China (Sep 2026 spot). Finer, whiter or coated grades fetch more (FOB Spain USD 250–294/t, Intratec/ChemAnalyst). Confirm with Omani buyers (plastics, paint, PVC pipe, paper, detergents).', priceKind: 'producer (ex-works)', salesFraction: 0.9,
+    price: 33.19, priceDp: 'market.gcc_malaysia_fob', omanDemand: { value: 220_000, dp: 'market.gcc_oman_demand', note: 'Oman calcium carbonate demand incl. imports (Invest Oman)' }, priceRange: [17, 59], priceBasis: 'GCC industrial grade USD 86.33/t FOB Johor, Malaysia (ChemAnalyst, Q3 2026 average) × 0.3845 = OMR 33.19/t. Asian export grades are what Oman imports today, so an Omani mill must sell near this level. Low end ≈ USD 44/t Indian ex-works coarse GCC (NIIR sample ₹3,880/t); high end USD 154/t China (Sep 2026 spot). Finer, whiter or coated grades fetch more (FOB Spain USD 250–294/t, Intratec/ChemAnalyst). Confirm with Omani buyers (plastics, paint, PVC pipe, paper, detergents).', priceKind: 'producer (ex-works)', salesFraction: 0.9,
     labourRef: [L('General manager', 1, 2500, true), L('Production & QC engineers', 3, 1000, true), L('Shift supervisors (3 shifts)', 3, 750, true), L('Mill & crusher operators', 6, 450, true), L('Mill & crusher operators (expat)', 6, 350, false), L('Loader & forklift drivers', 4, 325, false), L('Packing & warehouse workers', 8, 300, false), L('Maintenance technicians', 4, 500, false), L('Sales, logistics & admin', 5, 800, true)], labourScaleExponent: 0.35,
     maintenancePct: 0.04, insurancePct: 0.006, adminPctOfLabour: 0.2, licencesAnnual: 10000, marketingPctRevenue: 0.03,
     workingCapitalPct: 0.15, startupPct: 0.03, salvagePct: 0.05, vatMode: 'recoverable', hazardous: false,
