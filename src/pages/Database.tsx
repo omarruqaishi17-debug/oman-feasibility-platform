@@ -3,6 +3,7 @@ import { allDatapoints, CLASS_LABEL, DB_VERSION, freshness, history, LOCATIONS, 
 import { full } from '../lib/format';
 import { useApp } from '../state';
 import { ClassBadge, Note, PageHead, Panel } from '../ui/components';
+import { DataUpload } from '../ui/DataUpload';
 
 const fmtV = (v: number, unit: string) => (unit === 'fraction' ? `${(v * 100).toFixed(v < 0.1 ? 2 : 1)}%` : `${full(v, Math.abs(v) < 10 && v % 1 ? 3 : v % 1 ? 2 : 0)} ${unit}`);
 
@@ -30,6 +31,7 @@ export default function Database() {
   return (
     <div className="page">
       <PageHead title="Omani economic database" desc={`Structured, versioned store of Omani tax, utility, fuel, land, labour, macro, logistics and renewable data (${DB_VERSION}). Every value carries its source, dates, data class and confidence. New versions keep the history; projects re-calculate immediately.`} />
+      <DataUpload />
       <Panel title="Datapoints" actions={<><input type="search" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} /><select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{cats.map((c) => <option key={c}>{c}</option>)}</select></>} flush>
         <div className="table-wrap" style={{ maxHeight: 620 }}>
           <table className="t compact">
@@ -74,8 +76,8 @@ export default function Database() {
       <Panel title="Locations" flush>
         <div className="table-wrap">
           <table className="t compact">
-            <thead><tr><th>Location</th><th>Type / authority</th><th className="num">Tax holiday</th><th>Customs</th><th>VAT</th><th>Gas</th><th className="num">PV yield</th><th>Omanisation</th></tr></thead>
-            <tbody>{LOCATIONS.map((l) => <tr key={l.id}><td>{l.name}</td><td className="small">{l.zoneType} · {l.authority}</td><td className="num">{l.taxHolidayYears} yr</td><td>{l.customsExempt ? 'exempt' : 'standard'}</td><td>{l.vatZeroRated ? 'zero-rated' : 'standard'}</td><td>{l.gas ? '✓' : '—'}</td><td className="num">{l.pvYield}</td><td className="small">{l.omanisation}</td></tr>)}</tbody>
+            <thead><tr><th>Location</th><th>Type / authority</th><th className="num">Tax holiday</th><th>Customs</th><th>VAT</th><th>Gas</th><th className="num">PV yield</th><th>Omanisation</th><th>Land</th></tr></thead>
+            <tbody>{LOCATIONS.map((l) => <tr key={l.id}><td>{l.name}</td><td className="small">{l.zoneType} · {l.authority}</td><td className="num">{l.taxHolidayYears} yr</td><td>{l.customsExempt ? 'exempt' : 'standard'}</td><td>{l.vatZeroRated ? 'zero-rated' : 'standard'}</td><td>{l.gas ? '✓' : '—'}</td><td className="num">{l.pvYield}</td><td className="small">{l.omanisation}</td><td className="small" title={l.landTenure.note}>{l.landTenure.buy ? 'buy (Omani/GCC owners) or lease' : 'lease only (usufruct)'}</td></tr>)}</tbody>
           </table>
         </div>
       </Panel>

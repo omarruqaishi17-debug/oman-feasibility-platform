@@ -16,6 +16,8 @@ export interface Location {
   authority: string;
   sources: string[];
   landRent: { dp: string; byClass?: Record<string, string> };
+  /** Can land be bought here? In OPAZ zones (free zones, SEZ, industrial and economic cities) plots are only leased by usufruct. */
+  landTenure: { buy: boolean; note: string; sources: string[] };
   taxHolidayYears: number;
   optionalHolidayDp?: string;
   customsExempt: boolean;

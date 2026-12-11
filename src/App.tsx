@@ -1,3 +1,4 @@
+import { FortBand, OmanSkyline } from './ui/OmanHeritage';
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { t } from './lib/i18n';
 import { useApp, type PageId } from './state';
@@ -132,6 +133,7 @@ export default function App() {
             <button className="gnav-brand" onClick={() => open('home')} aria-label={t('Oman Feasibility Platform')}>
               <LogoMark size={26} />
               <span>{t('Oman Feasibility')}</span>
+              <span className="gnav-brand-ar" lang="ar">جدوى عُمان</span>
             </button>
             <nav className="gnav-links" aria-label="Main">
               {NAV.map((g) => (
@@ -251,6 +253,17 @@ export default function App() {
               {blocked ? <NeedProject page={page} /> : <Page />}
             </Suspense>
           </ErrorBoundary>
+          <footer className="site-foot">
+            <OmanSkyline />
+            <FortBand />
+            <div className="site-foot-in">
+              <div>
+                <div className="site-foot-ar" lang="ar" dir="rtl">منصة جدوى عُمان · من عُمان، لعُمان</div>
+                <div className="small">{t('Oman Feasibility Platform')} · built for investors in the Sultanate of Oman</div>
+              </div>
+              <div className="tiny muted">{t('Preliminary decision support – not an investment guarantee or approved engineering design.')}</div>
+            </div>
+          </footer>
         </div>
         <nav className="tabbar show-mobile" aria-label="Quick navigation">
           {TABS.map((id) => {

@@ -4,6 +4,7 @@ import { wacc } from '../engine/model';
 import { full, omr, pct, price, yrs } from '../lib/format';
 import { useProject } from '../state';
 import { BreakEvenChart, CashFlowChart, LinesChart } from '../ui/charts';
+import { LcopPanel } from '../ui/LcopPanel';
 import { Calc, Eq, Kpi, NumInput, PageHead, Panel, Seg } from '../ui/components';
 
 const COLS: { key: string; label: string; set: 'pl' | 'cf' | 'debt' }[] = [
@@ -54,6 +55,7 @@ export default function Financial() {
         <Kpi label="Payback (simple)" value={yrs(k.paybackSimple)} />
         <Kpi label="Payback (discounted)" value={yrs(k.paybackDiscounted)} />
         <Kpi label="Profitability index" value={k.profitabilityIndex.toFixed(2)} sub="PV inflows / PV investment" />
+        <Kpi label="Levelised cost of production" value={k.lcop === null ? '—' : price(k.lcop)} sub={`OMR/${i.unit}, pre-tax, incl. capital`} />
         <Kpi label="Break-even price" value={price(k.breakEvenPrice)} sub={`OMR/${i.unit} (accounting)`} />
         <Kpi label="Gross / net margin" value={`${pct(k.grossMargin, 0)} / ${pct(k.netMargin, 0)}`} />
         <Kpi label="Min / avg DSCR" value={k.minDscr === null ? 'no debt' : `${k.minDscr.toFixed(2)} / ${k.avgDscr?.toFixed(2)}`} />
@@ -94,6 +96,7 @@ export default function Financial() {
           </Panel>
         );
       })()}
+      <LcopPanel />
       <Panel title="Revenue, operating cost and net profit">
         <LinesChart data={op.map((x) => ({ year: x.year, revenue: x.revenue + x.byProductRevenue, opex: x.opex, netProfit: x.netProfit }))} xKey="year" series={[{ key: 'revenue', label: 'Revenue' }, { key: 'opex', label: 'Operating cost' }, { key: 'netProfit', label: 'Net profit' }]} />
       </Panel>
@@ -126,6 +129,7 @@ WACC = D/V × r_d × (1 − CIT) + E/V × r_e = ${pct(i.debtFraction, 0)} × ${p
 ROI = average annual net profit / TCI = ${full(k.avgNetProfit)} / ${full(k.tci)} = ${pct(k.roi)}
 Payback = first time cumulative FCF ≥ 0, measured from start of operation (linear interpolation)
 MSP: price p such that NPV(p) = 0 (bisection) → ${k.msp === null ? 'n/a' : price(k.msp)} OMR/${i.unit}
+LCOP = Σ (CAPEX + ΔWC − salvage + OPEX − by-products)_t/(1+r)^t ÷ Σ production_t(1+e)^t/(1+r)^t → ${k.lcop === null ? 'n/a' : price(k.lcop)} OMR/${i.unit}
 Break-even utilisation = fixed cost (incl. avg depreciation & interest) / (unit contribution × capacity)`}</Eq>
         <p className="small">Loan: {pct(i.debtFraction, 0)} of FCI + start-up, {i.loanTenor}-year annuity after {i.graceYears} grace year(s), interest {pct(i.interestRate)}; interest during construction accrues on mid-year draws. Validated against closed-form benchmarks in <span className="mono">tests/finance.test.ts</span>.</p>
       </Calc>

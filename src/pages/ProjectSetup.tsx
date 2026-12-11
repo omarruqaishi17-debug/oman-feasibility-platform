@@ -35,10 +35,13 @@ interface FieldProps {
   step?: number;
   min?: number;
   max?: number;
+  unitNode?: ReactNode;
+  scale?: number; // shown value = stored value / scale (e.g. operating days for t/d)
 }
 
-function Field({ label, help, value, unit, onCommit, prov, changed, onReset, frac, step, min, max }: FieldProps) {
-  const shown = frac ? value * 100 : value;
+function Field({ label, help, value, unit, onCommit, prov, changed, onReset, frac, step, min, max, unitNode, scale }: FieldProps) {
+  const sc = scale && scale > 0 ? scale : 1;
+  const shown = frac ? value * 100 : value / sc;
   return (
     <div className="sfield">
       <div className="sfield-head">
@@ -46,8 +49,8 @@ function Field({ label, help, value, unit, onCommit, prov, changed, onReset, fra
         <ProvBadge prov={prov} compact />
       </div>
       <div className="sfield-in">
-        <NumInput value={shown} onCommit={(v) => onCommit(frac ? v / 100 : v)} overridden={changed} ariaLabel={label} step={step} min={min} max={max} />
-        <span className="unit">{frac ? '%' : unit}</span>
+        <NumInput value={shown} onCommit={(v) => onCommit(frac ? v / 100 : v * sc)} overridden={changed} ariaLabel={label} step={step} min={min} max={max} />
+        {unitNode ?? <span className="unit">{frac ? '%' : unit}</span>}
         {changed && onReset && (
           <button type="button" className="btn sm ghost" onClick={onReset} title="Return to the suggested value">
             ↺
@@ -122,6 +125,8 @@ export default function ProjectSetup() {
   const days = Math.round(hours / (shifts * 8));
   const setOperation = (d: number, s: number) => setOverride('operatingHours', Math.max(1, Math.round(d)) * Math.max(1, Math.round(s)) * 8, 'user');
   const perHour = i.capacity / Math.max(1, hours);
+  const perDay = spec.capacityUnit === 'day';
+  const buyLand = spec.land?.tenure === 'buy' && b.location.landTenure.buy;
 
   // Workforce
   const labour = i.labour;
@@ -199,8 +204,15 @@ export default function ProjectSetup() {
           <div className="sgrid">
             <Field
               label="Design capacity"
-              unit={`${i.unit}/yr`}
-              help={`Maximum output per year at 100% load. ${spec.capacity === null ? 'Suggested starting size for this industry.' : 'Your value.'} Range for this archetype: ${full(t.capacityRange[0])}–${full(t.capacityRange[1])} ${i.unit}/yr.`}
+              unit={perDay ? `${i.unit}/d` : `${i.unit}/yr`}
+              unitNode={
+                <select className="unit-select" aria-label="Capacity unit" value={perDay ? 'day' : 'yr'} onChange={(e) => update((s) => ({ ...s, capacityUnit: e.target.value === 'day' ? 'day' : 'yr' }))}>
+                  <option value="yr">{i.unit}/y</option>
+                  <option value="day">{i.unit}/d</option>
+                </select>
+              }
+              scale={perDay ? days : 1}
+              help={`Maximum output at 100% load${perDay ? ` per operating day (${days} days a year ⇒ ${full(i.capacity)} ${i.unit}/yr)` : ` per year (= ${full(i.capacity / Math.max(1, days), i.capacity / Math.max(1, days) < 10 ? 2 : 0)} ${i.unit}/d over ${days} operating days)`}. ${spec.capacity === null ? 'Suggested starting size for this industry.' : 'Your value.'} Range for this archetype: ${full(t.capacityRange[0])}–${full(t.capacityRange[1])} ${i.unit}/yr.`}
               value={i.capacity}
               prov={b.prov.capacity}
               changed={spec.capacity !== null}
@@ -238,7 +250,24 @@ export default function ProjectSetup() {
           </div>
           <div className="sgrid" style={{ marginTop: 8 }}>
             {F('landArea', 'Plot area', 'm²', 'Land needed for process units, storage, roads and buildings (see the Plant layout page).')}
-            {F('landRentPerM2', 'Land lease rate', 'OMR/m²/yr', 'Annual rent charged by the zone or estate operator.', { step: 0.01 })}
+            {buyLand ? (
+              <Field label="Land price" unit="OMR/m²" help="Your price for buying the plot (no land rent is then paid). The purchase is part of the fixed investment, is not depreciated and is recovered at cost at the end." value={spec.land?.pricePerM2 ?? 0} changed={(spec.land?.pricePerM2 ?? 0) > 0} onCommit={(v) => update((s) => ({ ...s, land: { tenure: 'buy', pricePerM2: Math.max(0, v) } }))} step={1} min={0} />
+            ) : (
+              F('landRentPerM2', 'Land lease rate', 'OMR/m²/yr', 'Annual rent charged by the zone or estate operator.', { step: 0.01 })
+            )}
+          </div>
+          <div className={`land-tenure${b.location.landTenure.buy ? '' : ' lease-only'}`}>
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+              <b className="small">Land</b>
+              <div className="seg" role="radiogroup" aria-label="Land: lease or buy">
+                <button type="button" role="radio" aria-checked={!buyLand} className={!buyLand ? 'on' : ''} onClick={() => update((s) => ({ ...s, land: undefined }))}>Lease (rent)</button>
+                <button type="button" role="radio" aria-checked={buyLand} className={buyLand ? 'on' : ''} disabled={!b.location.landTenure.buy} title={b.location.landTenure.buy ? 'Buy the plot' : 'Land cannot be bought in this zone'} onClick={() => update((s) => ({ ...s, land: { tenure: 'buy', pricePerM2: s.land?.pricePerM2 } }))}>Buy</button>
+              </div>
+              <ProvBadge prov={b.prov.landPurchase} compact />
+            </div>
+            <div className="tiny muted" style={{ marginTop: 4 }}>
+              {b.location.landTenure.buy ? b.location.landTenure.note : <><b>Lease only:</b> {b.location.landTenure.note}</>}
+            </div>
           </div>
         </Step>
 

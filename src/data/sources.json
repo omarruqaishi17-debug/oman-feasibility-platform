@@ -1478,6 +1478,81 @@
    "kind": "peer_reviewed",
    "retrievedInBuild": true,
    "notes": "Abstract: exponents based on mass flow rate, power, volume and volumetric flow closely follow the six-tenths rule."
+  },
+  {
+   "id": "zawya_rd38_freehold",
+   "title": "Oman freehold ownership to drive SEZ investment (Royal Decree 38/2025, Art. 42; land in SEZs allocated through usufruct rights)",
+   "publisher": "Zawya (citing OPAZ)",
+   "url": "https://zawya.com/en/economy/gcc/oman-freehold-ownership-to-drive-sez-investment-dnl4la8h",
+   "published": "2025",
+   "retrieved": "2026-12-10",
+   "kind": "news",
+   "retrievedInBuild": true,
+   "notes": "Land for projects in SEZs and free zones is allocated by usufruct; only units in approved real-estate projects may be sold freehold by developers."
+  },
+  {
+   "id": "curtis_land_2017",
+   "title": "The corporate ownership of land in Oman",
+   "publisher": "Curtis, Mallet-Prevost \u2013 Oman Law Blog",
+   "url": "https://omanlawblog.curtis.com/2017/10/the-corporate-ownership-of-land-in.html",
+   "published": "2017-10",
+   "retrieved": "2026-12-10",
+   "kind": "legal_commentary",
+   "retrievedInBuild": true,
+   "notes": "Only wholly Omani / GCC-owned LLCs and JSCs with >=30% Omani shareholding may own land (limited uses); other companies hold usufruct rights, max 50 years on government land, mortgageable."
+  },
+  {
+   "id": "tamimi_own_rent_2023",
+   "title": "Own or Rent in Oman",
+   "publisher": "Al Tamimi & Company",
+   "url": "https://turtl.tamimi.com/story/648980b450ec1802f2ca275b",
+   "published": "2023-06",
+   "retrieved": "2026-12-10",
+   "kind": "legal_commentary",
+   "retrievedInBuild": true,
+   "notes": "Omanis may own freely; foreigners only in integrated tourism complexes; GCC nationals anywhere; zones allocated by standard-form usufruct contracts registered with the Ministry of Housing."
+  },
+  {
+   "id": "oq_lpic_2020",
+   "title": "Liwa Plastics Industries Complex starts commissioning (HDPE, LLDPE, polypropylene; 1.5 Mt/yr combined, Sohar)",
+   "publisher": "OQ",
+   "url": "https://oq.com/en/news-and-media/newsroom/20200507-lpic",
+   "published": "2020-05-07",
+   "retrieved": "2026-12-10",
+   "kind": "company",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "spglobal_duqm_2024",
+   "title": "Interview: Oman's Duqm refinery plans to exceed capacity (230,000 b/d; LPG, naphtha, jet, diesel)",
+   "publisher": "S&P Global Commodity Insights",
+   "url": "https://www.spglobal.com/commodityinsights/en/market-insights/latest-news/oil/021424-interview-omans-duqm-refinery-plans-to-exceed-capacity-mulls-upgrading-naphtha-product",
+   "published": "2024-02-14",
+   "retrieved": "2026-12-10",
+   "kind": "news",
+   "retrievedInBuild": true
+  },
+  {
+   "id": "zawya_dates_2024",
+   "title": "Oman dates output nears 400,000 tonnes in 2024 (NCSI preliminary, by governorate)",
+   "publisher": "Zawya / Oman News Agency (NCSI data)",
+   "url": "https://www.zawya.com/en/economy/gcc/oman-dates-output-nears-400-000-tonnes-in-2024-o4d7b4d8",
+   "published": "2025",
+   "retrieved": "2026-12-10",
+   "kind": "official_statistics",
+   "retrievedInBuild": true,
+   "notes": "396,775 t; Ad Dakhiliyah 70,604; Ad Dhahirah 66,421; South Batinah 58,508; North Batinah 55,487."
+  },
+  {
+   "id": "observer_fish_2024",
+   "title": "Oman's artisanal fish landings surge (NCSI, Jan\u2013Jul 2024, by governorate)",
+   "publisher": "Oman Observer (NCSI data)",
+   "url": "https://www.omanobserver.om/article/1160224/oman/omans-artisanal-fish-landings-surge",
+   "published": "2024",
+   "retrieved": "2026-12-10",
+   "kind": "official_statistics",
+   "retrievedInBuild": true,
+   "notes": "Al Wusta 130,854 t; South Ash Sharqiyah 102,838 t (Jan\u2013Jul 2024)."
   }
  ]
 }
