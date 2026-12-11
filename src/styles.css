@@ -1710,3 +1710,70 @@ table.t th, table.t thead th { text-transform: none; letter-spacing: 0; font-siz
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 760px) { .hero-links { font-size: 13px; } .hero-links span { display: none; } .hero-links a { display: block; margin-top: 6px; } }
 .pill { white-space: nowrap; }
+
+/* =====================================================================
+   Round 12 – polish (Omar, 11 Dec: still looks AI-made; wider, cleaner 3D hero with only the Start button;
+   English only). Operate-mode product: restraint, familiar patterns, fewer pills. Visual only.
+   ===================================================================== */
+/* full-bleed hero: the render is the whole first screen, one button over it */
+.hero.hero-bleed, .hero.hero-bleed.compact {
+  display: block; position: relative; overflow: hidden;
+  width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); margin-top: -24px;
+  height: calc(100vh - 101px); min-height: 520px; max-height: 900px;
+  border-radius: 0; border: 0; padding: 0; background: #cdbfa9;
+}
+.hero.hero-bleed.compact { height: 62vh; min-height: 420px; }
+.hero-bleed .hero-art { position: absolute; inset: 0; max-height: none; }
+.hero-bleed .hero-art::after { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.28) 100%) !important; }
+.hero-bleed .hero-cta { position: absolute; z-index: 2; left: 0; right: 0; bottom: 56px; margin: 0; display: flex; justify-content: center; }
+.hero-bleed .hero-cta .btn.light { min-width: 0; padding: 14px 28px; font-size: 16px; font-weight: 600; border-radius: 10px; background: #fff; color: #12110f; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.hero-bleed .hero-cta .btn.light:hover:not(:disabled) { background: #f3efe7; transform: translateY(-1px); }
+.hero-bleed .hero-cta .btn.light:active { transform: translateY(0); }
+@media (max-width: 760px) {
+  .hero.hero-bleed, .hero.hero-bleed.compact { height: 64vh; min-height: 380px; margin-top: -18px; }
+  .hero-bleed .hero-cta { bottom: 28px; padding: 0 16px; }
+  .hero-bleed .hero-cta .btn.light { width: 100%; }
+}
+
+/* buttons: rectangles with a small radius instead of pills */
+.btn, .btn.sm { border-radius: 8px; }
+.btn { padding: 9px 16px; font-weight: 500; }
+.btn.sm { padding: 6px 12px; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+/* second-level nav: text tabs with an underline, not filled green pills */
+@media (min-width: 761px) {
+  .subnav-in { height: 48px; }
+  .subnav-title { font-size: 16px; }
+  .subnav-links button { border-radius: 0; padding: 14px 10px 12px; font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .subnav-links button:hover:not(:disabled) { background: none; color: var(--text); }
+  .subnav-links button.on, .subnav-links button.on:hover { background: none; color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+  .hero.hero-bleed, .hero.hero-bleed.compact { height: calc(100vh - 97px); }
+}
+
+/* progress journey: plain numbered steps on a hairline, no pill track */
+.journey { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; }
+.journey button { border-radius: 0; padding: 12px 8px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.journey li.on button, :root[data-theme='dark'] .journey li.on button { background: transparent; box-shadow: none; color: var(--text); border-bottom-color: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .journey li.on button { background: transparent; } }
+
+/* page heading: sits on the page, no boxed card */
+.page-head { background: transparent; border: 0; border-radius: 0; padding: 8px 0 4px; }
+.page-head h1 { font-size: 36px; }
+.eyebrow-icon { display: none; }
+
+/* in-page tabs and segmented controls: squarer */
+.tabs { border-radius: 10px; }
+.tabs button, .seg button { border-radius: 7px; }
+.seg { border-radius: 9px; }
+.tabs button.on, .seg button.on { box-shadow: 0 0 0 1px var(--border); }
+
+/* assistant: quiet dark button in the corner instead of a bright green pill */
+.chat-fab { border-radius: 10px !important; padding: 10px 16px !important; font-size: 14px; background: var(--text) !important; border-color: var(--text) !important; color: var(--bg) !important; }
+.chat-fab:hover { opacity: 0.9; }
+
+/* KPI tags (Cus/Mar/Est): small square labels */
+.kpi-label .pill, .pill { border-radius: 6px; }
+
+/* home: QR band and recent projects keep the content width */
+.qr-band { border-radius: 12px; }

@@ -22,20 +22,20 @@ function skyMaterial() {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    uniforms: { sunDir: { value: new THREE.Vector3(-1, 0.035, -0.55).normalize() } },
+    uniforms: { sunDir: { value: new THREE.Vector3(-1, 0.16, -0.55).normalize() } },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec3 vDir; uniform vec3 sunDir;
       void main(){
         float h = clamp(vDir.y, -0.2, 1.0);
-        vec3 zenith = vec3(0.025, 0.05, 0.12);
-        vec3 mid = vec3(0.16, 0.20, 0.36);
-        vec3 horizon = vec3(0.85, 0.42, 0.24);
+        vec3 zenith = vec3(0.16, 0.30, 0.52);
+        vec3 mid = vec3(0.46, 0.58, 0.70);
+        vec3 horizon = vec3(0.93, 0.78, 0.62);
         vec3 col = mix(horizon, mid, smoothstep(0.0, 0.18, h));
         col = mix(col, zenith, smoothstep(0.18, 0.75, h));
         float s = max(dot(normalize(vDir), sunDir), 0.0);
-        col += vec3(1.0, 0.5, 0.22) * pow(s, 24.0) * 0.4;   // sun halo
-        col += vec3(1.0, 0.85, 0.6) * pow(s, 2000.0) * 4.0;   // sun disc
-        col = mix(col, vec3(0.9, 0.45, 0.25), smoothstep(0.02, -0.12, h) * 0.6);
+        col += vec3(1.0, 0.8, 0.55) * pow(s, 18.0) * 0.25;   // sun halo
+        col += vec3(1.0, 0.95, 0.85) * pow(s, 2000.0) * 2.0;   // sun disc
+        col = mix(col, vec3(0.86, 0.76, 0.64), smoothstep(0.02, -0.12, h) * 0.6);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -100,11 +100,11 @@ function buildScene(scene: THREE.Scene) {
 
   // sky, fog, light
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), skyMaterial()));
-  scene.fog = new THREE.FogExp2(0x3a3440, 0.0013);
-  scene.add(new THREE.HemisphereLight(0xa9bce6, 0x4a3426, 1.15));
-  const fill = new THREE.DirectionalLight(0x9db7ff, 1.1); fill.position.set(220, 140, 320); scene.add(fill);
-  const sun = new THREE.DirectionalLight(0xffb27a, 2.8);
-  sun.position.set(-480, 60, -200);
+  scene.fog = new THREE.FogExp2(0xd9cdbb, 0.0011);
+  scene.add(new THREE.HemisphereLight(0xcfdcef, 0x8a7258, 1.5));
+  const fill = new THREE.DirectionalLight(0xdbe6ff, 0.8); fill.position.set(220, 140, 320); scene.add(fill);
+  const sun = new THREE.DirectionalLight(0xfff0dc, 3.2);
+  sun.position.set(-420, 210, -160);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 10, far: 1300 });
@@ -120,7 +120,7 @@ function buildScene(scene: THREE.Scene) {
     pos.setZ(k, d > 170 ? Math.sin(x * 0.012) * Math.cos(y * 0.009) * 6 * Math.min(1, (d - 170) / 200) : 0);
   }
   g.computeVertexNormals();
-  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8a6a4e, roughness: 0.95 }));
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc8ab84, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -131,7 +131,7 @@ function buildScene(scene: THREE.Scene) {
   for (const [x, z, w, d] of [[0, 2, 230, 5], [0, -66, 230, 5], [-58, -32, 5, 140], [56, -32, 5, 140]] as number[][]) concP.box(x, 0.08, z, w, 0.06, d);
 
   // the sea behind the plant
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 900), new THREE.MeshStandardMaterial({ color: 0x15253a, metalness: 0.9, roughness: 0.18 }));
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 900), new THREE.MeshStandardMaterial({ color: 0x3f6f86, metalness: 0.6, roughness: 0.25 }));
   sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.3, -560);
   scene.add(sea);
 
@@ -290,7 +290,7 @@ function buildScene(scene: THREE.Scene) {
         sp.position.set(x + p * spread + Math.sin(p * 7 + sp.userData.rot) * 1.5, y + p * rise, z - p * 4);
         const s = r * 3 + p * 30; sp.scale.set(s, s, 1);
         sp.material.rotation = sp.userData.rot + p * 0.8;
-        sp.material.opacity = Math.min(1, p * 6) * (1 - p) * 0.9;
+        sp.material.opacity = Math.min(1, p * 6) * (1 - p) * 0.35;
       }
     });
   }
@@ -421,7 +421,7 @@ function buildScene(scene: THREE.Scene) {
       f.scale.set(5 + n * 1.2 - k, 11 + n * 3 - k * 2, 1);
       f.position.x = 70 + Math.sin(t * 3 + k) * 0.6 + k * 0.6;
     });
-    flareLight.intensity = 800 + Math.sin(t * 17) * 160;
+    flareLight.intensity = 260 + Math.sin(t * 3) * 30;
   });
   addSmoke(71, 82, -24, 10, 1.5, 0x6b625c, 30, 24, 0.045);
 
@@ -457,7 +457,7 @@ function buildScene(scene: THREE.Scene) {
     const red = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff3030 }));
     red.position.set(x, 72, z); scene.add(red);
     const speed = 0.5 + R() * 0.3, ph = R() * 6;
-    anim.push((t) => { hub.rotation.z = -(t * speed + ph); (red.material as THREE.MeshBasicMaterial).color.setScalar(0).r = Math.sin(t * 2 + k) > 0.6 ? 1 : 0.25; });
+    anim.push((t) => { hub.rotation.z = -(t * speed + ph); });
   }
 
   // jetty and a gas carrier on the sea with deck lights
@@ -488,7 +488,7 @@ export default function HeroPlant3D() {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
+    renderer.toneMappingExposure = 0.9;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.className = 'hero-gl';
@@ -499,7 +499,7 @@ export default function HeroPlant3D() {
     const anim = buildScene(scene);
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.45, 0.9);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.18, 0.3, 0.97);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
@@ -509,7 +509,7 @@ export default function HeroPlant3D() {
       composer.setSize(w, h);
       camera.aspect = w / h;
       // keep the plant framed on narrow screens
-      camera.fov = w / h < 1 ? 58 : w / h < 1.5 ? 46 : 38;
+      camera.fov = w / h < 1 ? 60 : w / h < 1.5 ? 48 : w / h < 2.2 ? 40 : 34;
       camera.updateProjectionMatrix();
     };
     size();
@@ -524,10 +524,10 @@ export default function HeroPlant3D() {
     let raf = 0, t0 = 4;
     const frame = () => {
       const t = reduce ? t0 : t0 + clock.getElapsedTime();
-      const a = 0.62 + Math.sin(t * 0.045) * 0.32; // slow drift around the plant
-      const r = 148 - Math.sin(t * 0.06) * 12;
-      camera.position.set(Math.sin(a) * r, 24 + Math.sin(t * 0.08) * 5, Math.cos(a) * r + 10);
-      camera.lookAt(0, 36, -40);
+      const a = 0.55 + Math.sin(t * 0.03) * 0.22; // slow drift around the plant
+      const r = 172 - Math.sin(t * 0.04) * 8;
+      camera.position.set(Math.sin(a) * r, 30, Math.cos(a) * r + 10);
+      camera.lookAt(0, 30, -40);
       for (const f of anim) f(t);
       composer.render();
     };
@@ -556,5 +556,5 @@ export default function HeroPlant3D() {
   }, []);
 
   if (failed) return <HeroScene />;
-  return <div ref={host} className="hero-gl-host" role="img" aria-label="3D render: a detailed Omani coastal process plant at dusk – steel structures, columns with platforms and ladders, smoking stacks in lattice towers, pipe racks, a tank farm, a flare, a cooling tower, a solar field and wind turbines" />;
+  return <div ref={host} className="hero-gl-host" role="img" aria-label="3D render: a detailed Omani coastal process plant in late-afternoon light – steel structures, columns with platforms and ladders, smoking stacks in lattice towers, pipe racks, a tank farm, a flare, a cooling tower, a solar field and wind turbines" />;
 }

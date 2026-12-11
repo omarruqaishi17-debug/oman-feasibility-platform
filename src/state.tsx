@@ -59,7 +59,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [spec, setSpecState] = useState<ProjectSpec | null>(null);
   const [projects, setProjects] = useState<ProjectSpec[]>([]);
   const [page, setPage] = useState<PageId>(() => getPref<PageId>('page', 'home'));
-  const [lang, setLangState] = useState<Lang>(() => getPref<Lang>('lang', 'en'));
+  const [lang, setLangState] = useState<Lang>('en') // English only (Omar, 11 Dec);
   const [theme, setThemeState] = useState<Theme>(() => getPref<Theme>('theme.v2', 'dark'));
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [storageMode, setStorageMode] = useState<StorageMode>('local');

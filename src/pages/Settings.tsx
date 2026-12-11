@@ -11,7 +11,6 @@ export default function Settings() {
       <div className="grid g2">
         <Panel title="Display">
           <div className="stack">
-            <div className="field"><label>{t('Language')}</label><Seg value={lang} onChange={setLang} options={[{ v: 'en', label: 'English' }, { v: 'ar', label: 'العربية' }]} /><span className="hint">Arabic switches the layout to right-to-left. Navigation and key terms are translated; detailed engineering notes remain in English.</span></div>
             <div className="field"><label>{t('Theme')}</label><Seg value={theme} onChange={setTheme} options={[{ v: 'light', label: t('Light') }, { v: 'system', label: t('System') }, { v: 'dark', label: t('Dark') }]} /></div>
             <div className="field"><label>Monte Carlo runs</label><Seg value={String(mcRuns)} onChange={(v) => setMcRuns(Number(v))} options={['300', '600', '1000', '2000'].map((v) => ({ v, label: v }))} /></div>
           </div>
