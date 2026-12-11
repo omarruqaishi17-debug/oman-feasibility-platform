@@ -1,4 +1,4 @@
-import { FortBand, OmanSkyline } from './ui/OmanHeritage';
+import { OmanSkyline } from './ui/OmanHeritage';
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { t } from './lib/i18n';
 import { useApp, type PageId } from './state';
@@ -255,7 +255,6 @@ export default function App() {
           </ErrorBoundary>
           <footer className="site-foot">
             <OmanSkyline />
-            <FortBand />
             <div className="site-foot-in">
               <div>
                 <div className="site-foot-ar" lang="ar" dir="rtl">منصة جدوى عُمان · من عُمان، لعُمان</div>
