@@ -44,6 +44,9 @@ export interface ProjectSpec {
   equipmentEdit?: EquipmentItem[]; // customer-itemised equipment list (replaces the scaled estimate of E when set)
   feedBasis?: { rmName: string; perYear: number }; // capacity was sized from the raw material the customer has
   equipmentEditCapacity?: number; // capacity at which the customer's equipment list was entered (items rescale from it)
+  capacityUnit?: 'yr' | 'day'; // how the customer prefers to see and type capacity (stored value is always per year)
+  land?: { tenure: 'lease' | 'buy'; pricePerM2?: number }; // buying is only possible outside the zones (see Location.landTenure)
+  rawSupply?: Record<string, Record<string, 'local' | 'region' | 'oman' | 'import'>>; // per location id: the customer's own raw-material availability
 }
 
 /** One line of the customer's equipment list (delivered cost, OMR, ex-VAT). */
@@ -83,6 +86,7 @@ export function newSpec(partial: Partial<ProjectSpec> & { idea: string; template
     dbVersion: partial.dbVersion ?? '',
     aiLog: partial.aiLog ?? [],
     notes: partial.notes,
+    ...(partial.capacityUnit ? { capacityUnit: partial.capacityUnit } : {}),
   };
 }
 
@@ -430,6 +434,21 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
     if (Math.abs(f - 1) > 1e-9) {
       inputs.equipmentCost *= f;
       prov.equipmentCost = { ...prov.equipmentCost, note: `${prov.equipmentCost?.note ?? ''} Adjusted ×${f.toFixed(3)} for your operating time (${Math.round(inputs.operatingHours).toLocaleString()} h/yr vs ${t.operatingHours.toLocaleString()} h/yr reference): equipment is sized on the hourly production rate.`.trim() };
+    }
+  }
+  // Land: leased by default. Buying is only possible outside the OPAZ zones (free zones, SEZ, industrial and
+  // economic cities allocate plots by usufruct only – RD 38/2025, OPAZ/Madayn usufruct agreements).
+  prov.landPurchase = { cls: 'official', sources: loc.landTenure.sources, confidence: 'high', note: loc.landTenure.note };
+  if (spec.land?.tenure === 'buy') {
+    if (loc.landTenure.buy) {
+      const p = Math.max(0, spec.land.pricePerM2 ?? 0);
+      inputs.landPurchase = inputs.landArea * p;
+      inputs.landRentPerM2 = 0;
+      prov.landPurchase = { cls: 'user', sources: [], confidence: p > 0 ? 'medium' : 'low', note: `Land bought: ${Math.round(inputs.landArea).toLocaleString()} m² × OMR ${p}/m² (your price). Counted in the fixed investment, not depreciated, and recovered at cost at the end of the project. ${loc.landTenure.note}` };
+      prov.landRentPerM2 = { cls: 'user', sources: [], confidence: 'high', note: 'No land rent: the land is bought.' };
+      if (!(p > 0)) notes.push('You chose to buy the land but have not entered a land price, so the land costs nothing in this run. Enter the price per m² in step 3.');
+    } else {
+      notes.push(`Land cannot be bought at ${loc.name}: ${loc.landTenure.note} The project therefore leases the plot at the zone rent.`);
     }
   }
   // Customer-itemised equipment list: E is the sum of the lines; the imported share follows the lines marked imported.

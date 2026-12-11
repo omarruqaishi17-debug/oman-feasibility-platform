@@ -2,6 +2,7 @@ import { equipmentTotal, suggestedEquipment, type EquipmentItem } from '../engin
 import { full, omr, pct } from '../lib/format';
 import { useProject } from '../state';
 import { Note, NumInput, ProvBadge } from './components';
+import { QuoteImport } from './QuoteImport';
 
 /** Customer-editable equipment list. Until the user edits it, it shows the archetype's main equipment with the
  *  scaled estimate split equally (labelled as a placeholder); the first edit makes it the project's own list. */
@@ -32,6 +33,10 @@ export default function EquipmentList({ compact }: { compact?: boolean }) {
             : 'Installation, piping, instruments, electrical, buildings, engineering and contingency are then calculated from E with the Peters et al. factors (see the breakdown).'}
         </p>
       )}
+      <details className="quote-fold" open={!own}>
+        <summary><b>Have a supplier quotation?</b> Upload it and every priced item is added to this list with its cost</summary>
+        <QuoteImport />
+      </details>
       <div className="table-wrap">
         <table className="t compact">
           <thead>

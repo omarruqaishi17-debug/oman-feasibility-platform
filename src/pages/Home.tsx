@@ -1,3 +1,4 @@
+import { FortBand } from '../ui/OmanHeritage';
 import { capacityFromFeed, mainRawMaterialIndex, operatingDays } from '../engine/feedSizing';
 import { VALIDATION_CASES } from '../engine/validation';
 import { lazy, Suspense, useState } from 'react';
@@ -32,6 +33,7 @@ export default function Home() {
   const [idea, setIdea] = useState('');
   const [desc, setDesc] = useState('');
   const [capacity, setCapacity] = useState('');
+  const [capPer, setCapPer] = useState<'year' | 'day'>('year');
   const [sizing, setSizing] = useState<'ai' | 'product' | 'feed'>('ai');
   const [feedQty, setFeedQty] = useState('');
   const [feedPer, setFeedPer] = useState<'year' | 'day'>('year');
@@ -58,7 +60,7 @@ export default function Home() {
       else cls = await classifyIdea(theIdea, ex ? '' : desc);
       setResult(cls);
       const tpl = cls.customTemplate ?? findTemplate(cls.templateId)!;
-      let cap = ex ? (ex.capacity ?? null) : sizing === 'product' && capacity ? Number(capacity) : null;
+      let cap = ex ? (ex.capacity ?? null) : sizing === 'product' && capacity ? Number(capacity) * (capPer === 'day' ? operatingDays(tpl.operatingHours) : 1) : null;
       let feedNote = '';
       let feedBasis: ProjectSpec['feedBasis'];
       if (!ex && sizing === 'feed') {
@@ -80,6 +82,7 @@ export default function Home() {
         customTemplate: cls.customTemplate,
         name: cls.projectName ?? (ex ? ex.label : theIdea.slice(0, 60)),
         capacity: cap,
+        capacityUnit: !ex && sizing === 'product' && capPer === 'day' ? 'day' : undefined,
         budget: bud,
         locationId: ex?.location ?? (loc || null),
         dbVersion: DB_VERSION,
@@ -122,6 +125,7 @@ export default function Home() {
             <span className="eyebrow-icon"><Icon name="home" size={16} /></span>
             {t('Home & projects')}
           </div>
+          <div className="hero-ar" lang="ar" dir="rtl">أهلاً وسهلاً · منصة جدوى عُمان</div>
           <h1>{t('Oman Feasibility Platform')}</h1>
           <p className="hero-lead">{t('AI techno-economic assessment')}</p>
           <p className="hero-desc"><>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</></p>
@@ -138,6 +142,7 @@ export default function Home() {
           <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
         </dl>
       </section>
+      <FortBand className="home-band" />
 
 
       <Panel title="Step 1 – describe your idea" sub={ai ? ai.detail : 'Checking AI availability…'}>
@@ -158,7 +163,22 @@ export default function Home() {
                 <option value="product">I know the product capacity</option>
                 <option value="feed">I know the raw material I have</option>
               </select>
-              {sizing === 'product' && <input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder={archTpl ? `${archTpl.unit} of product per year` : 'units of product per year'} aria-label="Product capacity per year" />}
+              {sizing === 'product' && (
+                <div className="feed-size">
+                  <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                    <input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder={archTpl ? `${archTpl.unit} of product per ${capPer}` : `units of product per ${capPer}`} aria-label={`Product capacity per ${capPer}`} />
+                    <select value={capPer} onChange={(e) => setCapPer(e.target.value as 'year' | 'day')} aria-label="Capacity unit" style={{ width: 'auto', minWidth: 96 }}>
+                      <option value="year">{archTpl?.unit ?? 't'}/y</option>
+                      <option value="day">{archTpl?.unit ?? 't'}/d</option>
+                    </select>
+                  </div>
+                  {capPer === 'day' && Number(capacity) > 0 && (
+                    <div className="tiny muted">
+                      = {full(Number(capacity) * operatingDays(archTpl?.operatingHours ?? 8000))} {archTpl?.unit ?? 't'}/yr at {operatingDays(archTpl?.operatingHours ?? 8000)} operating days a year{archTpl ? '' : ' (typical continuous plant; adjusted to your industry in step 2)'}
+                    </div>
+                  )}
+                </div>
+              )}
               {sizing === 'feed' && (
                 <div className="feed-size">
                   <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>

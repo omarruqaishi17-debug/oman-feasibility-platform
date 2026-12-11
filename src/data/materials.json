@@ -1,0 +1,791 @@
+{
+  "note": "Where raw materials are produced in Oman, used for the 'Raw material availability' criterion of the location comparison. Producers, sites and capacities are taken from the cited sources (mostly USGS Minerals Yearbook 2020–21, Table 2). Coordinates are approximate site positions (town level). A material that is not in this list is shown as 'no Omani producer found' – it is not claimed that none exists; the user can mark it as available.",
+  "producers": [
+    {
+      "id": "pp_pe_sohar",
+      "material": "Polypropylene, HDPE and LLDPE (and the propylene/ethylene feed)",
+      "keywords": [
+        "propylene",
+        "polypropylene",
+        "polyethylene",
+        "ethylene",
+        "hdpe",
+        "lldpe",
+        "pe100",
+        "polymer resin",
+        "resin"
+      ],
+      "producer": "OQ – Liwa Plastics Industries Complex",
+      "site": "Sohar industrial zone",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "1.5 Mt/yr PE + PP combined",
+      "sources": [
+        "oq_lpic_2020"
+      ],
+      "capTpy": 1500000
+    },
+    {
+      "id": "s_sohar_ref",
+      "material": "Sulphur (elemental, refinery)",
+      "keywords": [
+        "sulphur",
+        "sulfur"
+      ],
+      "producer": "OQ (ORPIC) Sohar refinery",
+      "site": "Sohar",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "50,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 50000
+    },
+    {
+      "id": "s_maf_ref",
+      "material": "Sulphur (elemental, refinery)",
+      "keywords": [
+        "sulphur",
+        "sulfur"
+      ],
+      "producer": "OQ (ORPIC) Mina Al Fahal refinery",
+      "site": "Mina Al Fahal, Muscat",
+      "lat": 23.63,
+      "lon": 58.52,
+      "capacity": "not published",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "s_fert_sohar",
+      "material": "Sulphur (fertiliser grade)",
+      "keywords": [
+        "sulphur",
+        "sulfur"
+      ],
+      "producer": "Sohar Sulphur Fertilizers LLC",
+      "site": "Sohar industrial zone",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "60,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 60000
+    },
+    {
+      "id": "h2so4_sohar",
+      "material": "Sulphuric acid",
+      "keywords": [
+        "sulphuric acid",
+        "sulfuric acid",
+        "h2so4"
+      ],
+      "producer": "Sohar Chemical Industries (Suhail Bahwan Group)",
+      "site": "Sohar industrial zone",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "1,460,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 1460000
+    },
+    {
+      "id": "cem_rusayl",
+      "material": "Cement",
+      "keywords": [
+        "cement",
+        "opc",
+        "clinker"
+      ],
+      "producer": "Oman Cement Co.",
+      "site": "Rusayl, Muscat",
+      "lat": 23.53,
+      "lon": 58.13,
+      "capacity": "3,700,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 3700000
+    },
+    {
+      "id": "cem_raysut",
+      "material": "Cement",
+      "keywords": [
+        "cement",
+        "opc",
+        "clinker"
+      ],
+      "producer": "Raysut Cement Co.",
+      "site": "Salalah",
+      "lat": 16.97,
+      "lon": 54.02,
+      "capacity": "3,100,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 3100000
+    },
+    {
+      "id": "cem_sohar",
+      "material": "Cement",
+      "keywords": [
+        "cement",
+        "opc",
+        "clinker"
+      ],
+      "producer": "Sohar Cement Factory (Raysut Cement)",
+      "site": "Sohar Industrial Estate",
+      "lat": 24.3,
+      "lon": 56.73,
+      "capacity": "1,800,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 1800000
+    },
+    {
+      "id": "cem_madinah",
+      "material": "Cement",
+      "keywords": [
+        "cement",
+        "opc",
+        "clinker"
+      ],
+      "producer": "Al Madinah Cement Co.",
+      "site": "Wadi Saa, near Al Ain (Ad Dhahirah)",
+      "lat": 24.05,
+      "lon": 55.95,
+      "capacity": "1,120,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 1120000
+    },
+    {
+      "id": "ls_rusayl",
+      "material": "Limestone / crushed stone",
+      "keywords": [
+        "limestone",
+        "aggregate",
+        "aggregates",
+        "crushed stone",
+        "sand",
+        "clay",
+        "correctives"
+      ],
+      "producer": "Oman Cement Co. quarry",
+      "site": "Rusayl, Muscat",
+      "lat": 23.53,
+      "lon": 58.13,
+      "capacity": "2,400,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 2400000
+    },
+    {
+      "id": "ls_jizzi",
+      "material": "Limestone / crushed stone",
+      "keywords": [
+        "limestone",
+        "aggregate",
+        "aggregates",
+        "crushed stone",
+        "caco",
+        "calcium carbonate"
+      ],
+      "producer": "Northern Minerals Co.",
+      "site": "Wadi Al Jizzi (North Al Batinah)",
+      "lat": 24.33,
+      "lon": 56.45,
+      "capacity": "2,000,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 2000000
+    },
+    {
+      "id": "ls_sohar",
+      "material": "Limestone / crushed stone",
+      "keywords": [
+        "limestone",
+        "aggregate",
+        "aggregates",
+        "crushed stone",
+        "sand",
+        "clay",
+        "correctives"
+      ],
+      "producer": "Global Mining Co.",
+      "site": "Sohar",
+      "lat": 24.4,
+      "lon": 56.6,
+      "capacity": "not published",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "ls_samail",
+      "material": "Limestone / crushed stone",
+      "keywords": [
+        "limestone",
+        "aggregate",
+        "aggregates",
+        "crushed stone",
+        "sand",
+        "clay",
+        "correctives"
+      ],
+      "producer": "Oman Quarries Co. (Al Hooqani Group)",
+      "site": "Samail",
+      "lat": 23.3,
+      "lon": 57.98,
+      "capacity": "not published",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "ls_dhofar",
+      "material": "Limestone / crushed stone",
+      "keywords": [
+        "limestone",
+        "aggregate",
+        "aggregates",
+        "crushed stone",
+        "sand",
+        "clay",
+        "correctives"
+      ],
+      "producer": "Majan Mining Co.",
+      "site": "Dhofar",
+      "lat": 17.1,
+      "lon": 54.1,
+      "capacity": "not published",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "marble_buraimi",
+      "material": "Marble",
+      "keywords": [
+        "marble",
+        "caco",
+        "calcium carbonate"
+      ],
+      "producer": "Al Tamman Trading Est. (Muscat Overseas Group)",
+      "site": "Buraimi",
+      "lat": 24.25,
+      "lon": 55.79,
+      "capacity": "1,700,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 1700000
+    },
+    {
+      "id": "marble_ibri",
+      "material": "Marble",
+      "keywords": [
+        "marble",
+        "caco",
+        "calcium carbonate"
+      ],
+      "producer": "Several quarries (Al Ajmi Marble, Gulf Mining Materials, Omani Marble Co.)",
+      "site": "Ibri",
+      "lat": 23.23,
+      "lon": 56.52,
+      "capacity": "450,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 450000
+    },
+    {
+      "id": "gyp_thumrait",
+      "material": "Gypsum",
+      "keywords": [
+        "gypsum"
+      ],
+      "producer": "Global Mining, Muscat Global Mining, Zawawi Gypsum, Dhofar Mining, Gypsum Mining Co.",
+      "site": "Thumrait (Dhofar)",
+      "lat": 17.67,
+      "lon": 54.03,
+      "capacity": "≈ 11,200,000 t/yr combined",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 11200000
+    },
+    {
+      "id": "gyp_salalah",
+      "material": "Gypsum",
+      "keywords": [
+        "gypsum"
+      ],
+      "producer": "Kunooz Gypsum, Al Ruwaiya Mining, USG Zawawi Drywall (Salalah Free Zone)",
+      "site": "Salalah",
+      "lat": 16.95,
+      "lon": 54.0,
+      "capacity": "≈ 6,500,000 t/yr combined",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 6500000
+    },
+    {
+      "id": "gyp_buraimi",
+      "material": "Gypsum",
+      "keywords": [
+        "gypsum"
+      ],
+      "producer": "Cement Gypsum Products Co.",
+      "site": "Buraimi",
+      "lat": 24.25,
+      "lon": 55.79,
+      "capacity": "180,000 t/yr (with Thumrait)",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 180000
+    },
+    {
+      "id": "cr_muscat",
+      "material": "Chromite ore",
+      "keywords": [
+        "chromite",
+        "chrome ore"
+      ],
+      "producer": "Al Tamman Trading Est.; Hatton FZE",
+      "site": "Mines south of Muscat",
+      "lat": 23.45,
+      "lon": 58.3,
+      "capacity": "780,000 t/yr combined",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 780000
+    },
+    {
+      "id": "cr_samail",
+      "material": "Chromite ore",
+      "keywords": [
+        "chromite",
+        "chrome ore"
+      ],
+      "producer": "Gulf Mining Materials; Northern Minerals",
+      "site": "Samail",
+      "lat": 23.3,
+      "lon": 57.98,
+      "capacity": "620,000 t/yr combined",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 620000
+    },
+    {
+      "id": "cr_sohar",
+      "material": "Chromite ore",
+      "keywords": [
+        "chromite",
+        "chrome ore"
+      ],
+      "producer": "Oman Chromite Co.",
+      "site": "Al Qurum mines near Sohar",
+      "lat": 24.3,
+      "lon": 56.6,
+      "capacity": "200,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 200000
+    },
+    {
+      "id": "fe_pellets",
+      "material": "Iron ore pellets",
+      "keywords": [
+        "iron ore",
+        "pellet",
+        "pellets"
+      ],
+      "producer": "Vale Oman Pelletizing Co.",
+      "site": "Sohar industrial zone",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "9,000,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 9000000
+    },
+    {
+      "id": "fe_dri_steel",
+      "material": "DRI, steel billet and rebar",
+      "keywords": [
+        "dri",
+        "direct reduced iron",
+        "sponge iron",
+        "steel",
+        "billet",
+        "rebar",
+        "scrap"
+      ],
+      "producer": "Jindal Shadeed Iron & Steel; Sohar Steel",
+      "site": "Sohar industrial zone",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "DRI 1.8 Mt/yr, steel 3.0 Mt/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "steel_muscat",
+      "material": "Steel and rebar",
+      "keywords": [
+        "steel",
+        "billet",
+        "rebar",
+        "scrap"
+      ],
+      "producer": "Modern Steel Mills (Rusayl); Hadid Majan (Bait Al Falaj)",
+      "site": "Muscat",
+      "lat": 23.55,
+      "lon": 58.2,
+      "capacity": "340,000 t/yr combined",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 340000
+    },
+    {
+      "id": "al_sohar",
+      "material": "Primary aluminium",
+      "keywords": [
+        "aluminium",
+        "aluminum"
+      ],
+      "producer": "Sohar Aluminium Co.",
+      "site": "Sohar",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "395,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 395000
+    },
+    {
+      "id": "nh3_sur",
+      "material": "Ammonia and urea",
+      "keywords": [
+        "ammonia",
+        "urea"
+      ],
+      "producer": "OMIFCO",
+      "site": "Sur",
+      "lat": 22.65,
+      "lon": 59.4,
+      "capacity": "ammonia 1.15 Mt N, urea 1.65 Mt N per year",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "nh3_sohar",
+      "material": "Ammonia and urea",
+      "keywords": [
+        "ammonia",
+        "urea"
+      ],
+      "producer": "Sohar International Urea & Chemical Industries",
+      "site": "SOHAR Port and Freezone",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "ammonia 0.73 Mt N, urea 1.30 Mt N per year",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "meoh_sohar",
+      "material": "Methanol",
+      "keywords": [
+        "methanol"
+      ],
+      "producer": "Oman Methanol Co.",
+      "site": "SOHAR Port",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "1,100,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 1100000
+    },
+    {
+      "id": "meoh_salalah",
+      "material": "Methanol",
+      "keywords": [
+        "methanol"
+      ],
+      "producer": "Salalah Methanol Co. (OQ)",
+      "site": "Salalah Free Zone",
+      "lat": 16.95,
+      "lon": 54.0,
+      "capacity": "1,100,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 1100000
+    },
+    {
+      "id": "salt_ibri",
+      "material": "Salt (crude, industrial)",
+      "keywords": [
+        "salt",
+        "sodium chloride",
+        "nacl"
+      ],
+      "producer": "Modern Salt Co.",
+      "site": "Ibri",
+      "lat": 23.23,
+      "lon": 56.52,
+      "capacity": "12,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 12000
+    },
+    {
+      "id": "silica_sohar",
+      "material": "Silica sand",
+      "keywords": [
+        "silica",
+        "quartz sand",
+        "glass sand"
+      ],
+      "producer": "Gulf Stone Co.",
+      "site": "Sohar",
+      "lat": 24.4,
+      "lon": 56.6,
+      "capacity": "45,000 t/yr",
+      "sources": [
+        "usgs_oman_2021"
+      ],
+      "capTpy": 45000
+    },
+    {
+      "id": "ref_duqm",
+      "material": "Refinery products (LPG, naphtha, jet, diesel)",
+      "keywords": [
+        "naphtha",
+        "lpg",
+        "diesel",
+        "jet fuel",
+        "kerosene",
+        "gasoil"
+      ],
+      "producer": "OQ8 Duqm refinery",
+      "site": "Duqm",
+      "lat": 19.66,
+      "lon": 57.7,
+      "capacity": "230,000 bbl/day crude",
+      "sources": [
+        "spglobal_duqm_2024"
+      ]
+    },
+    {
+      "id": "ref_sohar",
+      "material": "Refinery products (LPG, naphtha, diesel)",
+      "keywords": [
+        "naphtha",
+        "lpg",
+        "diesel",
+        "jet fuel",
+        "kerosene",
+        "gasoil"
+      ],
+      "producer": "OQ (ORPIC) Sohar refinery",
+      "site": "Sohar",
+      "lat": 24.47,
+      "lon": 56.63,
+      "capacity": "198,000 bbl/day crude",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "ref_maf",
+      "material": "Refinery products (LPG, naphtha, diesel)",
+      "keywords": [
+        "naphtha",
+        "lpg",
+        "diesel",
+        "jet fuel",
+        "kerosene",
+        "gasoil"
+      ],
+      "producer": "OQ (ORPIC) Mina Al Fahal refinery",
+      "site": "Muscat",
+      "lat": 23.63,
+      "lon": 58.52,
+      "capacity": "106,000 bbl/day crude",
+      "sources": [
+        "usgs_oman_2021"
+      ]
+    },
+    {
+      "id": "dates_dakh",
+      "material": "Dates",
+      "keywords": [
+        "dates",
+        "date fruit",
+        "date palm"
+      ],
+      "producer": "Date farms – Ad Dakhiliyah (largest producer)",
+      "site": "Ad Dakhiliyah",
+      "lat": 22.93,
+      "lon": 57.53,
+      "capacity": "70,604 t (2024)",
+      "sources": [
+        "zawya_dates_2024"
+      ],
+      "capTpy": 70604
+    },
+    {
+      "id": "dates_dhah",
+      "material": "Dates",
+      "keywords": [
+        "dates",
+        "date fruit",
+        "date palm"
+      ],
+      "producer": "Date farms – Ad Dhahirah",
+      "site": "Ad Dhahirah",
+      "lat": 23.23,
+      "lon": 56.52,
+      "capacity": "66,421 t (2024)",
+      "sources": [
+        "zawya_dates_2024"
+      ],
+      "capTpy": 66421
+    },
+    {
+      "id": "dates_sbat",
+      "material": "Dates",
+      "keywords": [
+        "dates",
+        "date fruit",
+        "date palm"
+      ],
+      "producer": "Date farms – South Al Batinah",
+      "site": "South Al Batinah",
+      "lat": 23.55,
+      "lon": 57.6,
+      "capacity": "58,508 t (2024)",
+      "sources": [
+        "zawya_dates_2024"
+      ],
+      "capTpy": 58508
+    },
+    {
+      "id": "dates_nbat",
+      "material": "Dates",
+      "keywords": [
+        "dates",
+        "date fruit",
+        "date palm"
+      ],
+      "producer": "Date farms – North Al Batinah",
+      "site": "North Al Batinah",
+      "lat": 24.2,
+      "lon": 56.8,
+      "capacity": "55,487 t (2024)",
+      "sources": [
+        "zawya_dates_2024"
+      ],
+      "capTpy": 55487
+    },
+    {
+      "id": "fish_wusta",
+      "material": "Fish (artisanal landings)",
+      "keywords": [
+        "fish",
+        "sardine",
+        "tuna",
+        "seafood"
+      ],
+      "producer": "Artisanal fleet – Al Wusta (largest landings)",
+      "site": "Al Wusta coast (Duqm)",
+      "lat": 19.66,
+      "lon": 57.7,
+      "capacity": "130,854 t (Jan–Jul 2024)",
+      "sources": [
+        "observer_fish_2024"
+      ],
+      "capTpy": 130854
+    },
+    {
+      "id": "fish_ssharq",
+      "material": "Fish (artisanal landings)",
+      "keywords": [
+        "fish",
+        "sardine",
+        "tuna",
+        "seafood"
+      ],
+      "producer": "Artisanal fleet – South Ash Sharqiyah",
+      "site": "Sur coast",
+      "lat": 22.57,
+      "lon": 59.5,
+      "capacity": "102,838 t (Jan–Jul 2024)",
+      "sources": [
+        "observer_fish_2024"
+      ],
+      "capTpy": 102838
+    },
+    {
+      "id": "fish_dhofar",
+      "material": "Fish (artisanal landings)",
+      "keywords": [
+        "fish",
+        "sardine",
+        "tuna",
+        "seafood"
+      ],
+      "producer": "Artisanal fleet – Dhofar (named as a notable contributor, no figure)",
+      "site": "Dhofar coast",
+      "lat": 16.95,
+      "lon": 54.0,
+      "capacity": "not published",
+      "sources": [
+        "observer_fish_2024"
+      ]
+    },
+    {
+      "id": "fish_batinah",
+      "material": "Fish (artisanal landings)",
+      "keywords": [
+        "fish",
+        "sardine",
+        "tuna",
+        "seafood"
+      ],
+      "producer": "Artisanal fleet – Al Batinah (named as a notable contributor, no figure)",
+      "site": "Al Batinah coast",
+      "lat": 23.9,
+      "lon": 57.3,
+      "capacity": "not published",
+      "sources": [
+        "observer_fish_2024"
+      ]
+    }
+  ]
+}

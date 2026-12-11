@@ -246,6 +246,7 @@ export interface Kpis {
   unitCost: number; // total production cost per unit incl. depreciation (steady state)
   cashUnitCost: number;
   msp: number | null; // minimum selling price for NPV = 0
+  lcop: number | null; // levelised cost of production: PV(all costs) / PV(production), before tax and financing
   npv: number;
   irr: number | null;
   equityNpv: number;

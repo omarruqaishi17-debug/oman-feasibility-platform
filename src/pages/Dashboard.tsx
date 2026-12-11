@@ -1,3 +1,5 @@
+import { LcopPanel } from '../ui/LcopPanel';
+import { operatingDays } from '../engine/feedSizing';
 import { useRef, useState } from 'react';
 import { deterministicNarrative, interpretResults } from '../ai/agents';
 import { CLASS_LABEL } from '../data/db';
@@ -76,7 +78,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${full(i.capacity)} ${i.unit}/yr · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
+      <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${full(i.capacity)} ${i.unit}/yr (≈ ${full(i.capacity / Math.max(1, operatingDays(i.operatingHours)), i.capacity / Math.max(1, operatingDays(i.operatingHours)) < 10 ? 2 : 0)} ${i.unit}/d) · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
       <DecisionCard />
       <Panel title="What this means for your idea" sub="The result in everyday language – the numbers behind each point are in the KPI cards and the following pages">
         <div className="plain">
@@ -101,9 +103,12 @@ export default function Dashboard() {
         <Kpi label="Variable OPEX" value={omr(k.variableOpex)} sub="per year" />
         <Kpi label={`Profit margin per ${i.unit}`} value={i.price > 0 ? pct((i.price - k.unitCost) / i.price, 0) : '—'} tone={i.price - k.unitCost >= 0 ? 'good' : 'bad'} sub={`sell ${price(i.price)} − cost ${price(k.unitCost)} = ${price(i.price - k.unitCost)} OMR/${i.unit}`} />
         <Kpi label="Minimum selling price" value={k.msp === null ? '—' : price(k.msp)} sub={`OMR/${i.unit} vs ${price(i.price)}`} />
+        <Kpi label="Levelised cost of production" value={k.lcop === null ? '—' : price(k.lcop)} tone={k.lcop !== null && k.lcop <= i.price ? 'good' : 'bad'} sub={`OMR/${i.unit} over the plant life, incl. capital`} />
         <Kpi label="Break-even capacity" value={pct(k.breakEvenUtilisation, 0)} sub={k.breakEvenUnits === null ? '' : `${omr(k.breakEvenUnits)} ${i.unit}/yr`} />
         <Kpi label="Min DSCR" value={k.minDscr === null ? 'no debt' : k.minDscr.toFixed(2)} sub={`${pct(i.debtFraction, 0)} debt`} />
       </div>
+
+      <LcopPanel compact />
 
       <ByProductsPanel />
 

@@ -1,4 +1,6 @@
 import { omanMarketFit } from '../engine/omanFit';
+import { lcop } from '../engine/model';
+import { LEVEL } from '../engine/rawAvailability';
 import { assessByProducts } from '../engine/byproducts';
 // Report content model shared by the PDF and Word generators, so both say exactly the same thing.
 import { deterministicNarrative } from '../ai/agents';
@@ -66,6 +68,7 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
             ['Unit production cost', `${price(k.unitCost)} OMR/${i.unit}`, 'Break-even capacity', pct(k.breakEvenUtilisation, 0)],
             ['Profit margin per unit', `${price(i.price - k.unitCost)} OMR/${i.unit} (${i.price > 0 ? pct((i.price - k.unitCost) / i.price, 0) : '—'} of price)`, 'Project return vs minimum required', `IRR ${pct(k.irr)} vs WACC ${pct(k.discountRate)}`],
             ['Minimum selling price', k.msp === null ? '—' : `${price(k.msp)} OMR/${i.unit}`, 'P(NPV > 0), Monte Carlo', pct(a.mc.probPositive, 0)],
+            ['Levelised cost of production', k.lcop === null ? '—' : `${price(k.lcop)} OMR/${i.unit}`, 'Selling price', `${price(i.price)} OMR/${i.unit}`],
             ['Discount rate (WACC)', pct(k.discountRate), 'Data quality index', `${(a.decision.dataQuality.score * 100).toFixed(0)}/100`],
           ],
         },
@@ -123,8 +126,14 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
     const rows = compareLocations(spec).slice(0, 8);
     S.push({
       title: 'Location analysis',
-      paras: [`Selected site: ${b.location.name}. Advantages: ${b.location.advantages.join('; ')}. Constraints: ${b.location.constraints.join('; ')}.`, 'Ranking: the full model is re-run per site (land, tariffs, gas, incentives, logistics) and combined with qualitative criteria (weights: economics 40%, logistics 15%, labour, infrastructure, supporting industry and incentives 10% each, expansion 5%).'],
-      tables: [{ head: ['Rank', 'Location', 'Score', 'NPV (OMR)', 'IRR', 'Tax holiday'], rows: rows.map((x) => [x.rank, x.loc.name, x.weighted.toFixed(0), full(x.result.kpis.npv), pct(x.result.kpis.irr), `${x.result.inputs.taxHolidayYears} yr`]) }],
+      paras: [`Selected site: ${b.location.name}. Land: ${b.location.landTenure.note} Advantages: ${b.location.advantages.join('; ')}. Constraints: ${b.location.constraints.join('; ')}.`, 'Ranking: the full model is re-run per site (land, tariffs, gas, incentives, logistics) and combined with qualitative criteria (weights before normalising: economics 40%, logistics 15%, labour, infrastructure, raw material availability, supporting industry and incentives 10% each, expansion 5%).'],
+      tables: [
+        { head: ['Rank', 'Location', 'Score', 'NPV (OMR)', 'IRR', 'Tax holiday', 'Raw materials', 'Land'], rows: rows.map((x) => [x.rank, x.loc.name, x.weighted.toFixed(0), full(x.result.kpis.npv), pct(x.result.kpis.irr), `${x.result.inputs.taxHolidayYears} yr`, x.supply.score === null ? 'n/a' : x.supply.score.toFixed(0), x.loc.landTenure.buy ? 'buy or lease' : 'lease only']) },
+        ...(() => {
+          const cur = compareLocations(spec, undefined, [b.location.id])[0];
+          return cur && cur.supply.items.length ? [{ head: [`Raw material at ${b.location.name}`, 'Share of bill', 'Nearest Omani producer', 'Road km', 'Availability'], rows: cur.supply.items.map((m) => [m.name, pct(m.share, 0), m.nearest ? `${m.nearest.p.producer}, ${m.nearest.p.site}` : /natural gas/i.test(m.name) ? (b.location.gas ? 'gas network' : 'no gas network') : 'none found (imported)', m.nearest ? String(Math.round(m.nearest.km)) : '', LEVEL[m.level].label + (m.user ? ' (your information)' : '')]) }] : [];
+        })(),
+      ],
     });
   }
   if (on('capex')) {
@@ -164,6 +173,10 @@ export function buildReport(spec: ProjectSpec, a: FullAnalysis, o: ReportOptions
           const build = r.rows.filter((x) => x.phase === 'construction');
           const tot = build.reduce((t, x) => t + x.capex, 0) || 1;
           return { head: [`Construction schedule (${build.length} yr)`, 'Capital spent (OMR)', 'Share', 'Cumulative'], rows: build.map((x, n) => [x.year, full(x.capex), pct(x.capex / tot, 0), pct(build.slice(0, n + 1).reduce((t, y) => t + y.capex, 0) / tot, 0)]) };
+        })(),
+        (() => {
+          const l = lcop(i);
+          return { head: [`Levelised cost of production (r = ${pct(l.discountRate)})`, `OMR/${i.unit}`, 'Share'], rows: [...l.parts.map((p) => [p.label, price(p.perUnit), l.value ? pct(p.perUnit / l.value, 0) : '']), ['LCOP (pre-tax, incl. capital recovery)', l.value === null ? '—' : price(l.value), ''], ['Minimum selling price (after tax)', k.msp === null ? '—' : price(k.msp), ''], ['Selling price', price(i.price), '']] };
         })(),
         { head: ['Year', 'Revenue', 'OPEX', 'EBITDA', 'Tax', 'Net profit', 'CAPEX', 'FCFF', 'Cumulative'], rows: r.rows.map((x) => [x.year, full(x.revenue + x.byProductRevenue), full(x.opex), full(x.ebitda), full(x.tax), full(x.netProfit), full(x.capex), full(x.fcffUnlevered), full(x.cumulativeFcff)]) },
       ],

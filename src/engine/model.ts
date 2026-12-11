@@ -294,7 +294,8 @@ export function runCore(i: ModelInputs): Core {
     const k = t - C;
     const tu = op ? taxUnlev.tax[k] : 0;
     const tl = op ? taxLev.tax[k] : 0;
-    const salv = t === T - 1 ? salvage : 0;
+    // End of life: salvage of plant plus the purchased land back at its cost (land is not depreciated; Peters et al.).
+    const salv = t === T - 1 ? salvage + i.landPurchase : 0;
     const fcff = p.ebitda - tu - capexSpend[t] - p.workingCapitalChange + vatTiming[t] + salv;
     const fcfe = fcff + (tu - tl) + loan.drawdown[t] - loan.interest[t] - loan.principal[t];
     cum += fcff;
@@ -396,6 +397,7 @@ export function runModel(i: ModelInputs, opts: { computeMsp?: boolean } = {}): M
     unitCost,
     cashUnitCost,
     msp,
+    lcop: lcop(i, core).value,
     npv: NPV,
     irr: IRR,
     equityNpv: eNPV,
@@ -423,4 +425,62 @@ export function runModel(i: ModelInputs, opts: { computeMsp?: boolean } = {}): M
   if (IRR === null) warnings.push('IRR is undefined (cash flows never turn positive or have no sign change).');
   if (kpis.minDscr !== null && kpis.minDscr < 1.2) warnings.push(`Minimum DSCR ${kpis.minDscr.toFixed(2)} is below the 1.20–1.30 typically required by lenders.`);
   return { inputs: i, capex, opex, rows, kpis, warnings };
+}
+
+export interface LcopBreakdown {
+  value: number | null; // OMR per unit of product
+  discountRate: number;
+  pvProduction: number;
+  parts: { key: string; label: string; perUnit: number }[]; // sum of parts = value
+}
+
+/**
+ * Levelised cost of production (LCOP): the constant price that would just pay back every cost of making the
+ * product over the plant life, discounted at the project discount rate (WACC):
+ *   LCOP = Σ_t (CAPEX_t + ΔWC_t − salvage_t + OPEX_t − by-product credit_t) / (1+r)^t  ÷  Σ_t production_t (1+e)^t / (1+r)^t
+ * with e the yearly price escalation, so LCOP is a base-year price, directly comparable with the selling price.
+ * It is pre-tax and before financing (as IEA/IRENA levelised costs). The minimum selling price (MSP) is the same
+ * idea after corporate tax and recoverable-VAT timing, so MSP ≥ LCOP when tax is paid.
+ */
+export function lcop(i: ModelInputs, core?: Core): LcopBreakdown {
+  const c = core ?? runCore(i);
+  const r = c.discountRate;
+  const df = (t: number) => 1 / Math.pow(1 + r, t);
+  const prodSS = i.capacity * i.utilisation * i.salesFraction;
+  let pvProd = 0;
+  const pv: Record<string, number> = { capital: 0, raw: 0, utilities: 0, selling: 0, labour: 0, fixed: 0, byproduct: 0 };
+  const varLines = c.opex.variable.filter((v) => v.key !== 'marketing');
+  const rawPer = varLines.filter((v) => v.key.startsWith('rm:')).reduce((s, v) => s + v.perUnit, 0);
+  const othVarPer = varLines.filter((v) => !v.key.startsWith('rm:')).reduce((s, v) => s + v.perUnit, 0);
+  const varPer = rawPer + othVarPer;
+  const fixedAll = c.opex.fixedAnnual || 1;
+  const labourShare = c.opex.labourAnnual * (1 + i.adminPctOfLabour) / fixedAll;
+  for (const row of c.rows) {
+    const d = df(row.t);
+    pvProd += row.production * Math.pow(1 + i.priceEscalation, row.t) * d; // production valued at a price that escalates like the selling price
+    pv.capital += (row.capex + row.workingCapitalChange - row.salvage) * d;
+    if (row.phase !== 'operation') continue;
+    const sell = i.marketingPctRevenue * row.revenue;
+    const varCore = row.variableCost - sell; // production × varPerUnit × cost escalation
+    pv.raw += (varPer > 0 ? varCore * (rawPer / varPer) : 0) * d;
+    pv.utilities += (varPer > 0 ? varCore * (othVarPer / varPer) : 0) * d;
+    pv.selling += sell * d;
+    pv.labour += row.fixedCost * Math.min(1, labourShare) * d;
+    pv.fixed += row.fixedCost * Math.max(0, 1 - labourShare) * d;
+    pv.byproduct -= row.byProductRevenue * d;
+  }
+  if (!(pvProd > 0) || !(prodSS > 0)) return { value: null, discountRate: r, pvProduction: pvProd, parts: [] };
+  const labels: Record<string, string> = {
+    capital: 'Capital recovery (investment, working capital, less salvage)',
+    raw: 'Raw materials',
+    utilities: 'Utilities, energy, consumables, packaging & transport',
+    selling: 'Selling & marketing',
+    labour: 'Staff and plant overhead',
+    fixed: 'Maintenance, insurance, land rent, licences & other fixed',
+    byproduct: 'By-product credit',
+  };
+  const parts = Object.entries(pv)
+    .filter(([k, v]) => Math.abs(v) > 1e-9 || k === 'capital')
+    .map(([key, v]) => ({ key, label: labels[key], perUnit: v / pvProd }));
+  return { value: parts.reduce((s, p) => s + p.perUnit, 0), discountRate: r, pvProduction: pvProd, parts };
 }

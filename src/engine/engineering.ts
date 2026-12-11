@@ -4,6 +4,7 @@ import { LOCATIONS, val, type Location } from '../data/db';
 import type { Template } from '../data/templates';
 import { applyChanges, monteCarlo, SCENARIOS, scenarios, tornado } from './analysis';
 import { buildInputs, pvLcoe, type ProjectSpec } from './builder';
+import { rawSupply, type SupplyResult } from './rawAvailability';
 import { crf } from './finance';
 import { runModel } from './model';
 import type { ModelInputs, ModelResult } from './types';
@@ -181,12 +182,13 @@ export const LOCATION_CRITERIA: Criterion[] = [
   { key: 'logistics', label: 'Distance to port / market', weight: 0.15, basis: 'Shorter road distance to the relevant port (exports) or Muscat (domestic).' },
   { key: 'labour', label: 'Labour availability', weight: 0.1, basis: 'Population and skills base (analyst score 1–5).' },
   { key: 'infrastructure', label: 'Infrastructure & utilities', weight: 0.1, basis: 'Port, roads, power/water/gas connections (analyst score 1–5; gas network availability).' },
+  { key: 'rawMaterials', label: 'Raw material availability', weight: 0.1, basis: 'Where each raw material (and gas feed) comes from: produced near the site (≤ 60 km) 100, in the region (≤ 300 km) 70, elsewhere in Oman 40, imported 10; weighted by its share of the raw-material bill. Omani producers from USGS 2020–21 and NCSI; you can change any material per site.' },
   { key: 'supportingIndustry', label: 'Supporting industries & suppliers', weight: 0.1, basis: 'Industrial cluster and supplier base (analyst score 1–5).' },
   { key: 'incentives', label: 'Incentives (tax, customs, VAT)', weight: 0.1, basis: 'Statutory zone incentives applicable to new enterprises.' },
   { key: 'expansion', label: 'Land & future expansion', weight: 0.05, basis: 'Land bank availability (analyst score 1–5).' },
 ];
 
-export interface LocationRow { loc: Location; result: ModelResult; scores: Record<string, number>; weighted: number; rank: number; npvDelta: number }
+export interface LocationRow { loc: Location; result: ModelResult; scores: Record<string, number>; weighted: number; rank: number; npvDelta: number; supply: SupplyResult }
 
 export function compareLocations(spec: ProjectSpec, weights?: Record<string, number>, ids?: string[]): LocationRow[] {
   const t = buildInputs(spec).template;
@@ -212,17 +214,19 @@ export function compareLocations(spec: ProjectSpec, weights?: Record<string, num
   const out: LocationRow[] = rows.map((r, k) => {
     const inc = (r.inputs.taxHolidayYears > 0 ? 50 : 0) + (r.inputs.customsExempt ? 25 : 0) + (r.inputs.vatMode === 'zoneZeroRated' ? 25 : 0);
     const needsGas = r.template.gasMMBtuPerUnit > 0;
+    const supply = rawSupply(r.inputs, r.loc, spec.rawSupply?.[r.loc.id]);
     const scores: Record<string, number> = {
       economics: maxN > minN ? ((r.result.kpis.npv - minN) / (maxN - minN)) * 100 : 50,
       logistics: 100 * (1 - dists[k] / maxD),
       labour: (r.loc.scores.labour - 1) * 25,
       infrastructure: Math.max(0, (r.loc.scores.infrastructure - 1) * 25 - (needsGas && !r.loc.gas ? 40 : 0)),
+      rawMaterials: supply.score ?? 50, // no purchased raw material: neutral, the same at every site
       supportingIndustry: (r.loc.scores.supportingIndustry - 1) * 25,
       incentives: inc,
       expansion: (r.loc.scores.expansion - 1) * 25,
     };
     const weighted = Object.entries(scores).reduce((s, [key, v]) => s + v * (w[key] ?? 0), 0) / wsum;
-    return { loc: r.loc, result: r.result, scores, weighted, rank: 0, npvDelta: r.result.kpis.npv - baseNpv };
+    return { loc: r.loc, result: r.result, scores, weighted, rank: 0, npvDelta: r.result.kpis.npv - baseNpv, supply };
   });
   out.sort((a, b) => b.weighted - a.weighted).forEach((r, k) => (r.rank = k + 1));
   return out;
