@@ -133,7 +133,6 @@ export default function App() {
             <button className="gnav-brand" onClick={() => open('home')} aria-label={t('Oman Feasibility Platform')}>
               <LogoMark size={26} />
               <span>{t('Oman Feasibility')}</span>
-              <span className="gnav-brand-ar" lang="ar">جدوى عُمان</span>
             </button>
             <nav className="gnav-links" aria-label="Main">
               {NAV.map((g) => (
@@ -155,7 +154,6 @@ export default function App() {
                   {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline · cited data'}
                 </span>
               )}
-              <Seg value={lang} onChange={setLang} options={[{ v: 'en', label: 'EN' }, { v: 'ar', label: 'ع' }]} />
               <Seg value={theme} onChange={setTheme} options={[{ v: 'light', label: '☀' }, { v: 'system', label: 'A' }, { v: 'dark', label: '☾' }]} />
             </div>
           </div>
@@ -231,7 +229,6 @@ export default function App() {
               {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline mode · cited data'}
             </span>
           )}
-          <Seg value={lang} onChange={setLang} options={[{ v: 'en', label: 'EN' }, { v: 'ar', label: 'ع' }]} />
           <Seg value={theme} onChange={setTheme} options={[{ v: 'light', label: '☀' }, { v: 'system', label: 'A' }, { v: 'dark', label: '☾' }]} />
         </header>
         <div className="content" onClick={() => mobileOpen && setMobileOpen(false)}>
@@ -257,7 +254,6 @@ export default function App() {
             <OmanSkyline />
             <div className="site-foot-in">
               <div>
-                <div className="site-foot-ar" lang="ar" dir="rtl">منصة جدوى عُمان · من عُمان، لعُمان</div>
                 <div className="small">{t('Oman Feasibility Platform')} · built for investors in the Sultanate of Oman</div>
               </div>
               <div className="tiny muted">{t('Preliminary decision support – not an investment guarantee or approved engineering design.')}</div>

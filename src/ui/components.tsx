@@ -1,4 +1,3 @@
-import { PAGE_AR } from './OmanHeritage';
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CLASS_LABEL, source } from '../data/db';
 import type { Provenance } from '../engine/types';
@@ -39,13 +38,11 @@ function PageEyebrow() {
 
 export function PageHead({ title, desc, actions }: { title: string; desc?: ReactNode; actions?: ReactNode }) {
   const { page, lang } = useApp();
-  const ar = lang !== 'ar' ? PAGE_AR[page] : undefined;
   return (
     <div className="page-head">
       <div className="page-head-text">
         <PageEyebrow />
         <h1>{t(title)}</h1>
-        {ar && <div className="page-ar" lang="ar" dir="rtl">{ar}</div>}
         {desc && <p>{desc}</p>}
       </div>
       {actions && <div className="row">{actions}</div>}

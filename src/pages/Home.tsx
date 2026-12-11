@@ -28,7 +28,7 @@ export const EXAMPLES: { label: string; idea: string; capacity?: number; locatio
 ];
 
 export default function Home() {
-  const { spec, setSpec, analysis, go, projects, ai, lang } = useApp();
+  const { spec, setSpec, analysis, go, projects, ai } = useApp();
   const [idea, setIdea] = useState('');
   const [desc, setDesc] = useState('');
   const [capacity, setCapacity] = useState('');
@@ -117,28 +117,11 @@ export default function Home() {
 
   return (
     <div className="page">
-      <section className={`hero${spec ? ' compact' : ''}`}>
+      <section className={`hero hero-bleed${spec ? ' compact' : ''}`} aria-label={t('Oman Feasibility Platform')}>
         <div className="hero-art"><Suspense fallback={<HeroScene />}><HeroPlant3D /></Suspense></div>
-        <div className="hero-text">
-          {lang !== 'ar' && <div className="hero-ar" lang="ar" dir="rtl">منصة جدوى عُمان</div>}
-          <h1>{t('Oman Feasibility Platform')}</h1>
-          <p className="hero-desc">{t('AI techno-economic assessment for manufacturing projects in Oman, built on cited Omani data.')}</p>
-          <div className="hero-cta">
-            <button className="btn light" onClick={() => { const el = document.getElementById('idea'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 400); }}>{t('Start your feasibility study')}</button>
-          </div>
-          <p className="hero-links">
-            <a href="#" onClick={(e) => { e.preventDefault(); go('validation'); }}>{lang === 'ar' ? `${t('Checked against real projects')} (${VALIDATION_CASES.length})` : `Checked against ${VALIDATION_CASES.length} real projects`}</a>
-            <span aria-hidden> · </span>
-            <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>{t('Guide & glossary')}</a>
-          </p>
+        <div className="hero-cta">
+          <button className="btn light" onClick={() => { const el = document.getElementById('idea'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 400); }}>{t('Start your feasibility study')}</button>
         </div>
-        <span className="hero-render-note">Live 3D render · illustrative</span>
-        <dl className="hero-stats">
-          <div><dt>{allDatapoints().length}</dt><dd>{t('cited Omani datapoints')}</dd></div>
-          <div><dt>{SOURCES.length}</dt><dd>{t('sources')}</dd></div>
-          <div><dt>{LOCATIONS.length}</dt><dd>{t('locations')}</dd></div>
-          <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
-        </dl>
       </section>
 
 
