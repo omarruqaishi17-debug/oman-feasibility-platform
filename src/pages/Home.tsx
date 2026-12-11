@@ -1,4 +1,3 @@
-import { FortBand } from '../ui/OmanHeritage';
 import { capacityFromFeed, mainRawMaterialIndex, operatingDays } from '../engine/feedSizing';
 import { VALIDATION_CASES } from '../engine/validation';
 import { lazy, Suspense, useState } from 'react';
@@ -29,7 +28,7 @@ export const EXAMPLES: { label: string; idea: string; capacity?: number; locatio
 ];
 
 export default function Home() {
-  const { spec, setSpec, analysis, go, projects, ai } = useApp();
+  const { spec, setSpec, analysis, go, projects, ai, lang } = useApp();
   const [idea, setIdea] = useState('');
   const [desc, setDesc] = useState('');
   const [capacity, setCapacity] = useState('');
@@ -121,18 +120,17 @@ export default function Home() {
       <section className={`hero${spec ? ' compact' : ''}`}>
         <div className="hero-art"><Suspense fallback={<HeroScene />}><HeroPlant3D /></Suspense></div>
         <div className="hero-text">
-          <div className="eyebrow on-dark">
-            <span className="eyebrow-icon"><Icon name="home" size={16} /></span>
-            {t('Home & projects')}
-          </div>
-          <div className="hero-ar" lang="ar" dir="rtl">أهلاً وسهلاً · منصة جدوى عُمان</div>
+          {lang !== 'ar' && <div className="hero-ar" lang="ar" dir="rtl">منصة جدوى عُمان</div>}
           <h1>{t('Oman Feasibility Platform')}</h1>
-          <p className="hero-lead">{t('AI techno-economic assessment')}</p>
-          <p className="hero-desc"><>Three steps: <b>1</b> describe your idea, <b>2</b> check and complete the project data (product, capacity, workforce, prices, financing – everything is pre-filled from cited Omani sources), <b>3</b> read the result in plain language with all the engineering-economics detail behind it. New to feasibility studies? Open the <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>guide & glossary</a> or ask the assistant (bottom-right).</></p>
+          <p className="hero-desc">{t('AI techno-economic assessment for manufacturing projects in Oman, built on cited Omani data.')}</p>
           <div className="hero-cta">
-            <button className="btn light" onClick={() => { const el = document.getElementById('idea'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 400); }}>Start your feasibility study</button>
-            <button className="btn dark" onClick={() => go('validation')}>Checked against {VALIDATION_CASES.length} real projects</button>
+            <button className="btn light" onClick={() => { const el = document.getElementById('idea'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 400); }}>{t('Start your feasibility study')}</button>
           </div>
+          <p className="hero-links">
+            <a href="#" onClick={(e) => { e.preventDefault(); go('validation'); }}>{lang === 'ar' ? `${t('Checked against real projects')} (${VALIDATION_CASES.length})` : `Checked against ${VALIDATION_CASES.length} real projects`}</a>
+            <span aria-hidden> · </span>
+            <a href="#" onClick={(e) => { e.preventDefault(); go('guide'); }}>{t('Guide & glossary')}</a>
+          </p>
         </div>
         <span className="hero-render-note">Live 3D render · illustrative</span>
         <dl className="hero-stats">
@@ -142,7 +140,6 @@ export default function Home() {
           <div><dt>{TEMPLATES.length}</dt><dd>{t('industry archetypes')}</dd></div>
         </dl>
       </section>
-      <FortBand className="home-band" />
 
 
       <Panel title="Step 1 – describe your idea" sub={ai ? ai.detail : 'Checking AI availability…'}>

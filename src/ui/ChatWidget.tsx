@@ -164,7 +164,7 @@ export default function ChatWidget() {
         </div>
       )}
       <button className="btn primary chat-fab" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        {open ? 'Close assistant' : '💬 Ask the assistant'}
+        {open ? 'Close assistant' : 'Ask the assistant'}
       </button>
     </>
   );
