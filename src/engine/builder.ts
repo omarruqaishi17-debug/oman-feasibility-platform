@@ -6,6 +6,7 @@ import { FACTOR_PRESETS, findTemplate, type Template } from '../data/templates';
 import { capexBreakdown, labourAnnual } from './model';
 import { crf } from './finance';
 import type { LabourLine, ModelInputs, Provenance } from './types';
+import type { ProjectResearch } from '../ai/projectResearch';
 import { gasPriceFor, ncvGJperT, type GasSupply } from './gas';
 
 export interface ValueOverride {
@@ -15,6 +16,17 @@ export interface ValueOverride {
   sources?: string[];
   by: 'user' | 'ai';
   at: string;
+  /** Capacity (unit/yr) at which an absolute, size-dependent value was entered. The value then rescales with capacity. */
+  atCapacity?: number;
+}
+
+/** Override keys whose value is an absolute amount that depends on plant size, with the exponent used to rescale it. */
+export function capacityExponent(key: string, t: Template): number | null {
+  if (key === 'equipmentCost') return t.scaleExponent ?? 0.6;
+  if (key === 'landArea') return t.landScaleExponent ?? 0.6;
+  if (key === 'sitePrep') return t.landScaleExponent ?? 0.6;
+  if (/^labour\.\d+\.count$/.test(key)) return t.labourScaleExponent ?? 0.4;
+  return null;
 }
 
 export interface ProjectSpec {
@@ -46,7 +58,8 @@ export interface ProjectSpec {
   equipmentEditCapacity?: number; // capacity at which the customer's equipment list was entered (items rescale from it)
   capacityUnit?: 'yr' | 'day'; // how the customer prefers to see and type capacity (stored value is always per year)
   land?: { tenure: 'lease' | 'buy'; pricePerM2?: number }; // buying is only possible outside the zones (see Location.landTenure)
-  rawSupply?: Record<string, Record<string, 'local' | 'region' | 'oman' | 'import'>>; // per location id: the customer's own raw-material availability
+  rawSupply?: Record<string, Record<string, 'local' | 'region' | 'oman' | 'import'>>;
+  liveResearch?: ProjectResearch; // last live internet research for this product and capacity // per location id: the customer's own raw-material availability
 }
 
 /** One line of the customer's equipment list (delivered cost, OMR, ex-VAT). */
@@ -418,8 +431,14 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   // ---- Apply AI estimates then user overrides (user wins).
   const ordered = Object.entries(spec.overrides).sort((a, b) => (a[1].by === b[1].by ? 0 : a[1].by === 'ai' ? -1 : 1));
   for (const [key, o] of ordered) {
-    if (setPath(inputs, key, o.value)) {
-      prov[key] = { cls: o.by === 'user' ? 'user' : 'ai', sources: o.sources ?? [], confidence: o.confidence ?? (o.by === 'user' ? 'high' : 'low'), note: o.note };
+    // A size-dependent amount entered at one capacity follows the capacity (C2 = C1 (Q2/Q1)^n).
+    const n = o.atCapacity && o.atCapacity > 0 ? capacityExponent(key, t) : null;
+    const f = n !== null && o.atCapacity ? Math.pow(inputs.capacity / o.atCapacity, n) : 1;
+    let v = o.value * f;
+    if (/\.count$/.test(key)) v = Math.max(1, Math.round(v));
+    if (setPath(inputs, key, v)) {
+      const scaledNote = Math.abs(f - 1) > 1e-6 ? ` Entered as ${o.value.toLocaleString()} at ${Math.round(o.atCapacity!).toLocaleString()} ${t.unit}/yr and rescaled ×${f.toFixed(3)} to ${Math.round(inputs.capacity).toLocaleString()} ${t.unit}/yr (exponent ${n}).` : '';
+      prov[key] = { cls: o.by === 'user' ? 'user' : 'ai', sources: o.sources ?? [], confidence: o.confidence ?? (o.by === 'user' ? 'high' : 'low'), note: ((o.note ?? '') + scaledNote).trim() || undefined };
       if (key.startsWith('rawMaterials.')) {
         const idx = Number(key.split('.')[1]);
         if (inputs.rawMaterials[idx]) inputs.rawMaterials[idx].prov = prov[key];

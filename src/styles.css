@@ -1777,3 +1777,7 @@ table.t th, table.t thead th { text-transform: none; letter-spacing: 0; font-siz
 
 /* home: QR band and recent projects keep the content width */
 .qr-band { border-radius: 12px; }
+
+/* Live research */
+.linkish { background: none; border: 0; padding: 0; color: var(--accent, #0071e3); text-decoration: underline; cursor: pointer; font: inherit; }
+.t td .bad, .tiny.bad { color: var(--bad, #c0392b); }

@@ -9,6 +9,7 @@ import { NAV, JOURNEY, groupOf, itemOf, journeyStep } from './nav';
 import { decisionTone } from './pages/Dashboard';
 import { omr } from './lib/format';
 import ChatWidget from './ui/ChatWidget';
+import { LiveResearchRunner } from './ui/LiveResearch';
 import NeedProject from './ui/NeedProject';
 
 const page = (f: () => Promise<{ default: ComponentType }>) => lazy(f);
@@ -151,7 +152,7 @@ export default function App() {
             <div className="gnav-tools">
               {ai && (
                 <span className={`pill ${ai.mode === 'offline' ? '' : 'good'}`} title={ai.detail}>
-                  {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline · cited data'}
+                  {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'browser' ? 'AI: Gemini · live research' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline · cited data'}
                 </span>
               )}
               <Seg value={theme} onChange={setTheme} options={[{ v: 'light', label: '☀' }, { v: 'system', label: 'A' }, { v: 'dark', label: '☾' }]} />
@@ -226,7 +227,7 @@ export default function App() {
           <div className="spacer" />
           {ai && (
             <span className={`pill ${ai.mode === 'offline' ? '' : 'good'} hide-mobile`} title={ai.detail}>
-              {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline mode · cited data'}
+              {ai.mode === 'artifact' ? 'AI: Claude (viewer)' : ai.mode === 'browser' ? 'AI: Gemini · live research' : ai.mode === 'server' ? (ai.provider === 'gemini' ? 'AI: Gemini (live)' : 'AI: Claude API') : 'Offline mode · cited data'}
             </span>
           )}
           <Seg value={theme} onChange={setTheme} options={[{ v: 'light', label: '☀' }, { v: 'system', label: 'A' }, { v: 'dark', label: '☾' }]} />
@@ -277,6 +278,7 @@ export default function App() {
         </nav>
       </main>
       <ChatWidget />
+      <LiveResearchRunner />
     </div>
   );
 }

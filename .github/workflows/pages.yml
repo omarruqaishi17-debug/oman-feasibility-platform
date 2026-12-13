@@ -28,6 +28,8 @@ jobs:
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.OFP_API_BASE }}
+          # Optional: a Google Gemini key restricted to this site (Google Cloud > Credentials > Website restrictions).
+          VITE_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Publish dist/ to gh-pages
         run: |
           cd dist
