@@ -1,6 +1,7 @@
 // Step 2 of project creation: a structured, plain-language project definition form. Every field starts
 // from the cited database / engineering default (shown with its source badge) and can be changed; changed
 // values are stored as customer overrides, and the summary on the right recalculates immediately.
+import { LiveResearchPanel } from '../ui/LiveResearch';
 import { useState, type ReactNode } from 'react';
 import { LOCATIONS, val } from '../data/db';
 import { getPath } from '../engine/builder';
@@ -153,6 +154,8 @@ export default function ProjectSetup() {
         <Note>
           <b>Step 2 – check and complete your project.</b> Every value below is already filled in from the cited Omani database or an engineering reference (click a badge to see the source). Change anything you know better – for example your own capacity, salaries or a supplier quotation. Changed values turn blue and are labelled “Customer”. The result on the right updates immediately.
         </Note>
+
+        <LiveResearchPanel compact />
 
         <details className="doc-import-fold">
           <summary>Have a quotation, datasheet or study? <b>Upload it and let the reader fill in values</b></summary>

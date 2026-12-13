@@ -1,4 +1,5 @@
 import { LcopPanel } from '../ui/LcopPanel';
+import { LiveResearchPanel } from '../ui/LiveResearch';
 import { operatingDays } from '../engine/feedSizing';
 import { useRef, useState } from 'react';
 import { deterministicNarrative, interpretResults } from '../ai/agents';
@@ -80,6 +81,7 @@ export default function Dashboard() {
     <div className="page">
       <PageHead title="Executive dashboard" desc={`${built.template.name} · ${built.location.name} · ${full(i.capacity)} ${i.unit}/yr (≈ ${full(i.capacity / Math.max(1, operatingDays(i.operatingHours)), i.capacity / Math.max(1, operatingDays(i.operatingHours)) < 10 ? 2 : 0)} ${i.unit}/d) · ${i.lifetime}-year life · base year ${i.baseYear}. All values OMR, nominal, ex-VAT.`} />
       <DecisionCard />
+      <LiveResearchPanel />
       <Panel title="What this means for your idea" sub="The result in everyday language – the numbers behind each point are in the KPI cards and the following pages">
         <div className="plain">
           {plainReading(analysis).map((pt) => (

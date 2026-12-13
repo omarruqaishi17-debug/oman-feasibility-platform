@@ -7,11 +7,12 @@
 // The economics engine never depends on AI: AI only proposes inputs (tagged 'ai') and interprets results.
 
 import { claudeCap } from '../lib/storage';
+import { geminiChat, geminiKey, geminiKeySource } from './gemini';
 /** Base URL of the AI server. Empty = same origin (Node server or offline). Set VITE_API_BASE at build time for the public website. */
 const RAW_API = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
 const API = RAW_API ? RAW_API.replace(/\/$/, '') + '/' : '';
 
-export type AiMode = 'artifact' | 'server' | 'offline';
+export type AiMode = 'artifact' | 'server' | 'browser' | 'offline';
 
 export interface AiTool {
   name: string;
@@ -44,6 +45,13 @@ export function aiStatus(): Promise<AiStatus> {
   if (!statusPromise) statusPromise = detect();
   return statusPromise;
 }
+/** Re-detect after the user saves or removes an AI key. */
+export function resetAiStatus(): Promise<AiStatus> {
+  statusPromise = null;
+  return aiStatus();
+}
+
+const browserStatus = (): AiStatus => ({ mode: 'browser', provider: 'gemini', research: true, detail: `Google Gemini, called directly from this page (${geminiKeySource() === 'site' ? 'site key' : 'your key, saved in this browser only'}). Live research runs for every project: Google Search when the key allows it, otherwise live Crossref and Wikipedia results read by the AI.` });
 
 async function detect(): Promise<AiStatus> {
   const s = await claudeCap('sample');
@@ -60,12 +68,14 @@ async function detect(): Promise<AiStatus> {
         const provider = j.provider === 'gemini' ? 'gemini' : 'claude';
         return { mode: 'server', provider, research: Boolean(j.research), detail: `${provider === 'gemini' ? 'Google Gemini (free tier)' : 'Claude API'} via the project server (${j.model}). Live web search ${j.research ? 'enabled – trusted sites only' : 'not available with this key'}.` };
       }
+      if (geminiKey()) return browserStatus();
       return { mode: 'offline', research: false, detail: 'Works offline: the server is running without an AI connection, so the built-in database and calculation engine are used.' };
     }
   } catch {
     /* no server */
   }
-  return { mode: 'offline', research: false, detail: 'Works offline: every number comes from the built-in cited Omani database and the calculation engine. Free-text AI help (writing, live web research) is only switched on when the app runs with an AI connection.' };
+  if (geminiKey()) return browserStatus();
+  return { mode: 'offline', research: false, detail: 'Every number starts from the built-in cited Omani database, and every project is searched live in journals, reports and Wikipedia. Add a free Google Gemini key in Settings so the AI also reads those sources, writes and answers questions.' };
 }
 
 export class AiUnavailable extends Error {
@@ -112,19 +122,24 @@ export async function ask(prompt: string, o: AskOptions = {}): Promise<string> {
       throw err;
     }
   }
-  // server mode: manual tool loop; tools execute here in the page (deterministic engine).
+  // server / browser mode: manual tool loop; tools execute here in the page (deterministic engine).
   const messages: any[] = [...(o.history ?? []).map((h) => ({ role: h.role, content: h.content })), { role: 'user', content: prompt }];
   const toolDefs = o.tools?.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
   let collected = '';
   for (let round = 0; round < 8; round++) {
-    const r = await fetch(API + 'api/ai', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ system: o.system ?? '', messages, tools: toolDefs, maxTokens: o.maxTokens ?? 8000 }),
-      signal: o.signal,
-    });
-    if (!r.ok) throw new Error(`AI request failed (${r.status}): ${(await r.text()).slice(0, 200)}`);
-    const j = await r.json();
+    let j: any;
+    if (st.mode === 'browser') {
+      j = await geminiChat({ system: o.system, messages, tools: toolDefs, maxTokens: o.maxTokens ?? 8000, signal: o.signal });
+    } else {
+      const r = await fetch(API + 'api/ai', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ system: o.system ?? '', messages, tools: toolDefs, maxTokens: o.maxTokens ?? 8000 }),
+        signal: o.signal,
+      });
+      if (!r.ok) throw new Error(`AI request failed (${r.status}): ${(await r.text()).slice(0, 200)}`);
+      j = await r.json();
+    }
     if (j.refused) throw new Error('The request was declined by the model.');
     if (j.text) {
       collected += (collected ? '\n\n' : '') + j.text;
@@ -197,7 +212,8 @@ export interface ResearchResult {
 /** Live web research (server mode only). */
 export async function research(query: string, context: string, signal?: AbortSignal): Promise<ResearchResult> {
   const st = await aiStatus();
-  if (!st.research) throw new AiUnavailable('Live web research needs the project server with Anthropic credentials (the Artifact viewer has no internet access).');
+  if (st.mode === 'browser') return (await import('./projectResearch')).researchParameter(query, context, signal);
+  if (!st.research) throw new AiUnavailable('Live web research needs an AI connection: add a free Google Gemini key in Settings (the Artifact viewer has no internet access).');
   const r = await fetch(API + 'api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, context }), signal });
   if (!r.ok) throw new Error(`Research failed (${r.status})`);
   return (await r.json()) as ResearchResult;
@@ -212,7 +228,8 @@ export interface WebAnswer {
 /** Question answered from a web search limited to trusted Omani and international sources (server mode only). */
 export async function webAnswer(question: string, context: string, signal?: AbortSignal): Promise<WebAnswer> {
   const st = await aiStatus();
-  if (!st.research) throw new AiUnavailable('Live internet search is available when the platform runs on its project server with Anthropic credentials. In this viewer the assistant answers from the cited Omani database only.');
+  if (st.mode === 'browser') return (await import('./projectResearch')).answerFromWeb(question, context, signal);
+  if (!st.research) throw new AiUnavailable('Live internet search needs an AI connection: add a free Google Gemini key in Settings. Without it the assistant answers from the cited Omani database only.');
   const r = await fetch(API + 'api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: question, context, mode: 'answer' }), signal });
   if (!r.ok) throw new Error(`Search failed (${r.status})`);
   return (await r.json()) as WebAnswer;

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { aiStatus, type AiStatus } from './ai/client';
+import { aiStatus, resetAiStatus, type AiStatus } from './ai/client';
 import { DB_VERSION, setUserVersions, type DpVersion } from './data/db';
-import { newSpec, type ProjectSpec, type ValueOverride } from './engine/builder';
+import { buildInputs, capacityExponent, newSpec, type ProjectSpec, type ValueOverride } from './engine/builder';
 import { analyse, type FullAnalysis } from './engine/engineering';
 import { setLang as setI18nLang, type Lang } from './lib/i18n';
 import { getPref, setPref, store, type StorageMode } from './lib/storage';
@@ -34,6 +34,7 @@ interface Ctx {
   theme: Theme;
   setTheme: (t: Theme) => void;
   ai: AiStatus | null;
+  refreshAi: () => void;
   storageMode: StorageMode;
   mcRuns: number;
   setMcRuns: (n: number) => void;
@@ -167,9 +168,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [persist],
   );
 
+  const refreshAi = useCallback(() => {
+    resetAiStatus().then(setAi);
+  }, []);
   const setOverride = useCallback(
     (key: string, value: number, by: 'user' | 'ai' = 'user', extra: Partial<ValueOverride> = {}) =>
-      update((s) => ({ ...s, overrides: { ...s.overrides, [key]: { value, by, at: new Date().toISOString(), ...extra } } })),
+      update((s) => {
+        // Size-dependent amounts remember the capacity they were entered at, so they rescale when the capacity changes.
+        let atCapacity = extra.atCapacity;
+        if (atCapacity === undefined) {
+          try {
+            const b = buildInputs(s);
+            if (capacityExponent(key, b.template) !== null) atCapacity = b.inputs.capacity;
+          } catch {
+            /* keep absolute */
+          }
+        }
+        return { ...s, overrides: { ...s.overrides, [key]: { value, by, at: new Date().toISOString(), ...extra, ...(atCapacity ? { atCapacity } : {}) } } };
+      }),
     [update],
   );
   const clearOverride = useCallback(
@@ -248,6 +264,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPref('theme.v2', t);
     },
     ai,
+    refreshAi,
     storageMode,
     mcRuns,
     setMcRuns: (n) => {

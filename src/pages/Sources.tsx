@@ -20,7 +20,7 @@ export default function Sources() {
         <Kpi label="Fresh" value={counts.fresh} tone="good" />
         <Kpi label="Due for re-check" value={counts.due} />
         <Kpi label="Stale" value={counts.stale} tone={counts.stale ? 'bad' : undefined} />
-        <Kpi label="Live research" value={ai?.research ? 'available' : 'unavailable'} sub={ai?.mode ?? ''} />
+        <Kpi label="Live research" value={ai?.research ? 'on (AI)' : 'on (sources only)'} sub={ai?.mode === 'offline' ? 'add a free AI key in Settings' : ai?.mode ?? ''} />
       </div>
       <Note>
         <b>How updates work.</b> (1) The repository includes <span className="mono">scripts/check-sources.mjs</span>, which fetches every source URL, records HTTP status and a content hash, and flags changed or unreachable pages (run weekly by a GitHub Action). (2) Users add new versions of any value on the Database page; old versions are kept. (3) With the server and an API key, the research engine searches the web and returns cited candidate values for review. Nothing updates the database silently.
