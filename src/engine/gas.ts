@@ -23,7 +23,7 @@ export const GAS_DENSITY_KG_SM3 = 0.75;
 
 /** Delivered price in USD per MMBtu (HHV) for each supply option, with its data source. */
 export function gasPriceFor(s: GasSupply): { usd: number; dp: string; basis: string } {
-  if (s === 'lng') return { usd: val('commodity.lng_japan'), dp: 'commodity.lng_japan', basis: `World Bank LNG Japan USD ${val('commodity.lng_japan')}/MMBtu (Sep 2026); shipping and regasification not included.` };
+  if (s === 'lng') return { usd: val('commodity.lng_japan'), dp: 'commodity.lng_japan', basis: `World Bank LNG Japan USD ${val('commodity.lng_japan')}/MMBtu (Nov 2026); shipping and regasification not included.` };
   if (s === 'lpg') return { usd: val('fuel.lpg_oman'), dp: 'fuel.lpg_oman', basis: `Omani bulk LPG ≈ USD ${val('fuel.lpg_oman')}/MMBtu (National Gas Company, Jan 2026; regulated). Export parity would be ≈ USD 15/MMBtu.` };
   if (s === 'lpg_export') {
     const mmbtuPerT = (ncvGJperT('lpg') * gcvNcv('lpg') * 1000) / MJ_PER_MMBTU;

@@ -179,12 +179,15 @@ export function buildInputs(spec: ProjectSpec, locationOverride?: string): Built
   const { label: _l, ...factors } = preset;
   // Above the largest single train built in practice, the plant is N identical parallel trains:
   // E = N^0.95 × E_ref × ((Q/N)/Q_ref)^n  (duplicated units scale almost linearly – Garrett 1989; Peters et al. 2003).
-  const trains = t.maxTrainCapacity && t.kind !== 'energy' ? Math.max(1, Math.ceil(capacity / t.maxTrainCapacity - 1e-9)) : 1;
+  // Without a published train size, the top of the archetype's typical range is taken as the largest single line:
+  // beyond it the six-tenths rule is not extrapolated (it would make very large plants unrealistically cheap).
+  const maxTrain = t.maxTrainCapacity ?? t.capacityRange[1];
+  const trains = maxTrain > 0 && t.kind !== 'energy' ? Math.max(1, Math.ceil(capacity / maxTrain - 1e-9)) : 1;
   // Item by item: each equipment type scales with its own published cost–capacity exponent (src/engine/equipment.ts).
   const eq = scaledEquipment(t, ratio, trains);
   const equipmentCost = eq.total;
   const nList = [...new Set(eq.lines.map((l) => l.n))].sort().join(', ');
-  prov.equipmentCost = est(`${t.costBasisNote} Itemised: E = Σ share_i × E_ref × (Q/Q_ref)^n_i over ${eq.lines.length} items with exponents ${nList} by equipment type (Smith 2005 Table 2.1; six-tenths rule otherwise)${trains > 1 ? `; ${trains} parallel trains (largest single train ≈ ${t.maxTrainCapacity!.toLocaleString()} ${t.unit}/yr), each item × ${trains}^0.95` : ''}. ${eq.fromSplit ? 'Cost split per item: typical cost structure for this industry (engineering estimate).' : 'Cost split by equipment type (no industry split available).'}`, 'low');
+  prov.equipmentCost = est(`${t.costBasisNote} Itemised: E = Σ share_i × E_ref × (Q/Q_ref)^n_i over ${eq.lines.length} items with exponents ${nList} by equipment type (Smith 2005 Table 2.1; six-tenths rule otherwise)${trains > 1 ? `; ${trains} parallel trains (largest single train ≈ ${maxTrain.toLocaleString()} ${t.unit}/yr${t.maxTrainCapacity ? '' : ', top of the typical range for this industry'}), each item × ${trains}^0.95` : ''}. ${eq.fromSplit ? 'Cost split per item: typical cost structure for this industry (engineering estimate).' : 'Cost split by equipment type (no industry split available).'}`, 'low');
   prov.factors = ref(preset.label, ['peters2003'], 'medium');
   const landArea = Math.round(t.landAreaRef * Math.pow(ratio, t.landScaleExponent));
   prov.landArea = est('Plot area from archetype reference area scaled with capacity (see Plant Layout page for the functional breakdown).', 'low');

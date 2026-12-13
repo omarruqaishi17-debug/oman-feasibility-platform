@@ -65,6 +65,7 @@ export interface ResearchInput {
   key: string;
   product: string;
   idea: string;
+  standIn?: string; // name of the nearest archetype when the product is new to the platform
   unit: string;
   capacity: number;
   locationName: string;
@@ -203,7 +204,7 @@ export function checkFindings(raw: any[], ctx: { docs: WebDoc[]; groundedHosts: 
 }
 
 function brief(i: ResearchInput): string {
-  return `Project: ${i.product} (customer's words: "${i.idea.slice(0, 300)}"). Planned capacity ${Math.round(i.capacity).toLocaleString('en-US')} ${i.unit}/yr in ${i.locationName}, Oman.
+  return `Project: ${i.product} (customer's words: "${i.idea.slice(0, 300)}").${i.standIn ? ` This product is NOT in the platform's library; its starting numbers are borrowed from "${i.standIn}", so research this product itself carefully (process, plant cost, price, raw materials, market).` : ''} Planned capacity ${Math.round(i.capacity).toLocaleString('en-US')} ${i.unit}/yr in ${i.locationName}, Oman.
 Find: (1) published plant & machinery cost or total project investment for plants of this kind, with the capacity it refers to; (2) current selling price of the product (ex-works or FOB, state the market); (3) prices of the main raw materials (${i.model.rawMaterials.map((r) => r.name.split(/[(,]/)[0].trim()).slice(0, 4).join(', ') || 'main inputs'}); (4) profitability published in feasibility studies or project reports (IRR, ROI, payback) and whether they judge such a plant feasible; (5) market size or demand in Oman, the GCC or the main export markets.`;
 }
 

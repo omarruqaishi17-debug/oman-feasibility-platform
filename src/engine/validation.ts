@@ -81,7 +81,7 @@ export const VALIDATION_CASES: ValidationCase[] = [
     templateId: 'sulphur_wdg', locationId: 'sohar_fz', capacity: 4000, capacityText: '4,000 t/yr',
     metrics: [
       { label: 'Total project cost', unit: 'USD M', published: 1.96, publishedText: 'Tk 135 M ≈ USD 1.96 M at ≈ 69 Tk/USD (2008)', platform: (a) => a.result.kpis.tci / usd() / 1e6, band: 0.25 },
-      { label: 'Simple payback', unit: 'years', published: 3.2, publishedText: '“slightly over three years”', platform: (a) => a.result.kpis.paybackSimple, band: 0.35, why: 'The platform sells only 85 % of output in a small Omani market and includes a ramp-up year.' },
+      { label: 'Simple payback', unit: 'years', published: 3.2, publishedText: '“slightly over three years”', platform: (a) => a.result.kpis.paybackSimple, band: 0.35, why: 'The platform sells only 85 % of output, includes a ramp-up year and prices the product at the export price (USD 1.42/kg); ACI sold in its home market in 2008.' },
     ],
   },
   {
