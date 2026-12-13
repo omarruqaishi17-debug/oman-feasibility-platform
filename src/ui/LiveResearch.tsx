@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { KIND_LABEL, researchProject, type Finding, type ProjectResearch } from '../ai/projectResearch';
 import { TIER_LABEL } from '../ai/webSources';
 import { full, omr, pct } from '../lib/format';
+import { classifyByKeywords, type Template } from '../data/templates';
+import type { ProjectSpec } from '../engine/builder';
 import { useApp } from '../state';
 import { Note, Panel, Spinner } from './components';
 
@@ -27,6 +29,21 @@ export function researchKey(templateId: string, productName: string, capacity: n
   return `${templateId}|${productName}|${Math.round(capacity)}`;
 }
 
+/** What to search for: the matched industry when the idea really is that industry; otherwise the customer's own
+ *  words, so a totally new product is researched as itself and not as the nearest stand-in archetype. */
+export function researchSubject(spec: Pick<ProjectSpec, 'idea' | 'templateId' | 'customTemplate'>, t: Template): { product: string; standIn: boolean } {
+  if (spec.customTemplate) return { product: spec.customTemplate.name, standIn: false };
+  const top = classifyByKeywords(spec.idea)[0];
+  if (top && top.template.id === spec.templateId && top.score >= 4) return { product: t.name, standIn: false };
+  const cleaned = spec.idea
+    .replace(/\b(in|at|near)\s+(the\s+)?(sultanate of\s+)?(oman|sohar|duqm|salalah|muscat|sur|nizwa|ibri|rusayl|khazaen|buraimi|samail|raysut|mazunah)\b.*$/i, '')
+    .replace(/[0-9][0-9,.]*\s*(t|ton|tons|tonne|tonnes|kt|mt|tpa|tpd)?\s*(\/|per)?\s*(year|yr|day|d|annum)?/gi, ' ')
+    .replace(/\b(a|an|the|new|small|large|plant|factory|project|facility|unit|company|business|for|to|of|producing|produce|production|manufacturing|manufacture|make|making|setting up|set up|build|building)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { product: (cleaned || spec.idea).slice(0, 100), standIn: true };
+}
+
 /** Mounted once (App). Runs the research automatically. */
 export function LiveResearchRunner() {
   const { spec, analysis, update, ai } = useApp();
@@ -38,7 +55,8 @@ export function LiveResearchRunner() {
     return () => void rerunSubs.delete(f);
   }, []);
   const i = analysis?.result.inputs;
-  const key = spec && i ? researchKey(spec.templateId, analysis!.built.template.name, i.capacity) : '';
+  const subject = spec && analysis ? researchSubject(spec, analysis.built.template) : null;
+  const key = spec && i && subject ? researchKey(spec.templateId, subject.product, i.capacity) : '';
   const aiMode = ai?.mode ?? 'pending';
   const lastMode = spec?.liveResearch?.mode;
   const upgraded = !!spec?.liveResearch && lastMode === 'literature' && (aiMode === 'browser' || aiMode === 'server');
@@ -56,7 +74,8 @@ export function LiveResearchRunner() {
         const r = await researchProject(
           {
             key,
-            product: t.name,
+            product: subject!.product,
+            standIn: subject!.standIn ? t.name : undefined,
             idea: spec.idea,
             unit: i!.unit,
             capacity: i!.capacity,
@@ -97,7 +116,8 @@ export function LiveResearchPanel({ compact }: { compact?: boolean }) {
   if (!spec || !analysis) return null;
   const r = spec.liveResearch;
   const i = analysis.result.inputs;
-  const current = r && r.key === researchKey(spec.templateId, analysis.built.template.name, i.capacity);
+  const subject = researchSubject(spec, analysis.built.template);
+  const current = r && r.key === researchKey(spec.templateId, subject.product, i.capacity);
   const aiOn = ai?.mode === 'browser' || ai?.mode === 'server';
 
   const apply = (f: Finding) => {
@@ -136,6 +156,11 @@ export function LiveResearchPanel({ compact }: { compact?: boolean }) {
           <Note tone="warn">
             Live sources are searched without any key. To let the AI also <b>read them and pull out plant cost, prices and published returns</b>, add a free Google Gemini key once in{' '}
             <button className="linkish" onClick={() => go('settings')}>Settings</button>.
+          </Note>
+        )}
+        {subject.standIn && (
+          <Note tone="warn">
+            “{subject.product}” is a new product for this platform. The research searches for it by name; the starting numbers come from the nearest industry (“{analysis.built.template.name}”) until you replace them with the figures found below or your own.
           </Note>
         )}
         {r && r.summary && <p>{r.summary}</p>}

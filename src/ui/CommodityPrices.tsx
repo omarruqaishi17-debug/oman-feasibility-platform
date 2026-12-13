@@ -14,12 +14,12 @@ export default function CommodityPrices() {
   const rows = allDatapoints()
     .filter((d) => d.category === 'commodity')
     .filter((d) => !q || `${d.label} ${d.id}`.toLowerCase().includes(q.toLowerCase()));
-  const src = source('wb_pink_2026_10');
+  const src = source('wb_pink_2026_12');
   const mine = spec.overrides.price?.by === 'user' && spec.overrides.price.note?.startsWith('World price');
   return (
     <Panel
       title="World commodity prices"
-      sub={`${rows.length} products · ${src?.publisher ?? ''}, September 2026 averages · converted at ${fx} OMR/USD (CBO peg)`}
+      sub={`${rows.length} products · ${src?.publisher ?? ''}, November 2026 averages · converted at ${fx} OMR/USD (CBO peg)`}
       actions={<input type="search" placeholder="Search: urea, aluminium, wheat…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 230 }} aria-label="Search commodities" />}
       flush
     >
@@ -41,7 +41,7 @@ export default function CommodityPrices() {
               return (
                 <tr key={d.id}>
                   <td>
-                    {d.label.replace(' (world price, Sep 2026)', '')}
+                    {d.label.replace(' (world price, Nov 2026)', '')}
                     {d.notes && !d.notes.startsWith('World Bank monthly') && <div className="tiny muted">{d.notes}</div>}
                   </td>
                   <td className="num">

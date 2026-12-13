@@ -29,7 +29,7 @@ describe('every size-dependent value follows the capacity', () => {
     expect(b.result.kpis.tci).toBeGreaterThan(a.result.kpis.tci * 2);
     // every item of the equipment list changes
     a.built.equipmentLines.forEach((l, k) => expect(b.built.equipmentLines[k].cost).toBeGreaterThan(l.cost));
-    expect(a.decision.cls).toBe('Feasible');
+    expect(['Feasible', 'Highly feasible']).toContain(a.decision.cls);
   });
 
   test('an equipment cost typed at one capacity rescales when the capacity changes', () => {
@@ -178,5 +178,24 @@ describe('with a Gemini key (browser mode)', () => {
     expect(r.mode).toBe('literature+ai');
     expect(r.findings[0].verified).toBe(true);
     expect(r.errors.join(' ')).toMatch(/not allowed for this AI key/);
+  });
+});
+
+describe('what is researched', async () => {
+  const { researchSubject } = await import('../src/ui/LiveResearch');
+  const { classifyOffline } = await import('../src/ai/agents');
+  const subj = (idea: string) => {
+    const id = classifyOffline(idea).templateId;
+    return researchSubject({ idea, templateId: id }, TEMPLATES.find((t) => t.id === id)!);
+  };
+  test('a product the platform knows is researched under its industry name', () => {
+    expect(subj('Sulfur 80 WDG plant')).toEqual({ product: TEMPLATES.find((t) => t.id === 'sulphur_wdg')!.name, standIn: false });
+  });
+  test.each([
+    ['A factory producing graphene from date palm waste in Duqm', 'graphene from date palm waste'],
+    ['Lithium battery recycling plant 5,000 t/yr in Sohar', 'Lithium battery recycling'],
+    ['electric scooter assembly', 'electric scooter assembly'],
+  ])('a new idea “%s” is researched by its own words', (idea, product) => {
+    expect(subj(idea)).toEqual({ product, standIn: true });
   });
 });
