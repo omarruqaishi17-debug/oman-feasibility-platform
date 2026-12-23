@@ -36,7 +36,7 @@ function linkify(text: string): ReactNode[] {
 function offlineAnswer(q: string): string {
   const r = searchDatabase(q, 6);
   if (!r.datapoints.length && !r.locations.length) return 'AI is not connected, and the cited database has no entry matching these words. Try other keywords (for example “electricity tariff”, “VAT”, “salary”, “work permit”, “Duqm land rent”, “foreign ownership”), or open the Guide & glossary page.';
-  const lines = r.datapoints.map((d) => `• ${d.label}: ${d.value} ${d.unit} (${d.dataClass}, verified ${d.verified}) – ${d.sources.map((s) => `${s.publisher}${s.url ? ' ' + s.url : ''}`).join('; ')}`);
+  const lines = r.datapoints.map((d) => `• ${d.label}: ${d.unit === 'fraction' ? `${+(d.value * 100).toFixed(2)}%` : `${d.value} ${d.unit}`} (${d.dataClass}, verified ${d.verified}) – ${d.sources.map((s) => `${s.publisher}${s.url ? ' ' + s.url : ''}`).join('; ')}`);
   for (const l of r.locations) lines.push(`• ${l.name}: ${l.zoneType}, ${l.authority}; tax holiday ${l.taxHolidayYears} yr; customs ${l.customsExempt ? 'exempt' : 'payable'}; ${l.portKm} km to ${l.port}.`);
   return `AI is not connected, so here are the matching entries from the cited Omani database:\n${lines.join('\n')}`;
 }
@@ -120,7 +120,7 @@ export default function ChatWidget() {
             {msgs.length === 0 && (
               <div className="small muted">
                 Ask anything about your project, Omani regulations, tariffs, taxes, incentives or the economics terms used here. Answers cite their sources.
-                {!offline && !ai?.research && ' Internet search is available when the platform runs on its project server; here the assistant uses the cited Omani database and your project results.'}
+                {!offline && !ai?.research && ' Internet search is not available here; the assistant uses the cited Omani database and your project results.'}
               </div>
             )}
             {msgs.map((m, k) => (
@@ -145,16 +145,15 @@ export default function ChatWidget() {
               style={{ flexWrap: 'nowrap' }}
               onSubmit={(e) => {
                 e.preventDefault();
-                send(box);
               }}
             >
-              <input id="chat-input" type="text" value={box} onChange={(e) => setBox(e.target.value)} placeholder="Type a question…" aria-label="Question" />
+              <input id="chat-input" onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); send(box); } }} type="text" value={box} onChange={(e) => setBox(e.target.value)} placeholder="Type a question…" aria-label="Question" />
               {busy ? (
                 <button type="button" className="btn" onClick={() => ctl.current?.abort()}>
                   <Spinner /> Stop
                 </button>
               ) : (
-                <button className="btn primary" disabled={!box.trim()}>
+                <button type="button" className="btn primary" disabled={!box.trim()} onClick={() => send(box)}>
                   Send
                 </button>
               )}

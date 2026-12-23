@@ -60,7 +60,8 @@ export function LiveResearchRunner() {
   const aiMode = ai?.mode ?? 'pending';
   const lastMode = spec?.liveResearch?.mode;
   const upgraded = !!spec?.liveResearch && lastMode === 'literature' && (aiMode === 'browser' || aiMode === 'server');
-  const needed = !!spec && !!i && ai !== null && (spec.liveResearch?.key !== key || upgraded || tick > 0);
+  // On a viewer's own Claude account every search uses their allowance, so it runs only when they press the button.
+  const needed = !!spec && !!i && ai !== null && (tick > 0 || (aiMode !== 'artifact' && (spec.liveResearch?.key !== key || upgraded)));
   useEffect(() => {
     if (!needed || !spec || !analysis) return;
     const t = analysis.built.template;
@@ -100,6 +101,7 @@ export function LiveResearchRunner() {
 }
 
 const MODE_TEXT: Record<ProjectResearch['mode'], string> = {
+  claude: 'Web search by Claude, on your account',
   google: 'Google Search, read by the AI',
   server: 'Web search through the project server',
   'literature+ai': 'Live journal and encyclopaedia search, read by the AI',
@@ -118,7 +120,8 @@ export function LiveResearchPanel({ compact }: { compact?: boolean }) {
   const i = analysis.result.inputs;
   const subject = researchSubject(spec, analysis.built.template);
   const current = r && r.key === researchKey(spec.templateId, subject.product, i.capacity);
-  const aiOn = ai?.mode === 'browser' || ai?.mode === 'server';
+  const viewer = ai?.mode === 'artifact';
+  const aiOn = ai?.mode === 'browser' || ai?.mode === 'server' || (viewer && !!ai?.research);
 
   const apply = (f: Finding) => {
     const note = `Live research (${new Date(r!.at).toISOString().slice(0, 10)}): ${f.label} = ${full(f.value)} ${f.unit}${f.year ? ` (${f.year})` : ''} – ${f.sourceTitle}, ${f.url}. Quote: “${f.quote}”${f.refCapacity ? ` Rescaled from ${full(f.refCapacity)} to ${full(i.capacity)} ${i.unit}/yr with the six-tenths rule.` : ''}`;
@@ -142,17 +145,17 @@ export function LiveResearchPanel({ compact }: { compact?: boolean }) {
   return (
     <Panel
       title="Live research for this project"
-      sub={r ? `${MODE_TEXT[r.mode]} · ${new Date(r.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${current ? '' : ' · capacity or product changed – updating'}` : 'Searching the internet for this product before you rely on the numbers'}
+      sub={r ? `${MODE_TEXT[r.mode]} · ${new Date(r.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${current ? '' : viewer ? ' · capacity or product changed – search again' : ' · capacity or product changed – updating'}` : viewer ? 'Press the button to let Claude search the web for this product' : 'Searching the internet for this product before you rely on the numbers'}
       actions={
         <button className="btn sm" disabled={st.running} onClick={requestRerun}>
-          {st.running ? <Spinner /> : null} {st.running ? 'Researching…' : 'Search again'}
+          {st.running ? <Spinner /> : null} {st.running ? 'Researching…' : viewer && !r ? 'Search with Claude' : 'Search again'}
         </button>
       }
     >
       <div className="stack small">
         {st.running && <div className="muted">{st.step}</div>}
         {st.error && <Note tone="bad">Live research failed: {st.error}</Note>}
-        {!aiOn && (
+        {!aiOn && !viewer && (
           <Note tone="warn">
             Live sources are searched without any key. To let the AI also <b>read them and pull out plant cost, prices and published returns</b>, add a free Google Gemini key once in{' '}
             <button className="linkish" onClick={() => go('settings')}>Settings</button>.
@@ -184,7 +187,7 @@ export function LiveResearchPanel({ compact }: { compact?: boolean }) {
                     <td className="mono">{f.modelValue === null ? '—' : f.kind === 'irr' ? `${f.modelValue.toFixed(1)} %` : `${omr(f.modelValue)} OMR`}{f.ratio !== null && f.kind !== 'irr' ? <div className={`tiny ${f.ratio > 1.5 || f.ratio < 0.67 ? 'bad' : 'muted'}`}>found = {f.ratio.toFixed(2)}× model</div> : null}</td>
                     <td>
                       <a href={f.url} target="_blank" rel="noreferrer noopener">{f.sourceTitle}</a>
-                      <div className="tiny">{TIER_LABEL[f.tier]} · {f.verified ? '✓ checked against the retrieved page' : `✗ not verified: ${f.why ?? ''}`}</div>
+                      <div className="tiny">{TIER_LABEL[f.tier]} · {f.verified ? (r.mode === 'claude' || r.mode === 'google' ? '✓ site found by the search – open it to confirm the number' : '✓ checked against the retrieved page') : `✗ not verified: ${f.why ?? ''}`}</div>
                       {f.quote && <div className="tiny muted">“{f.quote}”</div>}
                     </td>
                     <td>{canApply(f) ? <button className="btn sm" onClick={() => apply(f)} title="Use this value in the model (labelled AI research, with the source)">Use</button> : null}</td>

@@ -64,7 +64,7 @@ export default function Settings() {
         <Panel title="Connections">
           <table className="t compact"><tbody>
             <tr><td>AI</td><td>{ai ? <><b>{ai.mode}</b> – {ai.detail}</> : 'checking…'}</td></tr>
-            <tr><td>Live research</td><td>{ai?.mode === 'browser' ? 'on – live sources read by Gemini' : ai?.research ? 'on – project server web search' : 'on – live journal and encyclopaedia search (add an AI key below to read them)'}</td></tr>
+            <tr><td>Live research</td><td>{ai?.mode === 'browser' ? 'on – live sources read by Gemini' : ai?.mode === 'artifact' ? (ai.research ? 'on – web search by Claude, when you press the button' : 'off – web search is not available for this Claude account') : ai?.research ? 'on – project server web search' : 'on – live journal and encyclopaedia search (add an AI key below to read them)'}</td></tr>
             <tr><td>Project storage</td><td>{storageMode === 'claude-db' ? 'Private Artifact storage (per user)' : storageMode === 'server' ? 'Project server (JSON files)' : 'Browser local storage'}</td></tr>
             <tr><td>Database version</td><td className="mono">{DB_VERSION}</td></tr>
             <tr><td>Currency</td><td>Omani rial (OMR); 1 USD = 0.3845 OMR (CBO peg)</td></tr>

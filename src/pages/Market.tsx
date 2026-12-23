@@ -105,7 +105,7 @@ Project: ${spec.name}. Product: ${i.productName} (${i.unit}). Capacity ${i.capac
           {err && <Note tone="bad">{err}</Note>}
           {aiText ? (
             <div className="stack">
-              <span className="badge ai">AI-generated – based on model knowledge{ai?.mode === 'artifact' ? ' (no web access in this mode)' : ''}, not verified research</span>
+              <span className="badge ai">AI-generated – based on model knowledge, not verified research</span>
               <div className="small" style={{ whiteSpace: 'pre-wrap' }}>
                 {aiText}
               </div>

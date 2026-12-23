@@ -24,7 +24,8 @@ export default function Saved() {
   };
   const importFile = async (f: File) => {
     try {
-      const j = JSON.parse(await f.text());
+      const raw = JSON.parse(await f.text());
+      const j = raw?.project ?? raw; // the Report page wraps the project together with its results
       if (!j || typeof j.idea !== 'string' || typeof j.templateId !== 'string') throw new Error('Not a project file');
       const p = newSpec({ ...j, id: undefined, name: String(j.name ?? j.idea).slice(0, 80) });
       if (!p.customTemplate && !findTemplate(p.templateId)) throw new Error('Unknown archetype in file');

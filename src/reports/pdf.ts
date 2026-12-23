@@ -67,7 +67,7 @@ export async function renderPdf(rep: { title: string; subtitle: string; meta: st
       const h = Math.min((im.height / im.width) * w, H - 2 * M - 20);
       const ww = (im.width / im.height) * h;
       ensure(h + 10);
-      doc.addImage(await blobToDataUrl(im.png), 'PNG', M, y, Math.min(w, ww), h);
+      doc.addImage(await blobToDataUrl(im.png), 'PNG', M, y, Math.min(w, ww), h, undefined, 'FAST');
       y += h + 12;
     }
     for (const t of s.tables) {

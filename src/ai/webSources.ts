@@ -12,7 +12,7 @@ export interface WebDoc {
   publisher: string;
   year: number | null;
   snippet: string; // abstract / extract (plain text, may be empty)
-  via: 'crossref' | 'wikipedia' | 'google' | 'server';
+  via: 'crossref' | 'wikipedia' | 'google' | 'server' | 'claude';
   tier: SourceTier;
 }
 
