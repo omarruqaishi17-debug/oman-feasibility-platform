@@ -158,6 +158,23 @@ export function setPref(key: string, v: unknown) {
   lsSet(`ofp.pref.${key}`, JSON.stringify(v));
 }
 
+export const DOWNLOAD_BLOCKED = 'This link cannot save files for you. Open the HTML file or the website to download reports, diagrams and project data.';
+
+function notice(text: string) {
+  document.querySelector('.save-notice')?.remove();
+  const el = document.createElement('div');
+  el.className = 'save-notice';
+  el.setAttribute('role', 'status');
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 9000);
+}
+
+/** True when the page runs in the claude.ai viewer without permission to save files. */
+export async function downloadsBlocked(): Promise<boolean> {
+  return Boolean(window.claude) && !(await claudeCap('downloads'));
+}
+
 /** Offer a generated file to the viewer: Artifact downloads capability, else a browser download. */
 export async function saveFile(filename: string, data: Blob): Promise<boolean> {
   const dl = await claudeCap('downloads');
@@ -177,6 +194,11 @@ export async function saveFile(filename: string, data: Blob): Promise<boolean> {
       }
       if (e?.code === 'cancelled' || e?.code === 'declined') return false;
     }
+  }
+  if (window.claude) {
+    // The claude.ai viewer blocks page downloads, and people outside the owner's organisation never get the capability.
+    notice(DOWNLOAD_BLOCKED);
+    return false;
   }
   try {
     const url = URL.createObjectURL(data);

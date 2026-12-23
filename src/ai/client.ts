@@ -1,6 +1,6 @@
 // AI transport layer. Three modes, detected at runtime and shown to the user:
 //  - 'artifact': running inside the claude.ai Artifact viewer → the `sample` capability (viewer's own
-//    Claude account, no API key, no internet access for the model).
+//    Claude account, no API key). Web search works through Claude when the viewer's account offers it.
 //  - 'server'  : standalone deployment with the optional Node backend and ANTHROPIC_API_KEY set →
 //    /api/ai (and /api/research for live web search with citations).
 //  - 'offline' : no AI available → deterministic fallbacks are used everywhere; nothing is faked.
@@ -40,6 +40,7 @@ export interface AiStatus {
 
 let statusPromise: Promise<AiStatus> | null = null;
 let sampleFn: any = null;
+let sampleWeb = false;
 
 export function aiStatus(): Promise<AiStatus> {
   if (!statusPromise) statusPromise = detect();
@@ -57,7 +58,12 @@ async function detect(): Promise<AiStatus> {
   const s = await claudeCap('sample');
   if (s) {
     sampleFn = s;
-    return { mode: 'artifact', research: false, detail: 'Claude via the Artifact viewer (your Claude account). Live web research is not available in this mode.' };
+    try {
+      sampleWeb = Boolean((await s.limits())?.webSearch);
+    } catch {
+      sampleWeb = false;
+    }
+    return { mode: 'artifact', provider: 'claude', research: sampleWeb, detail: `Claude, through your own Claude account (it asks for your permission first and counts towards your usage). ${sampleWeb ? 'Web search is on.' : 'Web search is not available here, so answers come from the built-in database and general knowledge.'}` };
   }
   try {
     // A free hosted server sleeps when idle and needs up to a minute to wake.
@@ -76,6 +82,21 @@ async function detect(): Promise<AiStatus> {
   }
   if (geminiKey()) return browserStatus();
   return { mode: 'offline', research: false, detail: 'Every number starts from the built-in cited Omani database, and every project is searched live in journals, reports and Wikipedia. Add a free Google Gemini key in Settings so the AI also reads those sources, writes and answers questions.' };
+}
+
+/** One Claude call with web search, on the viewer's own account. Cannot be combined with page tools. */
+export async function claudeWebSearch(prompt: string, signal?: AbortSignal): Promise<{ text: string; sources: { url: string; title: string }[] }> {
+  const st = await aiStatus();
+  if (st.mode !== 'artifact' || !st.research) throw new AiUnavailable('Web search is not available for this Claude account.');
+  try {
+    const r = await sampleFn(prompt, { webSearch: true, signal });
+    const sources = (Array.isArray(r.sources) ? r.sources : [])
+      .filter((x: any) => /^https?:\/\//i.test(String(x?.url ?? '')))
+      .map((x: any) => ({ url: String(x.url), title: String(x.title || x.url).slice(0, 200) }));
+    return { text: String(r.text ?? ''), sources };
+  } catch (e) {
+    throw new Error(errMsg(e));
+  }
 }
 
 export class AiUnavailable extends Error {
@@ -209,11 +230,12 @@ export interface ResearchResult {
   retrieved: string;
 }
 
-/** Live web research (server mode only). */
+/** Live web research (Claude web search, Gemini or the project server). */
 export async function research(query: string, context: string, signal?: AbortSignal): Promise<ResearchResult> {
   const st = await aiStatus();
-  if (st.mode === 'browser') return (await import('./projectResearch')).researchParameter(query, context, signal);
-  if (!st.research) throw new AiUnavailable('Live web research needs an AI connection: add a free Google Gemini key in Settings (the Artifact viewer has no internet access).');
+  if (st.mode === 'browser' || (st.mode === 'artifact' && st.research)) return (await import('./projectResearch')).researchParameter(query, context, signal);
+  if (st.mode === 'artifact') throw new AiUnavailable('Web search is not available for this Claude account.');
+  if (!st.research) throw new AiUnavailable('Live web research needs an AI connection: add a free Google Gemini key in Settings.');
   const r = await fetch(API + 'api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, context }), signal });
   if (!r.ok) throw new Error(`Research failed (${r.status})`);
   return (await r.json()) as ResearchResult;
@@ -225,10 +247,11 @@ export interface WebAnswer {
   retrieved: string;
 }
 
-/** Question answered from a web search limited to trusted Omani and international sources (server mode only). */
+/** Question answered from a web search limited to trusted Omani and international sources. */
 export async function webAnswer(question: string, context: string, signal?: AbortSignal): Promise<WebAnswer> {
   const st = await aiStatus();
-  if (st.mode === 'browser') return (await import('./projectResearch')).answerFromWeb(question, context, signal);
+  if (st.mode === 'browser' || (st.mode === 'artifact' && st.research)) return (await import('./projectResearch')).answerFromWeb(question, context, signal);
+  if (st.mode === 'artifact') throw new AiUnavailable('Web search is not available for this Claude account.');
   if (!st.research) throw new AiUnavailable('Live internet search needs an AI connection: add a free Google Gemini key in Settings. Without it the assistant answers from the cited Omani database only.');
   const r = await fetch(API + 'api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: question, context, mode: 'answer' }), signal });
   if (!r.ok) throw new Error(`Search failed (${r.status})`);

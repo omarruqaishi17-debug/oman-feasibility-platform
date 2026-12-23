@@ -3,7 +3,7 @@ import { research, type ResearchResult } from '../ai/client';
 import { useApp } from '../state';
 import { Note, Panel, Spinner } from './components';
 
-/** Live web research (server mode). Findings carry source, URL, dates and a URL-verification flag;
+/** Live web research. Findings carry source, URL, dates and a URL-verification flag;
  *  the user decides whether to apply a value, which is then stored as an AI value with its URL. */
 export function ResearchBox({ title, defaultQuery, context, targetKey, targetLabel }: { title: string; defaultQuery: string; context: string; targetKey?: string; targetLabel?: string }) {
   const { ai, setOverride } = useApp();
@@ -25,7 +25,7 @@ export function ResearchBox({ title, defaultQuery, context, targetKey, targetLab
     }
   };
   return (
-    <Panel title={title} sub={available ? 'Searches the web with Claude and returns cited values. Web content is treated as untrusted data.' : 'Live web research needs the project server with an API key (not available in the Artifact viewer, which has no internet access).'}>
+    <Panel title={title} sub={available ? 'Searches the web with Claude and returns cited values. Web content is treated as untrusted data.' : 'Live web research needs an AI connection with web search.'}>
       <div className="stack">
         <div className="row">
           <input type="text" style={{ flex: 1 }} value={q} onChange={(e) => setQ(e.target.value)} disabled={!available} />

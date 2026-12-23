@@ -87,16 +87,15 @@ export default function Assistant() {
             className="row"
             onSubmit={(e) => {
               e.preventDefault();
-              send(box);
             }}
           >
-            <input type="text" style={{ flex: 1 }} value={box} onChange={(e) => setBox(e.target.value)} placeholder="Ask about costs, risks, locations, tax…" disabled={offline} />
+            <input type="text" onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); send(box); } }} style={{ flex: 1 }} value={box} onChange={(e) => setBox(e.target.value)} placeholder="Ask about costs, risks, locations, tax…" disabled={offline} />
             {busy ? (
               <button type="button" className="btn" onClick={() => ctl.current?.abort()}>
                 <Spinner /> Stop
               </button>
             ) : (
-              <button className="btn primary" disabled={offline || !box.trim()}>
+              <button type="button" className="btn primary" disabled={offline || !box.trim()} onClick={() => send(box)}>
                 {t('Send')}
               </button>
             )}

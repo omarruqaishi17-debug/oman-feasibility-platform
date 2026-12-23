@@ -145,7 +145,7 @@ export async function exportDiagram(kind: 'svg' | 'png' | 'pdf' | 'drawio', node
   const s = Math.min(pw / d.width, ph / d.height);
   pdf.setFontSize(9);
   pdf.text('Preliminary conceptual diagram – not for construction. Symbols simplified after ISO 10628.', 24, pdf.internal.pageSize.getHeight() - 20);
-  pdf.addImage(await blobToDataUrl(png), 'PNG', 24, 24, d.width * s, d.height * s);
+  pdf.addImage(await blobToDataUrl(png), 'PNG', 24, 24, d.width * s, d.height * s, undefined, 'FAST');
   return saveFile(`${base}.pdf`, pdf.output('blob'));
 }
 

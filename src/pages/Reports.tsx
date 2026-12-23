@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { saveFile } from '../lib/storage';
+import { useEffect, useState } from 'react';
+import { DOWNLOAD_BLOCKED, downloadsBlocked, saveFile } from '../lib/storage';
 import { buildReport, SECTION_KEYS } from '../reports/content';
 import { useProject } from '../state';
 import { Note, PageHead, Panel, Spinner } from '../ui/components';
@@ -10,6 +10,8 @@ export default function Reports() {
   const lastAi = [...spec.aiLog].reverse().find((l) => l.task === 'interpretation');
   const [includeAi, setIncludeAi] = useState(false);
   const [busy, setBusy] = useState('');
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => void downloadsBlocked().then(setBlocked), []);
   const [msg, setMsg] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
   const base = spec.name.replace(/[^\w-]+/g, '_').slice(0, 60);
 
@@ -64,6 +66,7 @@ export default function Reports() {
         </Panel>
         <Panel title="Download">
           <div className="stack">
+            {blocked && <Note tone="warn">{DOWNLOAD_BLOCKED}</Note>}
             {(
               [
                 ['pdf', 'PDF report', 'Cover, executive summary, all selected sections, PFD, cash-flow and tornado charts, sources, limitations and AI-use statement.'],

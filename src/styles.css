@@ -1781,3 +1781,5 @@ table.t th, table.t thead th { text-transform: none; letter-spacing: 0; font-siz
 /* Live research */
 .linkish { background: none; border: 0; padding: 0; color: var(--accent, #0071e3); text-decoration: underline; cursor: pointer; font: inherit; }
 .t td .bad, .tiny.bad { color: var(--bad, #c0392b); }
+
+.save-notice { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000; max-width: min(520px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 10px; background: #1c1b18; color: #fff; font-size: 14px; line-height: 1.45; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
